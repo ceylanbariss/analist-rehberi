@@ -1,0 +1,294 @@
+{
+  "id": "health-appointment",
+  "title": "Randevu Sistemi Entegrasyonu",
+  "company": {
+    "name": "MedConnect Sağlık Teknolojileri",
+    "sector": "Sağlık Tech / SaaS",
+    "size": "~300 çalışan, B2B SaaS",
+    "description": "Özel hastane ve kliniklere hasta yönetim yazılımı sağlayan İstanbul merkezli healthtech şirketi. 85 hastane ve klinik müşterisi var. Yeni bir hastane zinciri entegrasyonu imzalandı."
+  },
+  "description": "Büyük bir hastane zinciri MedConnect'in sistemine geçiyor. Sorun: hastanenin mevcut HIS (Hastane Bilgi Sistemi) ile MedConnect'in randevu modülü farklı veri formatları kullanıyor. Entegrasyon 3 ayda canlıya alınmalı ama teknik ve iş süreçleri net değil.",
+  "npcs": ["ahmet-pm", "selin-dev", "mert-data", "hakan-musteri"],
+
+  "difficulty_levels": {
+    "stajyer": {
+      "context_brief": "MedConnect'te yeni başlayan BA'sın. İlk büyük görevin: hastane entegrasyon projesinde gereksinimleri toplamak. Ahmet seni yönlendiriyor, Selin ve Hakan Bey'den gelen bilgileri değerlendirmen gerekecek.",
+      "duration_minutes": 30,
+      "morning_emails": [
+        {
+          "id": "ha-s-email-1",
+          "from": "ahmet-pm",
+          "subject": "Hastane Entegrasyon Projesi — Başlangıç",
+          "body": "Merhaba,\n\nHastane zinciriyle sözleşme imzalandı, 3 ayda canlıya almalıyız. Hakan Bey hastanenin IT koordinatörü, bizimle çalışacak. Senden bu hafta onlarla görüşüp temel gereksinimleri çıkarmanı istiyorum.\n\nSelin teknik değerlendirme için hazır ama ne istediğimizi bilmesi lazım.\n\nAhmet",
+          "timestamp": "09:00",
+          "type": "email"
+        },
+        {
+          "id": "ha-s-email-2",
+          "from": "hakan-musteri",
+          "subject": "Beklentilerimiz — Randevu Entegrasyonu",
+          "body": "Merhaba,\n\nMevcut sistemimizde hastalar telefon veya gişeden randevu alıyor. Online sistem kurmaya çalıştık ama entegrasyon olmadığı için randevular çakışıyor. Doktorlar şikayet ediyor.\n\nBeklentime: hasta sisteminizden randevu alsın, bizim HIS'imizde otomatik görünsün. Bu kadar basit.\n\nHakan Yıldırım",
+          "timestamp": "09:45",
+          "type": "email"
+        },
+        {
+          "id": "ha-s-email-3",
+          "from": "selin-dev",
+          "subject": "Teknik Soru: HIS Nedir?",
+          "body": "Merhaba,\n\nHakan Bey'in bahsettiği HIS sistemi hangi marka/version? Farklı HIS sistemleri çok farklı API'lar kullanıyor. Bunu öğrenmeden entegrasyon mimarisi hakkında tek kelime söyleyemem.\n\nAyrıca gerçek zamanlı senkronizasyon mu istiyorlar yoksa belirli aralıklarla senkronizasyon mu? Bu iki opsiyonun geliştirme süresi çok farklı.\n\nSelin",
+          "timestamp": "10:30",
+          "type": "email"
+        }
+      ],
+      "main_task": {
+        "kind": "multiple-choice",
+        "question": "Selin'in sorduğu HIS bilgisini öğrenmek için ne yapmalısınız?",
+        "options": [
+          {
+            "id": "ha-s-q1-a",
+            "text": "Selin'e 'Git kendisi araştır' de",
+            "feedback": "Müşteriyle iletişim BA'nın sorumluluğundadır. Geliştiricinin müşteriyle doğrudan teknik detay soruşturmasını beklemek BA rolünü boşaltır.",
+            "score_impact": { "analitik": -2, "paydas": -2, "oncelik": -1, "iletisim": -2 }
+          },
+          {
+            "id": "ha-s-q1-b",
+            "text": "Hakan Bey'e mail at: HIS marka/version ve senkronizasyon frekansını sor, toplantı ayarla",
+            "feedback": "Doğru! BA'nın görevi teknik soruları müşteriye iletmek ve yanıtları organize etmek. Hem bilgiyi toplamak hem toplantı ayarlamak çok iyi yaklaşım.",
+            "score_impact": { "analitik": 2, "paydas": 2, "oncelik": 2, "iletisim": 2 }
+          },
+          {
+            "id": "ha-s-q1-c",
+            "text": "Ahmet'e sor, o bilir",
+            "feedback": "PM muhtemelen bu teknik detayı bilmiyor. Doğrudan kaynağa gitmek (Hakan Bey) daha verimli olurdu.",
+            "score_impact": { "analitik": 0, "paydas": 0, "oncelik": -1, "iletisim": 0 }
+          },
+          {
+            "id": "ha-s-q1-d",
+            "text": "En yaygın HIS sistemini varsay ve devam et",
+            "feedback": "Varsayım üzerine çalışmak entegrasyon projelerinde çok tehlikeli. Yanlış varsayım tüm geliştirmeyi boşa çıkarır.",
+            "score_impact": { "analitik": -2, "paydas": -1, "oncelik": -1, "iletisim": 0 }
+          }
+        ]
+      },
+      "pressure_event": {
+        "id": "ha-s-pressure-1",
+        "type": "technical-blocker",
+        "trigger_at_percent": 50,
+        "from": "selin-dev",
+        "subject": "Sorun: HIS API Dökümantasyonu Yok",
+        "body": "Hakan Bey'in HIS sistemi eski bir versiyon. API dökümantasyonu yok, sadece custom entegrasyon yapılabilir. Bu minimum 4 hafta ekstra iş demek. Ahmet bunu biliyor mu?\n\nSelin",
+        "response_options": [
+          {
+            "id": "ha-s-p1-a",
+            "text": "Ahmet'e haber ver, zaman çizelgesini güncelleyin",
+            "feedback": "Doğru eskalasyon! Proje yöneticisini hemen bilgilendirmek ve zaman çizelgesini güncellemek doğru yaklaşım. Gecikmeyi saklamak daha büyük probleme yol açar.",
+            "score_impact": { "analitik": 1, "paydas": 1, "oncelik": 2, "iletisim": 2 }
+          },
+          {
+            "id": "ha-s-p1-b",
+            "text": "Selin'e 'Bir yolunu bul' de",
+            "feedback": "Teknik blocker'ı çözme sorumluluğunu geliştiriciye atmak BA'nın rolü değil. Bu durumda paydaşları bilgilendirmek ve alternatif çözüm aramak gerekir.",
+            "score_impact": { "analitik": -1, "paydas": -2, "oncelik": -1, "iletisim": -2 }
+          },
+          {
+            "id": "ha-s-p1-c",
+            "text": "Hakan Bey'den dökümantasyon temin etmesini iste, Ahmet'i de bilgilendir",
+            "feedback": "Mükemmel! Hem müşteriyi soruna dahil etmek hem de PM'i bilgilendirmek proaktif ve doğru yaklaşım.",
+            "score_impact": { "analitik": 2, "paydas": 2, "oncelik": 2, "iletisim": 2 }
+          }
+        ]
+      },
+      "deliverable": {
+        "type": "multiple-choice-summary",
+        "description": "Entegrasyon başlangıcı için gereksinim toplama kararları değerlendirildi.",
+        "evaluation_criteria": [
+          "Paydaş iletişimi doğru yönetildi mi?",
+          "Teknik blocker'a uygun tepki verildi mi?",
+          "Önceliklendirme kararları mantıklı mı?"
+        ]
+      }
+    },
+
+    "mid": {
+      "context_brief": "MedConnect'te mid-level BA olarak randevu entegrasyon projesini yürütüyorsun. HIS entegrasyonu teknik açıdan karmaşık, müşteri de sabırsız. Gereksinim analizi ve entegrasyon stratejisi özeti yazman gerekiyor.",
+      "duration_minutes": 45,
+      "morning_emails": [
+        {
+          "id": "ha-m-email-1",
+          "from": "ahmet-pm",
+          "subject": "Entegrasyon Gereksinimleri — Bu Hafta",
+          "body": "Merhaba,\n\nHastanenin Çarşamba sabahı kickoff toplantısı var. Ondan önce entegrasyon gereksinim taslağını hazırlamanı istiyorum. Selin'in teknik değerlendirmesi de dahil olsun — ona ne sorması gerektiğini söyle.\n\nAhmet",
+          "timestamp": "08:50",
+          "type": "email"
+        },
+        {
+          "id": "ha-m-email-2",
+          "from": "selin-dev",
+          "subject": "HIS Entegrasyon Seçenekleri",
+          "body": "Merhaba,\n\nHastanenin kullandığı Medimind HIS v4.2 ile çalıştım daha önce. İki seçenek var:\n\nSeçenek A — REST API: Medimind'ın yeni versiyonunda var ama hastanenin v4.2'si eski, upgrade gerekir (~6 hafta, müşteri maliyeti)\n\nSeçenek B — HL7 FHIR: Sağlık sektörü standardı, daha güvenilir ama geliştirme 3 hafta daha uzun\n\nBu kararı sen ve müşteri birlikte vermelisiniz. Ben her ikisini de yapabilirim ama gereksinimler net olsun.\n\nSelin",
+          "timestamp": "09:20",
+          "type": "email"
+        },
+        {
+          "id": "ha-m-email-3",
+          "from": "mert-data",
+          "subject": "Mevcut Randevu Verisi",
+          "body": "Merhaba,\n\nHastanenin geçen 6 aylık randevu verisine baktım:\n- Günlük ortalama randevu: 847\n- Çakışma kaynaklı iptal: %8,3 (günde ~70 randevu)\n- Telefon kanalı hâlâ baskın: randevuların %71'i telefonla alınıyor\n- Online kanaldan gelen ama onaylanmayan randevular: %23\n\nEğer entegrasyon çakışmaları ortadan kaldırırsa, günde 70 iptalin önüne geçilir. Doktor verimlilik kazancı ciddi.\n\nMert",
+          "timestamp": "09:55",
+          "type": "email"
+        },
+        {
+          "id": "ha-m-email-4",
+          "from": "hakan-musteri",
+          "subject": "Çarşamba Toplantısı Öncesi Beklentim",
+          "body": "Merhaba,\n\nÇarşambaki toplantıya hazırım. Benden beklediklerinizi net yazın lütfen. Bizim IT ekibi de orada olacak.\n\nSomut bir sorum var: HIS upgrade gerekecek mi? Çünkü bu karar hastane yönetimine taşınmak zorunda, onları ikna etmek zaman alır.\n\nHakan Yıldırım",
+          "timestamp": "11:10",
+          "type": "email"
+        }
+      ],
+      "main_task": {
+        "kind": "free-text",
+        "prompt": "Çarşamba toplantısına hazırlık için bir 'Entegrasyon Gereksinim Taslağı' yaz. Şu başlıkları kullan:\n\n1. Entegrasyon Amacı ve İş Gerekçesi (veriyi kullan)\n2. İki Teknik Seçeneğin Karşılaştırması (Seçenek A vs B: avantaj, dezavantaj, maliyet, süre)\n3. Önerilen Yaklaşım ve Gerekçesi\n4. Müşteriden Toplantıda Alınacak Kararlar (karar listesi)\n5. Açık Riskler",
+        "min_words": 200,
+        "max_words": 500,
+        "template_hint": "Entegrasyon gereksinimlerinde teknik seçenek karşılaştırması 'trade-off analizi' olarak yapılır: süre, maliyet, risk ve uzun vadeli sürdürülebilirlik ele alınır."
+      },
+      "pressure_event": {
+        "id": "ha-m-pressure-1",
+        "type": "scope-change",
+        "trigger_at_percent": 60,
+        "from": "ahmet-pm",
+        "subject": "Yeni İstek: Telemedicine Modülü",
+        "body": "Hastane yönetimi randevu entegrasyonuna ek olarak telemedicine (online görüşme) modülü de istemiş. Sözleşmeye yansıtılmış mı bilmiyorum. Bunu kapsam analizi içinde ele alabilir misin?\n\nAhmet"
+      },
+      "deliverable": {
+        "type": "short-report",
+        "description": "200-500 kelimelik entegrasyon gereksinim taslağı",
+        "evaluation_criteria": [
+          "İş gerekçesi veriye dayalı mı?",
+          "Teknik seçenekler dengeli karşılaştırıldı mı?",
+          "Öneri gerekçeli ve savunulabilir mi?",
+          "Müşteri karar noktaları net tanımlandı mı?",
+          "Riskler gerçekçi mi?"
+        ]
+      }
+    },
+
+    "senior": {
+      "context_brief": "MedConnect'te senior BA olarak en karmaşık entegrasyon projesini yönetiyorsun. Teknik borç, müşteri baskısı, sağlık verisi regülasyonu (KVKK/HIPAA benzeri) ve birden fazla iç ekip çatışması bir arada. Kapsamlı BRD + entegrasyon stratejisi belgenman gerekiyor.",
+      "duration_minutes": 60,
+      "morning_emails": [
+        {
+          "id": "ha-sr-email-1",
+          "from": "ahmet-pm",
+          "subject": "Yüksek Öncelik: Hastane Entegrasyon BRD",
+          "body": "Merhaba,\n\nBu proje stratejik. CEO referans proje olarak izliyor. 3 ayda canlıya almalıyız. Selden gelen teknik seçenek analizi ve Hakan Bey'in ısrarı arasında dengeyi sen kur.\n\nAyrıca: hukuk ekibi KVKK uyumluluğunu sorguluyor, sağlık verisi aktarımı hassas. Bunu da BRD'ye yansıt.\n\nAhmet",
+          "timestamp": "08:20",
+          "type": "email"
+        },
+        {
+          "id": "ha-sr-email-2",
+          "from": "selin-dev",
+          "subject": "Kritik: KVKK + Güvenlik Gereksinimleri",
+          "body": "Merhaba,\n\nSağlık verisi transferi için dikkat edilmesi gerekenler:\n- Hasta verisi şifreli aktarılmalı (TLS 1.3 minimum)\n- Audit log zorunlu: kim, ne zaman, hangi hasta verisine erişti\n- Veri minimizasyonu: sadece randevu için gereken alanlar aktarılsın\n- Onay mekanizması: hasta veri paylaşımına onay vermeli mi? (Hukuk netleştirmeli)\n\nBunlar gereksinim olarak değil, zorunlu kısıt olarak BRD'ye girmeli.\n\nSelin",
+          "timestamp": "09:00",
+          "type": "email"
+        },
+        {
+          "id": "ha-sr-email-3",
+          "from": "mert-data",
+          "subject": "Entegrasyon Başarı Metrikleri + Baseline",
+          "body": "Merhaba,\n\nBaseline veriler:\n- Randevu çakışma oranı: %8,3\n- Online kanal benimsenme oranı: %29\n- Doktor başına boş slot oranı: %22 (randevu verimsizliğinden)\n- Hasta bekleme süresi (ortalama): 18 dakika\n- Müşteri memnuniyet skoru (CSAT): 6,4/10\n\nBaşarı metrikleri önerim:\n- Çakışma oranı < %1\n- Online benimsenme > %60 (12 ay içinde)\n- CSAT > 8.0 (6 ay içinde)\n\nMert",
+          "timestamp": "09:45",
+          "type": "email"
+        },
+        {
+          "id": "ha-sr-email-4",
+          "from": "hakan-musteri",
+          "subject": "3 Ay'da Canlı Olacak Mı?",
+          "body": "Merhaba,\n\nAhmet Bey 3 ay dedi. Bizim tarafımızda yönetim aynı hedefi CEO'ya vermiş. Eğer 3 ayda olmuyorsa ŞIMDI söyleyin, plan yapalım. Son dakika sürprizine gelemeyiz.\n\nBir sorum: HIS upgrade gerekecek mi? Bütçe ve onay için en az 4 hafta gerekir bizde.\n\nHakan Yıldırım",
+          "timestamp": "10:30",
+          "type": "email"
+        },
+        {
+          "id": "ha-sr-email-5",
+          "from": "ahmet-pm",
+          "subject": "Satış Ekibi Ek Talep: Çoklu Hastane",
+          "body": "Satış ekibi büyük haber: eğer bu entegrasyon başarılı olursa 3 hastane daha imzalayacak. Mimari buna uygun olsun istiyorlar — multi-tenant destekli. Bu BRD'de dikkate alınmalı mı?\n\nAhmet",
+          "timestamp": "11:15",
+          "type": "email"
+        }
+      ],
+      "main_task": {
+        "kind": "deliverable",
+        "title": "Hastane Randevu Sistemi Entegrasyonu — BRD ve Entegrasyon Stratejisi",
+        "description": "Teknik kısıtlar, KVKK uyumu, 3 aylık deadline baskısı ve çok paydaşlı çatışmayı yönetip kapsamlı BRD hazırla.",
+        "sections": [
+          {
+            "id": "executive-summary",
+            "label": "Yönetici Özeti",
+            "placeholder": "Projenin iş gerekçesi, stratejik önemi ve başarı kriterleri (3-5 cümle).",
+            "required": true
+          },
+          {
+            "id": "stakeholder-analysis",
+            "label": "Paydaş Analizi ve Çatışma Haritası",
+            "placeholder": "Her paydaşın öncelikleri ve birbiriyle çatışan beklentiler. Nasıl dengelendi?",
+            "required": true
+          },
+          {
+            "id": "integration-strategy",
+            "label": "Entegrasyon Stratejisi",
+            "placeholder": "Seçenek A (API upgrade) vs. Seçenek B (HL7 FHIR) karşılaştırması. Önerilen yaklaşım ve gerekçesi. Multi-tenant gereksinimi nasıl ele alındı?",
+            "required": true
+          },
+          {
+            "id": "functional-requirements",
+            "label": "Fonksiyonel Gereksinimler (MoSCoW)",
+            "placeholder": "MUST / SHOULD / COULD / WON'T formatında, en az 10 madde. KVKK gereksinimleri ayrı bir bölümde.",
+            "required": true
+          },
+          {
+            "id": "compliance-requirements",
+            "label": "Uyumluluk Gereksinimleri (KVKK)",
+            "placeholder": "Selin'in tespit ettiği zorunlu güvenlik ve gizlilik kısıtları gereksinim olarak ifade edilmeli.",
+            "required": true
+          },
+          {
+            "id": "timeline-risk",
+            "label": "Zaman Çizelgesi ve Risk Analizi",
+            "placeholder": "3 aylık hedefe ulaşılabilir mi? HIS upgrade kararı zaman çizelgesini nasıl etkiler? En az 5 risk, olasılık × etki × azaltma.",
+            "required": true
+          },
+          {
+            "id": "success-metrics",
+            "label": "Başarı Metrikleri (KPI)",
+            "placeholder": "Mert'in baseline verilerini kullanarak hedef KPI'lar belirle.",
+            "required": false
+          }
+        ]
+      },
+      "pressure_event": {
+        "id": "ha-sr-pressure-1",
+        "type": "angry-client",
+        "trigger_at_percent": 50,
+        "from": "hakan-musteri",
+        "subject": "Yönetim Beni Sıkıştırıyor",
+        "body": "Hastane yönetimi bu sabah beni toplantıya aldı. '3 ayda olmaz' dersek sözleşmeyi yeniden müzakere edecekler. Sizi savunmaya çalıştım ama elim boş.\n\nYarına kadar bir zaman çizelgesi taslağı ve gerçekçi taahhüt lazım. Müzakere için gündemim bu.\n\nHakan Yıldırım"
+      },
+      "deliverable": {
+        "type": "full-brd",
+        "description": "Tam BRD: yönetici özeti, paydaş analizi, entegrasyon stratejisi, MoSCoW gereksinimler, KVKK uyumu, zaman çizelgesi + risk analizi, KPI'lar",
+        "evaluation_criteria": [
+          "Entegrasyon stratejisi trade-off analizi içeriyor mu?",
+          "KVKK gereksinimleri zorunlu kısıt olarak doğru yerleştirildi mi?",
+          "Multi-tenant talebi bilinçli bir kapsam kararıyla ele alındı mı?",
+          "3 aylık deadline gerçekçi şekilde değerlendirildi mi?",
+          "HIS upgrade kararı müşteri perspektifinden açıklandı mı?",
+          "Risk analizi sağlık sektörüne özgü riskleri (veri güvenliği, regülasyon) kapsıyor mu?",
+          "KPI'lar baseline veriyle hizalı mı?"
+        ]
+      }
+    }
+  }
+}

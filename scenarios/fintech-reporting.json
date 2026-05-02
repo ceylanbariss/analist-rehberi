@@ -1,0 +1,294 @@
+{
+  "id": "fintech-reporting",
+  "title": "Yatırım Danışmanlığı Raporlama Modülü",
+  "company": {
+    "name": "TechCorp Finansal Teknolojiler A.Ş.",
+    "sector": "Fintech / Yatırım Danışmanlığı",
+    "size": "~500 çalışan, B2B SaaS",
+    "description": "Banka ve aracı kurumlara portföy yönetimi yazılımı satan, İstanbul merkezli fintech şirketi."
+  },
+  "description": "Yatırım danışmanları mevcut raporlama sisteminden şikayetçi. Müşteri portföy raporları manuel olarak Excel'den hazırlanıyor; bu hem zaman kaybına hem de hatalara yol açıyor. Danışmanlar senden yeni bir raporlama dashboard modülü için gereksinim analizi yapmanı istiyor.",
+  "npcs": ["ahmet-pm", "selin-dev", "mert-data", "hakan-musteri"],
+
+  "difficulty_levels": {
+    "stajyer": {
+      "context_brief": "Bugün ilk büyük görevin var. Ahmet PM'den sabah maili geldi: yatırım danışmanları raporlama şikayetinden bıkmış. Senden temel bir analiz yapmanı istiyor. Adım adım karar verirken Ahmet ve Selin'den geri bildirim alacaksın.",
+      "duration_minutes": 30,
+      "morning_emails": [
+        {
+          "id": "fe-s-email-1",
+          "from": "ahmet-pm",
+          "subject": "Acil: Raporlama Şikayeti — Bugün Başlayalım",
+          "body": "Merhaba,\n\nYatırım danışmanları ekibinden Hakan Bey dün beni aradı, raporlama süreçleri çok yavaş dedi. Her hafta 3-4 saat Excel ile uğraşıyorlarmış. Konu üst yönetime taşındı.\n\nSenden temel bir gereksinim özeti çıkarmanı istiyorum. Bu öğleden önce elimde olsun.\n\nAhmet",
+          "timestamp": "09:02",
+          "type": "email"
+        },
+        {
+          "id": "fe-s-email-2",
+          "from": "selin-dev",
+          "subject": "Re: Raporlama Modülü — Teknik Not",
+          "body": "Merhaba,\n\nDuydum, Ahmet'ten bahsediyorlar. Başlamadan önce bilmem gereken birkaç şey var:\n- Mevcut veri kaynakları neler? (API mı, veritabanı mı?)\n- Raporlar hangi frekansta üretilmeli?\n- Export formatı PDF mi, Excel mi, her ikisi mi?\n\nBunlar netleşmeden geliştirme tahmini veremem.\n\nSelin",
+          "timestamp": "09:28",
+          "type": "email"
+        },
+        {
+          "id": "fe-s-email-3",
+          "from": "hakan-musteri",
+          "subject": "Beklentilerimiz — Raporlama",
+          "body": "İyi günler,\n\nAhmet Bey benden beklentilerimi yazılı iletmemi istedi.\n\nDanışmanlarımız her Pazartesi sabahı müşteri portföy özetini hazırlamak zorunda. Şu an Excel ile 3-4 saat sürüyor. Sistem otomatik üretsin, PDF olarak indirilebilsin yeterli. Fazla karmaşık olmasın lütfen.\n\nSaygılarımla,\nHakan Yıldırım",
+          "timestamp": "10:05",
+          "type": "email"
+        }
+      ],
+      "main_task": {
+        "kind": "multiple-choice",
+        "question": "Ahmet PM ve Hakan Bey'in maillerini okudunuz. İlk adım olarak ne yapmalısınız?",
+        "options": [
+          {
+            "id": "fe-s-q1-a",
+            "text": "Hemen Selin'e teknik spesifikasyon yazmaya başla",
+            "feedback": "Henüz kullanıcı ihtiyaçlarını tam anlamadan teknik detaylara geçmek erken. Gereksinim analizi olmadan yazılan spesifikasyonlar ileride revizyon gerektirir.",
+            "score_impact": { "analitik": -1, "paydas": -1, "oncelik": -1, "iletisim": 0 }
+          },
+          {
+            "id": "fe-s-q1-b",
+            "text": "Hakan Bey ile 30 dakikalık bir keşif görüşmesi talep et",
+            "feedback": "Doğru yaklaşım! Müşteriyle doğrudan görüşmek gerçek ihtiyaçları ve öncelikleri anlamanın en kısa yolu. Selin'in teknik soruları da bu görüşmede cevaplanabilir.",
+            "score_impact": { "analitik": 2, "paydas": 2, "oncelik": 1, "iletisim": 1 }
+          },
+          {
+            "id": "fe-s-q1-c",
+            "text": "Mevcut Excel sürecini belgele, iş akışını çıkar",
+            "feedback": "Mevcut durumu anlamak değerli, ancak müşteriyle görüşmeden yapılan 'as-is' analizi eksik kalır. İyi bir başlangıç ama tek başına yeterli değil.",
+            "score_impact": { "analitik": 1, "paydas": 0, "oncelik": 0, "iletisim": 0 }
+          },
+          {
+            "id": "fe-s-q1-d",
+            "text": "Ahmet'e mevcut kaynaklarla yapılamayacağını söyle",
+            "feedback": "Kapsam veya kaynak sorunu olmadan bu sonuca varmak için çok erken. BA'nın görevi çözüm bulmak, başlamadan vazgeçmek değil.",
+            "score_impact": { "analitik": -2, "paydas": -2, "oncelik": -2, "iletisim": -1 }
+          }
+        ]
+      },
+      "pressure_event": {
+        "id": "fe-s-pressure-1",
+        "type": "scope-change",
+        "trigger_at_percent": 50,
+        "from": "ahmet-pm",
+        "subject": "Ek İstek: Mobil Destek",
+        "body": "Az önce yönetim toplantısındaydım. Raporların mobil'den de görüntülenebilmesi lazımmış. Bunu da kapsama alabilir miyiz?\n\nAhmet",
+        "response_options": [
+          {
+            "id": "fe-s-p1-a",
+            "text": "Evet, ekleyelim",
+            "feedback": "Kapsam değişikliği analiz edilmeden kabul etmek scope creep'e davetiye çıkarır. Her yeni istek değerlendirilmeli.",
+            "score_impact": { "analitik": -1, "paydas": 0, "oncelik": -2, "iletisim": 0 }
+          },
+          {
+            "id": "fe-s-p1-b",
+            "text": "Bunu ayrı bir faz olarak değerlendirelim, önce temel modülü bitirelim",
+            "feedback": "Önceliklendirme açısından doğru yaklaşım. Temel gereksinimi sabit tutmak projenin rayından çıkmasını önler.",
+            "score_impact": { "analitik": 1, "paydas": 1, "oncelik": 2, "iletisim": 1 }
+          },
+          {
+            "id": "fe-s-p1-c",
+            "text": "Selin'e sor, o karar versin",
+            "feedback": "Teknik uygulanabilirlik için Selin'e danışmak doğru, ama kapsam kararı BA'nın analizine dayanmalı. Kararı tamamen devretmek BA rolünü boşaltır.",
+            "score_impact": { "analitik": 0, "paydas": 0, "oncelik": -1, "iletisim": 0 }
+          }
+        ]
+      },
+      "deliverable": {
+        "type": "multiple-choice-summary",
+        "description": "Kararların ve analizin özetlendi.",
+        "evaluation_criteria": [
+          "Kullanıcı ihtiyacı doğru tanımlandı mı?",
+          "Önceliklendirme mantıklı mı?",
+          "Paydaş yönetimi dengeli mi?"
+        ]
+      }
+    },
+
+    "mid": {
+      "context_brief": "TechCorp'ta mid-level BA olarak çalışıyorsun. Yatırım danışmanlarının raporlama şikayeti sana düştü. Paydaşlarla yazışarak ihtiyaçları netleştirecek, gereksinim özeti yazacaksın. Karar anlarında kendi analizini üretmen bekleniyor.",
+      "duration_minutes": 45,
+      "morning_emails": [
+        {
+          "id": "fe-m-email-1",
+          "from": "ahmet-pm",
+          "subject": "Raporlama Modülü — Analiz Senden",
+          "body": "Merhaba,\n\nHakan Bey'den resmi şikayet geldi. Yatırım danışmanları her Pazartesi sabahı 3-4 saat Excel'de boğuluyor. Konu CFO'ya kadar çıktı.\n\nSenden bu hafta içinde bir 'As-Is / To-Be' analizi ve fonksiyonel gereksinim listesi bekliyorum. Selin de dahil et, teknik uygulanabilirlik notunu alsın.\n\nÖnemli: Mevcut MVP bütçemizi aşmayacak bir kapsam öner.\n\nAhmet",
+          "timestamp": "08:47",
+          "type": "email"
+        },
+        {
+          "id": "fe-m-email-2",
+          "from": "selin-dev",
+          "subject": "Veri Kaynakları Hakkında",
+          "body": "Merhaba,\n\nGeçen hafta portföy yönetim API'sini inceledim. Şu an REST API mevcut ama rate limit var (dakikada 60 istek). Eğer 50+ danışman aynı anda rapor üretmeye çalışırsa problem çıkar.\n\nBunu gereksinim dokümanına yansıtmanı öneririm. Ayrıca şunu da sor: raporlar gerçek zamanlı mı olsun, yoksa gece batch'le mi üretilsin? Bu ikisi çok farklı mimari demek.\n\nSelin",
+          "timestamp": "09:15",
+          "type": "email"
+        },
+        {
+          "id": "fe-m-email-3",
+          "from": "mert-data",
+          "subject": "Kullanım Verisi — İşine Yarar",
+          "body": "Merhaba,\n\nBu konuyu duydum, sana birkaç veri noktası atayım:\n- Şu an 47 aktif yatırım danışmanı var\n- Pazartesi sabahları 08:00-11:00 arası sistem kullanımı %340 artıyor\n- Geçen 3 ayda 12 raporlama hatası tespit ettik (2'si müşteriye yansıdı)\n\nEğer 'neden yapmalıyız?' sorusuna cevap lazımsa bu veriyi kullanabilirsin. Business case yazmana yardımcı olabilirim.\n\nMert",
+          "timestamp": "09:52",
+          "type": "email"
+        },
+        {
+          "id": "fe-m-email-4",
+          "from": "hakan-musteri",
+          "subject": "Toplantı Talebi — Bu Hafta",
+          "body": "İyi günler,\n\nMuhtemelen analiz sürecinde bize sorularınız olacaktır. Bu hafta Çarşamba 14:00 uygun olur, 30 dakika ayırabilirim.\n\nBeklentim şu: sunum değil, sadece soru-cevap. Hangi raporları, hangi frekansta, hangi formatta istediğimizi konuşalım.\n\nSaygılarımla,\nHakan Yıldırım",
+          "timestamp": "11:30",
+          "type": "meeting-request"
+        }
+      ],
+      "main_task": {
+        "kind": "free-text",
+        "prompt": "Yukarıdaki paydaş maillerini ve bilgileri analiz ederek bir Fonksiyonel Gereksinim Özeti yaz. Aşağıdaki başlıkları kullan:\n\n1. Problem Tanımı (mevcut durum, etki, aciliyet)\n2. Paydaş İhtiyaçları (her paydaşın önceliği)\n3. Fonksiyonel Gereksinimler (en az 5 madde, 'Sistem şunu yapmalıdır' formatında)\n4. Kapsam Dışı (MVP'ye dahil edilmeyecekler)\n5. Açık Sorular (Selin ve Hakan Bey'in sorularına dayalı)",
+        "min_words": 200,
+        "max_words": 500,
+        "template_hint": "BA dokümanlarında 'Sistem şunu yapmalıdır' veya 'Kullanıcı şunu yapabilmelidir' formatı kullanılır."
+      },
+      "pressure_event": {
+        "id": "fe-m-pressure-1",
+        "type": "scope-change",
+        "trigger_at_percent": 60,
+        "from": "ahmet-pm",
+        "subject": "Yönetim İsteği: KPI Dashboard Eklentisi",
+        "body": "Az önce yönetim toplantısı bitti. CFO bireysel danışman performans KPI'larının da bu modüle eklenmesini istedi — kim ne kadar getiri sağladı gibi. Kapsama alabilir miyiz?\n\nBu analizine yansıtmana gerek var mı?\n\nAhmet"
+      },
+      "deliverable": {
+        "type": "short-report",
+        "description": "200-500 kelimelik fonksiyonel gereksinim özeti",
+        "evaluation_criteria": [
+          "Problem net tanımlandı mı?",
+          "Paydaş ihtiyaçları dengeli ele alındı mı?",
+          "Gereksinimler ölçülebilir ve test edilebilir mi?",
+          "Kapsam sınırı çizildi mi?",
+          "BA terminolojisi doğru kullanıldı mı?"
+        ]
+      }
+    },
+
+    "senior": {
+      "context_brief": "TechCorp'ta senior BA olarak çalışıyorsun. Bu proje sana atandı çünkü hem iç paydaşlar hem de kurumsal müşteri arasındaki çatışmayı yönetmen gerekiyor. CFO, PM, Dev Lead ve müşteri farklı önceliklerde. Tam BRD çıkarman ve risk analizi yapman bekleniyor.",
+      "duration_minutes": 60,
+      "morning_emails": [
+        {
+          "id": "fe-sr-email-1",
+          "from": "ahmet-pm",
+          "subject": "Raporlama Projesi — Sana Devrediyorum",
+          "body": "Merhaba,\n\nHakan Bey çok ısrarcı, CFO da devreye girdi. Bu proje artık Q2 önceliğimiz. Bütçe: 3 aylık development sprint. Kapsamı sen belirle, ama hem Hakan Bey'i hem de Selin'i mutlu etmek zorundayız — ki bu zor.\n\nSelden öğrendiğime göre mevcut API rate limit sorunu var, Mert de ciddi veri bulmuş. Hepsini bir araya getir, BRD yaz.\n\nSon teslim: bu Cuma.\n\nAhmet",
+          "timestamp": "08:30",
+          "type": "email"
+        },
+        {
+          "id": "fe-sr-email-2",
+          "from": "selin-dev",
+          "subject": "Teknik Kısıtlar — Ciddi Sorun Var",
+          "body": "Merhaba,\n\nAPI rate limit sorununu daha önce yazmıştım. Şimdi daha kötü bir şey fark ettim: portföy veri modeli normalizasyon hataları içeriyor, bazı müşteri verileri duplicate. Eğer bunu temizlemeden raporlama modülü yazarsak, raporlar yanlış veri gösterecek.\n\nBu veri temizliği projesi BRD'ye ayrı bir gereksinim olarak girmeli. Development süresi minimum 6 hafta artar.\n\nSelin",
+          "timestamp": "09:05",
+          "type": "email"
+        },
+        {
+          "id": "fe-sr-email-3",
+          "from": "mert-data",
+          "subject": "Veri Kalite Raporu + Business Case",
+          "body": "Merhaba,\n\nSelin'in bulgularını doğruladım. Detaylar:\n- 47 danışmandan 12'sinin portföy verisi duplicate kayıt içeriyor (%25,5)\n- Pazartesi 08-11 yük eğrisi: API'ye dakikada ortalama 143 istek gidiyor (limit: 60)\n- 3 ayda 12 raporlama hatası → 2 tanesi müşteri şikayetine dönüştü\n\nBusiness case için: mevcut manuel süreç danışman başına haftada 3,5 saat × 47 kişi = 164,5 saat kayıp. Aylık maliyet tahmini ektedir.\n\nMert",
+          "timestamp": "09:45",
+          "type": "email"
+        },
+        {
+          "id": "fe-sr-email-4",
+          "from": "hakan-musteri",
+          "subject": "Neden Bu Kadar Uzuyor?",
+          "body": "İyi günler,\n\nGeçen ay bu konuyu gündeme taşıdım. Hâlâ analiz aşamasındayız. Danışmanlarımız hâlâ Pazartesi sabahları Excel'le boğuşuyor.\n\nSomut bir teslim tarihi ve neler yapılacağının listesini istiyorum. Teknik açıklamaya ihtiyacım yok.\n\nBu Cuma kadar yazılı bir plan bekliyorum.\n\nSaygılarımla,\nHakan Yıldırım",
+          "timestamp": "10:30",
+          "type": "email"
+        },
+        {
+          "id": "fe-sr-email-5",
+          "from": "ahmet-pm",
+          "subject": "CFO'nun Ek Talebi",
+          "body": "Bireysel danışman performans KPI'ları da modüle girecekmiş — CFO istedi. Hakan Bey'e söylemeden önce sen değerlendir, BRD'ye alıp almayacağımıza karar ver.\n\nAhmet",
+          "timestamp": "11:15",
+          "type": "email"
+        }
+      ],
+      "main_task": {
+        "kind": "deliverable",
+        "title": "Raporlama Modülü — Business Requirements Document (BRD)",
+        "description": "Paydaşlardan gelen çatışan talepler, teknik kısıtlar ve zaman baskısını göz önünde bulundurarak kapsamlı bir BRD hazırla.",
+        "sections": [
+          {
+            "id": "executive-summary",
+            "label": "Yönetici Özeti",
+            "placeholder": "Projenin amacını, iş gerekçesini ve beklenen faydayı 3-5 cümleyle özetle.",
+            "required": true
+          },
+          {
+            "id": "stakeholder-analysis",
+            "label": "Paydaş Analizi",
+            "placeholder": "Her paydaşın (Ahmet, Selin, Mert, Hakan Bey) önceliklerini ve çatışan beklentileri tabloya dök.",
+            "required": true
+          },
+          {
+            "id": "as-is",
+            "label": "Mevcut Durum (As-Is)",
+            "placeholder": "Manuel sürecin adımlarını, darboğazları ve ölçülebilir sorunları yaz.",
+            "required": true
+          },
+          {
+            "id": "functional-requirements",
+            "label": "Fonksiyonel Gereksinimler",
+            "placeholder": "Öncelik sıralı gereksinim listesi (MUST / SHOULD / COULD formatında, en az 8 madde).",
+            "required": true
+          },
+          {
+            "id": "out-of-scope",
+            "label": "Kapsam Dışı",
+            "placeholder": "Bu sprintte yapılmayacaklar ve gerekçeleri.",
+            "required": true
+          },
+          {
+            "id": "risk-analysis",
+            "label": "Risk Analizi",
+            "placeholder": "Veri kalite sorunu, API rate limit ve CFO KPI talebi gibi riskleri tanımla ve azaltma öner.",
+            "required": true
+          },
+          {
+            "id": "user-stories",
+            "label": "Kullanıcı Hikayeleri",
+            "placeholder": "En kritik 3 gereksinim için 'As a [rol], I want [özellik], so that [fayda]' formatında yaz.",
+            "required": false
+          }
+        ]
+      },
+      "pressure_event": {
+        "id": "fe-sr-pressure-1",
+        "type": "angry-client",
+        "trigger_at_percent": 55,
+        "from": "hakan-musteri",
+        "subject": "ACIL: Yöneticim Devreye Girdi",
+        "body": "Merhaba,\n\nYöneticim bu projeyi takip etmemi istedi. Söylemek zorundayım: eğer bu Cuma somut bir yol haritası gelmezse, sözleşmemizi yenileme sürecini yeniden değerlendireceğiz.\n\nBeklentim basit: ne yapılacak, kim yapacak, ne zaman bitecek.\n\nSaygılarımla,\nHakan Yıldırım"
+      },
+      "deliverable": {
+        "type": "full-brd",
+        "description": "Tam BRD: yönetici özeti, paydaş analizi, as-is, gereksinimler, kapsam dışı, risk analizi, kullanıcı hikayeleri",
+        "evaluation_criteria": [
+          "Çatışan paydaş beklentileri dengeli ele alındı mı?",
+          "Teknik kısıtlar (API rate limit, veri kalitesi) gereksinime yansıtıldı mı?",
+          "MUST/SHOULD/COULD önceliklendirme kullanıldı mı?",
+          "Risk analizi somut ve uygulanabilir mi?",
+          "CFO KPI talebi bilinçli bir karar çerçevesinde değerlendirildi mi?",
+          "Kullanıcı hikayeleri doğru formatta ve anlamlı mı?",
+          "Yönetici özeti non-teknik paydaşa hitap ediyor mu?"
+        ]
+      }
+    }
+  }
+}

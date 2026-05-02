@@ -1,0 +1,300 @@
+{
+  "id": "ecommerce-returns",
+  "title": "Sipariş İade Süreç Yenileme",
+  "company": {
+    "name": "Sepetim E-Ticaret A.Ş.",
+    "sector": "E-Ticaret / Perakende Tech",
+    "size": "~1200 çalışan, C2C + B2C marketplace",
+    "description": "Türkiye'nin orta ölçekli e-ticaret platformu. Moda, elektronik ve ev ürünleri kategorilerinde faaliyet gösteriyor. Müşteri hizmetleri iş yükü son 6 ayda %60 arttı."
+  },
+  "description": "İade süreci hem müşteriler hem de müşteri hizmetleri ekibi için ciddi problem haline geldi. İade talepleri 5-7 iş gününde çözülüyor, müşteri memnuniyeti düştü, iade ile ilgili şikayetler tüm şikayetlerin %38'ini oluşturuyor. Yeni bir dijital iade süreci tasarlamanı istiyorlar.",
+  "npcs": ["ahmet-pm", "selin-dev", "mert-data", "hakan-musteri"],
+
+  "difficulty_levels": {
+    "stajyer": {
+      "context_brief": "Sepetim'de ilk haftandaki büyük görev: müşteri hizmetleri ekibi iade sürecinden bunalmış, sen bu sorunu analiz edeceksin. Ahmet seni yönlendiriyor, kararlarını test edecek.",
+      "duration_minutes": 30,
+      "morning_emails": [
+        {
+          "id": "er-s-email-1",
+          "from": "ahmet-pm",
+          "subject": "İade Süreci Yenileme — Başlayalım",
+          "body": "Merhaba,\n\nMüşteri hizmetleri müdürü dün beni kapattı. İade şikayetleri fırlıyor, ekip bunalıyor. Bu hafta senden mevcut süreçteki ana sorunu tespit etmeni ve çözüm önerisi getirmeni istiyorum.\n\nBugün Hakan Bey müşteri perspektifini yazıyor, Mert'te veriler var.\n\nAhmet",
+          "timestamp": "09:00",
+          "type": "email"
+        },
+        {
+          "id": "er-s-email-2",
+          "from": "hakan-musteri",
+          "subject": "Müşteri Şikayeti — Yaşananlar",
+          "body": "Merhaba,\n\nGeçen ay bir kez daha iade yapmaya çalıştım. 4 farklı sayfaya girdim, ne yapacağımı bilemedim. Sonunda müşteri hizmetlerini aradım, 40 dakika beklettiler.\n\nKomşularım da benzer şeyler yaşıyor. Neden bu kadar zor?\n\nHakan Yıldırım",
+          "timestamp": "09:35",
+          "type": "email"
+        },
+        {
+          "id": "er-s-email-3",
+          "from": "mert-data",
+          "subject": "İade Verisi — Özet",
+          "body": "Merhaba,\n\nHızlıca birkaç rakam:\n- Aylık iade talebi: ~8.400\n- Ortalama çözüm süresi: 5,8 gün\n- İade ile ilgili müşteri hizmetleri çağrısı: tüm çağrıların %38'i\n- NPS'i en çok düşüren 3 konu içinde iade var\n\nBunlar işine yarar umarım.\n\nMert",
+          "timestamp": "10:15",
+          "type": "email"
+        }
+      ],
+      "main_task": {
+        "kind": "multiple-choice",
+        "question": "Mevcut iade sürecindeki en kritik problemi tespit etmek için ilk adım ne olmalı?",
+        "options": [
+          {
+            "id": "er-s-q1-a",
+            "text": "Hemen yeni bir iade formu tasarla ve Selin'e gönder",
+            "feedback": "Sorunu tam anlamadan çözüm üretmek klasik bir BA hatasıdır. Formun yanlış olması durumunda tüm geliştirme süreci boşa gider.",
+            "score_impact": { "analitik": -2, "paydas": -1, "oncelik": -1, "iletisim": 0 }
+          },
+          {
+            "id": "er-s-q1-b",
+            "text": "Mevcut iade akışını adım adım haritalandır (process mapping)",
+            "feedback": "Harika başlangıç! Mevcut süreci adım adım görmek hangi adımda bottleneck oluştuğunu anlamanın en somut yolu. Mert'in verisiyle birleşince güçlü bir analiz çıkar.",
+            "score_impact": { "analitik": 2, "paydas": 1, "oncelik": 2, "iletisim": 1 }
+          },
+          {
+            "id": "er-s-q1-c",
+            "text": "Müşteri hizmetleri ekibine anket gönder",
+            "feedback": "İç perspektif değerli ama tek başına yetersiz. Anket süre alır ve mevcut sürecin haritasını çıkarmadan anket soruları bile doğru kurgulanamaz.",
+            "score_impact": { "analitik": 0, "paydas": 1, "oncelik": -1, "iletisim": 1 }
+          },
+          {
+            "id": "er-s-q1-d",
+            "text": "Rakip platformların iade süreçlerini incele",
+            "feedback": "Benchmark analizi değerli bir araç ama ilk adım değil. Önce kendi probleminizi net tanımlamadan rakip çözümlerini incelemek yönlendirici olabilir.",
+            "score_impact": { "analitik": 0, "paydas": 0, "oncelik": -1, "iletisim": 0 }
+          }
+        ]
+      },
+      "pressure_event": {
+        "id": "er-s-pressure-1",
+        "type": "angry-client",
+        "trigger_at_percent": 50,
+        "from": "hakan-musteri",
+        "subject": "Şikayetim Sosyal Medyada",
+        "body": "Az önce Twitter'da şikayetimi paylaştım. 200 beğeni aldı bile. Çevre biraz fark etmiş durumu. Bu konuyu ne zaman çözeceksiniz?\n\nHakan Yıldırım",
+        "response_options": [
+          {
+            "id": "er-s-p1-a",
+            "text": "Hemen özür dile ve bir indirim kodu gönder",
+            "feedback": "İndirim kodu kısa vadede sakinleştirebilir ama sistematik problemi çözmez. Geçici çözümler asıl işi geciktirebilir.",
+            "score_impact": { "analitik": -1, "paydas": 1, "oncelik": -1, "iletisim": 0 }
+          },
+          {
+            "id": "er-s-p1-b",
+            "text": "Ahmet'i bilgilendir, sosyal medyayı müşteri hizmetleri ekibinin yönetmesini sağla; sen analize devam et",
+            "feedback": "Doğru eskalasyon! Her problem her kişinin sorumluluğu değil. BA olarak süreci analiz etmeye devam etmek ve doğru kişiyi yönlendirmek daha değerli.",
+            "score_impact": { "analitik": 1, "paydas": 1, "oncelik": 2, "iletisim": 1 }
+          },
+          {
+            "id": "er-s-p1-c",
+            "text": "Analizi bırak, önce Hakan Bey'i ara ve konuşalım",
+            "feedback": "Müşteriyle iletişim önemli ama bu durumda analizi bırakmak doğru önceliklendirme değil. Müşteri hizmetleri ekibi bu görüşmeyi yapabilir.",
+            "score_impact": { "analitik": 0, "paydas": 1, "oncelik": -2, "iletisim": 0 }
+          }
+        ]
+      },
+      "deliverable": {
+        "type": "multiple-choice-summary",
+        "description": "Problem tespiti ve ilk analiz kararları değerlendirildi.",
+        "evaluation_criteria": [
+          "Doğru problem tespiti yapıldı mı?",
+          "Önceliklendirme kararları mantıklı mı?",
+          "Baskı durumunda doğru tepki verildi mi?"
+        ]
+      }
+    },
+
+    "mid": {
+      "context_brief": "Sepetim'de mid-level BA olarak iade sürecini yeniden tasarlayacaksın. Hem müşteri deneyimini hem de iç operasyon verimliliğini iyileştirmen gerekiyor. Paydaşlardan topladığın bilgilerle bir 'To-Be' süreç özeti yazacaksın.",
+      "duration_minutes": 45,
+      "morning_emails": [
+        {
+          "id": "er-m-email-1",
+          "from": "ahmet-pm",
+          "subject": "İade Süreç Analizi — Senden Beklentim",
+          "body": "Merhaba,\n\nBu hafta senden As-Is süreç haritası ve To-Be önerisi bekliyorum. Müşteri hizmetleri ekibi de sizi destekleyecek. Bir de şunu netleştir: self-servis iade portalı mı, yoksa hibrit bir model mi öneriyorsunuz?\n\nSelin teknik tarafta hazır ama gereksinim olmadan başlamak istemiyor.\n\nAhmet",
+          "timestamp": "08:55",
+          "type": "email"
+        },
+        {
+          "id": "er-m-email-2",
+          "from": "selin-dev",
+          "subject": "Mevcut Sistem Durumu",
+          "body": "Merhaba,\n\nİade modülü mevcut kodda 3 farklı ekip tarafından yazılmış, tutarsız. Önemli noktalar:\n- İade onay mekanizması tamamen manuel (müşteri hizmetleri her talebi tek tek onaylıyor)\n- Kargo entegrasyonu sadece MNG ile var, Yurtiçi/Aras yok\n- İade durumu müşteriye SMS ile gitmiyor, sadece email — açılma oranı %12\n\nTo-Be'de bunların üstesinden gelmek istiyorsan, kargo entegrasyonu min. 3 haftalık iş. Bu BRD'ye girecek.\n\nSelin",
+          "timestamp": "09:30",
+          "type": "email"
+        },
+        {
+          "id": "er-m-email-3",
+          "from": "mert-data",
+          "subject": "Detaylı İade Analizi",
+          "body": "Merhaba,\n\nDaha detaylı analiz yaptım:\n\nİade nedenleri:\n- Yanlış ürün gönderildi: %31\n- Ürün açıklamayla uyuşmuyor: %28\n- Hasarlı geldi: %19\n- Fikir değişikliği: %22\n\nSüreç darboğazı: Onay aşaması ortalama 2,3 gün sürüyor (toplam 5,8 günün %40'ı)\n\nEğer sadece onay adımını otomatize edersen çözüm süresini 3,5 güne çekebilirsin.\n\nMert",
+          "timestamp": "10:00",
+          "type": "email"
+        },
+        {
+          "id": "er-m-email-4",
+          "from": "hakan-musteri",
+          "subject": "Müşteri Perspektifi — 3 Şikayetim",
+          "body": "Merhaba,\n\nSorduğunuz için yazıyorum. 3 temel sorunum var:\n1. İade nerede diye sormam gerekiyor, sistem söylemiyor\n2. Kargo bırakma noktasına gideceğime evden alınmasını istiyorum\n3. Para ne zaman gelir belli değil\n\nBunlar çözülürse çok şikayetin önüne geçilir diye düşünüyorum.\n\nHakan Yıldırım",
+          "timestamp": "11:00",
+          "type": "email"
+        }
+      ],
+      "main_task": {
+        "kind": "free-text",
+        "prompt": "Paydaş maillerini ve Mert'in veri analizini kullanarak bir 'To-Be Süreç Özeti' yaz. Şu başlıkları kullan:\n\n1. As-Is Darboğaz Analizi (en kritik 2-3 sorun, veriye dayalı)\n2. To-Be Süreç Adımları (müşteri iade talebinden para iadesine kadar)\n3. Öncelikli İyileştirmeler (MVP'ye ne giriyor, 3 ay içinde yapılabilir)\n4. Paydaş Çatışma Noktaları (Selin'in teknik kısıtları vs. Hakan Bey'in beklentileri)\n5. Başarı Metrikleri (nasıl ölçeceğiz?)",
+        "min_words": 200,
+        "max_words": 500,
+        "template_hint": "To-Be analizi 'Kullanıcı X yaparsa, sistem Y yapar' formatında süreç adımları içermelidir."
+      },
+      "pressure_event": {
+        "id": "er-m-pressure-1",
+        "type": "technical-blocker",
+        "trigger_at_percent": 65,
+        "from": "selin-dev",
+        "subject": "Kritik: Kargo API'si Bozuk",
+        "body": "Merhaba,\n\nYeni keşfettim: MNG'nin test ortamında kargo takip API'si son 2 haftadır düzgün çalışmıyor. To-Be tasarımın otomatik kargo takibine dayanıyorsa bu blocker. Bu Cuma'ya kadar MNG'nin düzeltmesi bekleniyor ama garanti yok.\n\nBunu analizine nasıl yansıtacaksın?\n\nSelin"
+      },
+      "deliverable": {
+        "type": "short-report",
+        "description": "200-500 kelimelik To-Be süreç özeti",
+        "evaluation_criteria": [
+          "As-Is sorunlar veriye dayalı tanımlandı mı?",
+          "To-Be adımlar mantıklı ve uygulanabilir mi?",
+          "MVP kapsamı gerçekçi ve önceliklendirilmiş mi?",
+          "Teknik kısıtlar analize yansıtıldı mı?",
+          "Başarı metrikleri ölçülebilir mi?"
+        ]
+      }
+    },
+
+    "senior": {
+      "context_brief": "Sepetim'de senior BA olarak iade sürecini baştan sonra yeniden tasarlayacaksın. Hem müşteri deneyimi hem operasyonel verimlilik hem de teknik borç birikimi üç ayrı baskı oluşturuyor. Çatışan öncelikleri yönetip kapsamlı bir BRD yazman gerekiyor.",
+      "duration_minutes": 60,
+      "morning_emails": [
+        {
+          "id": "er-sr-email-1",
+          "from": "ahmet-pm",
+          "subject": "İade Projesi — Sana Düştü",
+          "body": "Merhaba,\n\nCEO bu projeyi Q2'nin KPI'ına bağladı. NPS'i 8 puan artırmamız gerekiyor, iade süreci bunun en büyük kaldıraçlarından biri. Senden tam BRD bekliyorum: as-is harita, to-be tasarım, kullanıcı hikayeleri, risk analizi ve başarı metrikleri.\n\nSelin'in teknik borç listesi var, dikkat et.\n\nAhmet",
+          "timestamp": "08:25",
+          "type": "email"
+        },
+        {
+          "id": "er-sr-email-2",
+          "from": "selin-dev",
+          "subject": "Teknik Borç + Yeni Mimari Gereksinimi",
+          "body": "Merhaba,\n\nMevcut iade modülü refactor olmadan üstüne inşa etmek riskli. 3 ayrı ekip yazmış, test coverage %11. Ayrıca:\n- Kargo entegrasyonu sadece MNG (Aras ve Yurtiçi yok)\n- Otomatik onay mantığı mevcut değil\n- SMS entegrasyonu: teknik olarak 2 hafta iş ama pazarlama onayı lazım\n\nRefactor + yeni özellik = en az 10 haftalık sprint. Bunu kapsama yansıt.\n\nSelin",
+          "timestamp": "09:10",
+          "type": "email"
+        },
+        {
+          "id": "er-sr-email-3",
+          "from": "mert-data",
+          "subject": "NPS Analizi + ROI Tahmini",
+          "body": "Merhaba,\n\nİade kaynaklı NPS kaybı analizi:\n- İade yapan kullanıcılar: 90 gün içinde tekrar alışveriş oranı %34 (iade yapmayanlarda %61)\n- İade şikayeti yapan kullanıcılar: %18'i sonraki 6 ayda aktif kalmıyor\n- Tahmini yıllık gelir kaybı: ~2,4M TL (churn × sepet ortalaması)\n\nEğer iade süresini 5,8 günden 2 güne indirirsek, simülasyona göre NPS 5-7 puan artabilir.\n\nMert",
+          "timestamp": "10:00",
+          "type": "email"
+        },
+        {
+          "id": "er-sr-email-4",
+          "from": "hakan-musteri",
+          "subject": "Beklentilerimiz — Net Konuşalım",
+          "body": "Merhaba,\n\nAhmet Bey dedi ki bu projeyi siz yönetiyorsunuz. Beklentilerim:\n1. İade talebinden paraya 48 saat\n2. SMS ile anlık durum güncellemesi\n3. Evden kargo alımı seçeneği\n4. Tüm bunlar mobilde sorunsuz çalışsın\n\nBunlardan birini bile atlamazsanız imzaları koy, yapalım bitsin.\n\nHakan Yıldırım",
+          "timestamp": "10:45",
+          "type": "email"
+        },
+        {
+          "id": "er-sr-email-5",
+          "from": "ahmet-pm",
+          "subject": "Pazarlama Ek Talep",
+          "body": "Pazarlama ekibi 'iade garantisi' kampanyası başlatmak istiyor — 'X günde iade veya para iadesi' gibi bir taahhüt. Bunun teknik altyapısı bu projede çözülürse kampanya daha güvenilir olur. BRD'de bunu ele alabilir misin?\n\nAhmet",
+          "timestamp": "11:30",
+          "type": "email"
+        }
+      ],
+      "main_task": {
+        "kind": "deliverable",
+        "title": "İade Süreci Yenileme — Business Requirements Document (BRD)",
+        "description": "Çatışan paydaş öncelikleri, teknik borç ve CEO KPI hedefleri ışığında kapsamlı BRD hazırla.",
+        "sections": [
+          {
+            "id": "executive-summary",
+            "label": "Yönetici Özeti",
+            "placeholder": "Projenin iş gerekçesi, NPS hedefi ve beklenen ROI'yi özetle.",
+            "required": true
+          },
+          {
+            "id": "stakeholder-matrix",
+            "label": "Paydaş Matrisi",
+            "placeholder": "Her paydaşın (Ahmet, Selin, Mert, Hakan Bey, Pazarlama) beklentilerini ve çatışma noktalarını tablola.",
+            "required": true
+          },
+          {
+            "id": "as-is-process",
+            "label": "Mevcut Süreç Analizi (As-Is)",
+            "placeholder": "İade adımlarını, darboğazları ve ölçülebilir sorunları yaz. Mert'in verisini kullan.",
+            "required": true
+          },
+          {
+            "id": "to-be-process",
+            "label": "Hedef Süreç (To-Be)",
+            "placeholder": "Müşteri perspektifinden yeni iade akışını adım adım tanımla.",
+            "required": true
+          },
+          {
+            "id": "functional-requirements",
+            "label": "Fonksiyonel Gereksinimler (MoSCoW)",
+            "placeholder": "MUST / SHOULD / COULD / WON'T formatında öncelikli gereksinim listesi (en az 10 madde).",
+            "required": true
+          },
+          {
+            "id": "technical-constraints",
+            "label": "Teknik Kısıtlar ve Teknik Borç",
+            "placeholder": "Selin'in tespit ettiği sorunları ve bunların kapsama etkisini yansıt.",
+            "required": true
+          },
+          {
+            "id": "risk-log",
+            "label": "Risk Kaydı",
+            "placeholder": "En az 4 risk: kargo API sorunu, refactor süresi, pazarlama kampanyası taahhüdü, mobil gereksinim. Olasılık × etki × azaltma.",
+            "required": true
+          },
+          {
+            "id": "success-metrics",
+            "label": "Başarı Metrikleri (KPI)",
+            "placeholder": "NPS hedefi, çözüm süresi, self-servis oranı, müşteri hizmetleri iş yükü azalması.",
+            "required": false
+          }
+        ]
+      },
+      "pressure_event": {
+        "id": "er-sr-pressure-1",
+        "type": "scope-change",
+        "trigger_at_percent": 55,
+        "from": "ahmet-pm",
+        "subject": "CEO İsteği: 'Anında İade' Kampanyası",
+        "body": "CEO az önce toplantıda duyurdu: 'Anında İade' kampanyası Q2'de başlıyor. 24 saat iade garantisi verilecek. Bunun teknik altyapısı bu projede hazır olsun istiyor.\n\nBiliyorum, Selin teknik borç dedi. Ama CEO konuştu. Ne yapabiliriz?\n\nAhmet"
+      },
+      "deliverable": {
+        "type": "full-brd",
+        "description": "Tam BRD: yönetici özeti, paydaş matrisi, as-is, to-be, MoSCoW gereksinimleri, teknik kısıtlar, risk kaydı, KPI'lar",
+        "evaluation_criteria": [
+          "NPS hedefi ve ROI somut verilerle desteklendi mi?",
+          "MoSCoW önceliklendirme bilinçli kullanıldı mı?",
+          "CEO kampanya talebi kapsam/risk açısından değerlendirildi mi?",
+          "Teknik borç dokümanın kapsam bölümüne etki etti mi?",
+          "To-Be süreç müşteri perspektifinden net mi?",
+          "Risk kaydı uygulanabilir azaltma stratejileri içeriyor mu?",
+          "KPI'lar NPS hedefiyle hizalı ve ölçülebilir mi?"
+        ]
+      }
+    }
+  }
+}

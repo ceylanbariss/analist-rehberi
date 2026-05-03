@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background-warm": "#FAF8F3",
+                        "on-tertiary-fixed-variant": "#643b42",
+                        "error-container": "#ffdad6",
+                        "inverse-on-surface": "#f1f1ed",
+                        "outline": "#727972",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#1a1c1a",
+                        "background": "#faf9f5",
+                        "on-primary-container": "#c5eacb",
+                        "primary-container": "#4a6b52",
+                        "primary-fixed-dim": "#abcfb1",
+                        "border-soft": "#E8E2D4",
+                        "dark-surface": "#232924",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#01210e",
+                        "surface": "#faf9f5",
+                        "surface-tint": "#45664d",
+                        "on-primary-fixed-variant": "#2e4e37",
+                        "surface-bright": "#faf9f5",
+                        "tertiary": "#6a4047",
+                        "tertiary-fixed": "#ffd9dd",
+                        "surface-container-low": "#f4f4f0",
+                        "surface-container-highest": "#e3e3df",
+                        "on-secondary": "#ffffff",
+                        "text-primary": "#1A1A1A",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#ffb598",
+                        "primary-fixed": "#c7eccc",
+                        "outline-variant": "#c2c8c0",
+                        "surface-container-high": "#e8e8e4",
+                        "on-background": "#1a1c1a",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#71361c",
+                        "surface-variant": "#e3e3df",
+                        "primary": "#32533b",
+                        "background-tint": "#F2EEE6",
+                        "surface-dim": "#dadad6",
+                        "tertiary-fixed-dim": "#f1b8bf",
+                        "inverse-surface": "#2f312e",
+                        "tertiary-container": "#85575e",
+                        "on-tertiary-container": "#ffd7dc",
+                        "dark-text": "#F2EEE6",
+                        "on-secondary-container": "#793c22",
+                        "dark-bg": "#1A1F1B",
+                        "secondary-container": "#ffaa88",
+                        "on-surface-variant": "#424842",
+                        "on-tertiary-fixed": "#321117",
+                        "secondary": "#8e4d31",
+                        "secondary-fixed": "#ffdbce",
+                        "on-secondary-fixed": "#370e00",
+                        "inverse-primary": "#abcfb1",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#eeeeea"
+                    },
+                    "fontFamily": {
+                        "h2": ["Newsreader"],
+                        "display-xl": ["Newsreader"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "h1": ["Newsreader"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Newsreader"]
+                    },
+                    "fontSize": {
+                        "h2": ["28px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                        "display-xl": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "h1": ["44px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["56px", {"lineHeight": "1.15", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #F2EEE6; }
+        ::-webkit-scrollbar-thumb { background: #4a6b52; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background-warm font-body-md text-on-surface h-screen overflow-hidden flex flex-col">
+<!-- TOP BAR -->
+<header class="h-16 bg-background-warm border-b border-border-soft flex items-center justify-between px-6 z-20">
+<div class="flex items-center gap-8">
+<div class="text-primary font-h2 italic text-h2 tracking-tight">Analistin İş Günü</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary" data-icon="schedule">schedule</span>
+<span class="font-bold text-lg text-primary">10:23</span>
+</div>
+</div>
+<div class="flex-1 max-w-2xl px-12 flex items-center gap-6">
+<div class="flex-1">
+<div class="flex justify-between mb-1">
+<span class="font-label-caps text-label-caps text-on-surface-variant">GÜN İLERLEMESİ</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">45%</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 45%;"></div>
+</div>
+</div>
+<div class="w-48">
+<div class="flex justify-between mb-1">
+<span class="font-label-caps text-label-caps text-tertiary">STRES SEVİYESİ</span>
+<span class="font-label-caps text-label-caps text-tertiary">NORMAL</span>
+</div>
+<div class="w-full bg-tertiary-fixed h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 25%;"></div>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-surface-container-high rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="notifications">notifications</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs">A</div>
+</div>
+</header>
+<!-- MAIN WORKSPACE -->
+<main class="flex-1 flex overflow-hidden">
+<!-- LEFT PANEL: INBOX -->
+<aside class="w-80 bg-background-tint border-r border-border-soft flex flex-col overflow-hidden">
+<div class="p-6 border-b border-border-soft flex justify-between items-center bg-background-warm/50">
+<h2 class="font-label-caps text-label-caps text-primary tracking-widest">GELEN KUTUSU</h2>
+<span class="bg-primary text-white text-[10px] px-2 py-0.5 rounded-full font-bold">4 YENİ</span>
+</div>
+<div class="flex-1 overflow-y-auto">
+<!-- Inbox Item: Ahmet -->
+<div class="p-5 border-b border-border-soft bg-surface-container-lowest hover:bg-white cursor-pointer transition-colors relative group">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<div class="flex items-center gap-3 mb-2">
+<img class="h-8 w-8 rounded-full grayscale hover:grayscale-0 transition-all" data-alt="A portrait of a male business professional in his late 30s, Ahmet, with a neutral but focused expression. He is wearing a minimalist linen shirt in a modern office environment with soft, natural morning light. The visual style is editorial and clean, using the brand's warm cream and deep forest green color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAG9I8MtYNHQ35KZm0aE5-EF7U6BNYhsOAg_54NNCOyppMiyG13oYm3WqtK8v1ktUnDdx6oipzJ3AIzgzhbNcJByZxwo9jPJHGNJ7XgYGibfcjfdvOwv1xHe40h1Ht1xmNe573WFmE1eLx0VuTmbsxqBB0Oaiivmok959tPcIqc_zUsBCMKLnkfg3oYRpwY85K-tj_g0r8tfjqLR0moN1bFGVjbNzmwaeIvFPu9vxYlFLKNxUfM5iLNOgXEzcmw5PeCKIwDFGr0C50k"/>
+<div class="flex-1">
+<p class="font-bold text-sm text-primary">Ahmet (Ürün Müdürü)</p>
+<p class="text-[10px] text-on-surface-variant">09:15</p>
+</div>
+</div>
+<h3 class="font-semibold text-sm mb-1 text-on-surface">Yeni Modül Verileri</h3>
+<p class="text-xs text-on-surface-variant line-clamp-1">Hazırladığın önerideki eksik verileri tamamladım...</p>
+</div>
+<!-- Inbox Item: Hakan Bey -->
+<div class="p-5 border-b border-border-soft bg-surface-container-lowest hover:bg-white cursor-pointer transition-colors relative group">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<div class="flex items-center gap-3 mb-2">
+<img class="h-8 w-8 rounded-full grayscale" data-alt="A portrait of a senior executive, Hakan Bey, in his early 50s, projecting authority and calmness. He is captured in a high-end, minimalist boardroom setting with soft, diffused side-lighting. The image aesthetic is sophisticated, leveraging neutral tones and deep shadows to create a premium magazine-style look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCG_GHkFzNHosFivFnYjpKCFgEzgq7aYGb6KL4HSHehoRAq_1o1cgVZBECRQDDQsJ_xGqri_cGIRXZfAcVr1h7AaKc1HcA3ClFp0e5I1LmfKcCtKkmxcBD7qeoCobVQ4iYN1cndmDGZ6mAE-SWxWErfdA-b5c7LvrqAQSCQQ44yzVYjiZCqD4ux-Mf6UyrxoJhRi5nkMF9g6bGSjk8IHKKHQ5mCkz1y2o8V9dNaGrgYKu6fT5UGWkinvale-O46EEkEu3N0bCvnrh7M"/>
+<div class="flex-1">
+<p class="font-bold text-sm text-primary">Hakan Bey (Direktör)</p>
+<p class="text-[10px] text-on-surface-variant">10:02</p>
+</div>
+</div>
+<h3 class="font-semibold text-sm mb-1 text-on-surface italic">Raporlama Beklentisi</h3>
+<p class="text-xs text-on-surface-variant line-clamp-1">Bugünkü toplantı öncesi son taslağı görebilir miyim?</p>
+</div>
+<!-- Inbox Item: Selin -->
+<div class="p-5 border-b border-border-soft hover:bg-surface-container-lowest cursor-pointer transition-colors opacity-80">
+<div class="flex items-center gap-3 mb-2">
+<img class="h-8 w-8 rounded-full grayscale" data-alt="A portrait of a young female analyst, Selin, looking professional and approachable. She is set against a blurred background of a modern, airy library or study space. The lighting is soft and flattering, emphasizing a clean-mode aesthetic with warm ivory highlights and forest green shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuByN98PFWcge56zoc8b2RTvsPAPVZyAv0K8vEHimw_45dsM1AOg3sNcd_287c5PF_4NVB_rfL2PvkFOrEebX63Ff-cVf7wf0wwyNTGqkJ5u6T-NPYTsTiybFy6WsI5ypEjHjp2KGwDz49NT6fXK-fCeYaufYMAj9W_ahvhZ4fQs0HG3akOiKAkdwx0YlyKsLSjBnLMjoSvi6t9H1gFrHj5-0xsrbQQo7HLHSSF8d6Rj6cA09oPDWbaJWQepVh1AzzG0PuqqHkF6F24C"/>
+<div class="flex-1">
+<p class="font-bold text-sm text-on-surface-variant">Selin (Junior Analist)</p>
+<p class="text-[10px] text-on-surface-variant">Dün 17:45</p>
+</div>
+</div>
+<h3 class="font-semibold text-sm mb-1 text-on-surface">Görüşme Notları</h3>
+<p class="text-xs text-on-surface-variant line-clamp-1">Müşteri görüşmesinden aldığım kısa notlar ekte.</p>
+</div>
+<!-- Inbox Item: Mert -->
+<div class="p-5 border-b border-border-soft hover:bg-surface-container-lowest cursor-pointer transition-colors opacity-80">
+<div class="flex items-center gap-3 mb-2">
+<img class="h-8 w-8 rounded-full grayscale" data-alt="A portrait of a tech-focused colleague, Mert, with glasses and a friendly, inquisitive look. The setting is a bright, minimalist co-working space. The visual style is light-filled and professional, maintaining the brand's editorial feel through high-quality textures and an organic color palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAcGyfFyox1MuVENxooaecOLs-M9S9pDoozS6Fe3aJJfjA7RJ-7Q7jINfeqLlxy9XbXwPcyAlPm2l5aP4RizKDHDtMpD_AsMg9GfnEvdzih-0tlJTTHRtOZOgnQMl6c7tyaM3l1cCfJ_K29862Sd_bbdaQ1bHYF8xqOUqCIgqH78ZlLNJIlFPbInZN-E3NfoArQYEGu_TEARy3PYYYaOXv77zZCqBzIhYiRIrouhscUG6myvM6kUYHazNIDZGvGwUlJJgr3EVc29jYk"/>
+<div class="flex-1">
+<p class="font-bold text-sm text-on-surface-variant">Mert (Geliştirici)</p>
+<p class="text-[10px] text-on-surface-variant">Dün 16:30</p>
+</div>
+</div>
+<h3 class="font-semibold text-sm mb-1 text-on-surface">Teknik Fizibilite</h3>
+<p class="text-xs text-on-surface-variant line-clamp-1">Önerdiğin yapı teknik olarak mümkün, ancak zaman alır...</p>
+</div>
+</div>
+</aside>
+<!-- CENTER PANEL: ACTIVE TASK -->
+<section class="flex-1 bg-background-warm flex flex-col overflow-hidden relative">
+<!-- Task Header -->
+<div class="px-10 py-8 border-b border-border-soft bg-white/40">
+<div class="flex items-center gap-2 mb-4">
+<span class="px-2 py-0.5 bg-primary-container text-on-primary-container text-[10px] font-bold rounded tracking-widest uppercase">AKTİF GÖREV</span>
+<span class="text-on-surface-variant text-xs">• Sona ermek üzere</span>
+</div>
+<h1 class="font-h1 text-h1 text-primary italic">Yeni Raporlama Modülü — Öneri Hazırla</h1>
+</div>
+<!-- Tabs -->
+<div class="px-10 border-b border-border-soft bg-white/40 flex gap-8">
+<button class="py-4 border-b-2 border-primary text-primary font-bold text-sm tracking-wide">Brief</button>
+<button class="py-4 text-on-surface-variant font-medium text-sm tracking-wide hover:text-primary transition-colors">Dokümanlar</button>
+<button class="py-4 text-on-surface-variant font-medium text-sm tracking-wide hover:text-primary transition-colors">Yazma Alanı</button>
+</div>
+<!-- Content Area (The Writing Environment) -->
+<div class="flex-1 overflow-y-auto p-10 bg-white/20">
+<div class="max-w-reading-column mx-auto">
+<div class="mb-12 prose prose-stone">
+<p class="font-serif italic text-lg text-on-surface-variant mb-6 leading-relaxed">
+                            Mevcut raporlama sistemindeki tıkanıklıkları gidermek için Hakan Bey'in talebi doğrultusunda modüler bir yapı öneriyoruz. Ahmet'in sağladığı yeni veri setleri, otomasyon hızını %30 artırabilecek kapasitede.
+                        </p>
+<h3 class="font-h2 text-h2 text-primary mb-4">1. Problem Tanımı</h3>
+<p class="font-body-lg text-body-lg mb-8 leading-relaxed">
+                            Analizlerimiz gösteriyor ki, manuel veri girişi süreçleri toplam iş yükünün %40'ını oluşturuyor. Bu durum hem hata payını artırıyor hem de teslimat sürelerini geciktiriyor. Yeni modül ile bu sürecin tamamen otomatize edilmesi hedeflenmektedir.
+                        </p>
+<h3 class="font-h2 text-h2 text-primary mb-4">2. Çözüm Önerisi</h3>
+<div class="p-6 border-l-4 border-primary bg-background-tint mb-8 italic">
+                            "Veri akışını API üzerinden doğrudan işleme alacak ve çıktıları Dashboard üzerinde görselleştirecek bir 'Hızlı Erişim Katmanı' oluşturulmalıdır."
+                        </div>
+<p class="font-body-lg text-body-lg text-on-surface-variant/40 animate-pulse">
+                            Buraya devam edin... Yazmaya başlamak için tıklayın.
+                        </p>
+</div>
+</div>
+</div>
+<!-- Action Bar -->
+<div class="p-6 border-t border-border-soft flex justify-between items-center bg-white/60 backdrop-blur-md">
+<div class="flex items-center gap-4">
+<span class="text-xs text-on-surface-variant italic">Son kayıt: 1 dk önce</span>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-2 border border-primary text-primary rounded-lg font-bold text-sm hover:bg-background-tint transition-all">Taslağı Kaydet</button>
+<button class="px-8 py-2 bg-primary text-white rounded-lg font-bold text-sm hover:bg-on-primary-fixed-variant transition-all flex items-center gap-2 shadow-lg shadow-primary/20">
+                        Analizi Bitir
+                        <span class="material-symbols-outlined text-sm" data-icon="send">send</span>
+</button>
+</div>
+</div>
+</section>
+<!-- RIGHT PANEL: PERFORMANCE -->
+<aside class="w-80 bg-background-tint border-l border-border-soft flex flex-col overflow-hidden">
+<div class="p-6 border-b border-border-soft flex justify-between items-center bg-background-warm/50">
+<h2 class="font-label-caps text-label-caps text-primary tracking-widest uppercase">PERFORMANS</h2>
+<span class="material-symbols-outlined text-primary text-sm" data-icon="insights">insights</span>
+</div>
+<!-- Gauges -->
+<div class="p-6 grid grid-cols-2 gap-4">
+<div class="flex flex-col items-center text-center p-4 bg-white/40 rounded-xl border border-white/50">
+<div class="relative h-16 w-16 mb-2">
+<svg class="h-16 w-16 transform -rotate-90">
+<circle cx="32" cy="32" fill="transparent" r="28" stroke="#E8E2D4" stroke-width="4"></circle>
+<circle cx="32" cy="32" fill="transparent" r="28" stroke="#4A6B52" stroke-dasharray="175" stroke-dashoffset="35" stroke-width="4"></circle>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center font-bold text-sm text-primary">82</span>
+</div>
+<span class="font-label-caps text-[10px] text-on-surface-variant">ANALİTİK</span>
+</div>
+<div class="flex flex-col items-center text-center p-4 bg-white/40 rounded-xl border border-white/50">
+<div class="relative h-16 w-16 mb-2">
+<svg class="h-16 w-16 transform -rotate-90">
+<circle cx="32" cy="32" fill="transparent" r="28" stroke="#E8E2D4" stroke-width="4"></circle>
+<circle cx="32" cy="32" fill="transparent" r="28" stroke="#8e4d31" stroke-dasharray="175" stroke-dashoffset="100" stroke-width="4"></circle>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center font-bold text-sm text-secondary">42</span>
+</div>
+<span class="font-label-caps text-[10px] text-on-surface-variant">PAYDAŞ</span>
+</div>
+<div class="flex flex-col items-center text-center p-4 bg-white/40 rounded-xl border border-white/50">
+<div class="relative h-16 w-16 mb-2">
+<svg class="h-16 w-16 transform -rotate-90">
+<circle cx="32" cy="32" fill="transparent" r="28" stroke="#E8E2D4" stroke-width="4"></circle>
+<circle cx="32" cy="32" fill="transparent" r="28" stroke="#4A6B52" stroke-dasharray="175" stroke-dashoffset="70" stroke-width="4"></circle>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center font-bold text-sm text-primary">65</span>
+</div>
+<span class="font-label-caps text-[10px] text-on-surface-variant">ÖNCELİK</span>
+</div>
+<div class="flex flex-col items-center text-center p-4 bg-white/40 rounded-xl border border-white/50">
+<div class="relative h-16 w-16 mb-2">
+<svg class="h-16 w-16 transform -rotate-90">
+<circle cx="32" cy="32" fill="transparent" r="28" stroke="#E8E2D4" stroke-width="4"></circle>
+<circle cx="32" cy="32" fill="transparent" r="28" stroke="#4A6B52" stroke-dasharray="175" stroke-dashoffset="20" stroke-width="4"></circle>
+</svg>
+<span class="absolute inset-0 flex items-center justify-center font-bold text-sm text-primary">90</span>
+</div>
+<span class="font-label-caps text-[10px] text-on-surface-variant">İLETİŞİM</span>
+</div>
+</div>
+<!-- Feedback Feed -->
+<div class="flex-1 flex flex-col p-6 overflow-hidden">
+<h3 class="font-label-caps text-[10px] text-on-surface-variant mb-4 tracking-widest uppercase">CANLI GERİ BİLDİRİM</h3>
+<div class="flex-1 overflow-y-auto space-y-4 pr-2">
+<div class="p-4 bg-white/50 rounded-lg border-l-4 border-primary text-xs leading-relaxed">
+<p class="font-bold mb-1 text-primary">Olumlu Gelişme</p>
+<p class="text-on-surface-variant">Ahmet'in verilerini plana dahil etmen analitik skoru artırdı.</p>
+</div>
+<div class="p-4 bg-white/50 rounded-lg border-l-4 border-secondary text-xs leading-relaxed">
+<p class="font-bold mb-1 text-secondary">Dikkat Gerekiyor</p>
+<p class="text-on-surface-variant">Hakan Bey'in mailine 15 dakikadır yanıt verilmedi. Paydaş memnuniyeti düşüyor.</p>
+</div>
+<div class="p-4 bg-white/50 rounded-lg border-l-4 border-on-surface-variant text-xs leading-relaxed opacity-60">
+<p class="font-bold mb-1 text-on-surface-variant">İşlem Kaydı</p>
+<p class="text-on-surface-variant">Yeni Raporlama Modülü taslağı güncellendi.</p>
+</div>
+</div>
+</div>
+</aside>
+</main>
+<!-- PRESSURE EVENT MODAL -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/80 backdrop-blur-sm px-6">
+<div class="bg-background-warm w-full max-w-md overflow-hidden rounded-xl border-t-8 border-tertiary shadow-2xl">
+<div class="p-8 text-center">
+<div class="w-20 h-20 bg-tertiary-fixed rounded-full mx-auto mb-6 flex items-center justify-center animate-pulse">
+<span class="material-symbols-outlined text-tertiary text-4xl" data-icon="phone_in_talk">phone_in_talk</span>
+</div>
+<h2 class="font-h1 text-h1 text-primary italic mb-2">Baskı Altında Karar</h2>
+<p class="text-on-surface-variant mb-8 px-4">
+<span class="font-bold text-primary">Hakan Bey arıyor.</span> Raporun durumu hakkında acil bir güncelleme bekliyor. Henüz hazır değilsin.
+                </p>
+<div class="mb-8">
+<div class="flex justify-between text-[10px] font-label-caps text-tertiary mb-2">
+<span>KARAR İÇİN SÜRE</span>
+<span>0:08</span>
+</div>
+<div class="w-full bg-tertiary-fixed h-2 rounded-full overflow-hidden">
+<div class="bg-tertiary h-full rounded-full" style="width: 80%;"></div>
+</div>
+</div>
+<div class="flex flex-col gap-3">
+<button class="w-full py-4 bg-primary text-white rounded-lg font-bold hover:bg-on-primary-fixed-variant transition-all">
+                        Telefonu Aç ve Durumu Açıkla
+                    </button>
+<button class="w-full py-4 border border-tertiary text-tertiary rounded-lg font-bold hover:bg-tertiary-fixed transition-all">
+                        Meşgule At ve E-posta Gönder
+                    </button>
+</div>
+</div>
+</div>
+</div>
+<!-- FOOTER (Suppressed for focused journey as per mandate, but placeholder for structure) -->
+<footer class="h-8 bg-background-warm border-t border-border-soft flex items-center justify-center">
+<p class="text-[10px] font-label-caps text-on-surface-variant tracking-[0.2em]">© 2024 ANALİSTİN İŞ GÜNÜ • SIMULATION ACTIVE</p>
+</footer>
+</body></html>

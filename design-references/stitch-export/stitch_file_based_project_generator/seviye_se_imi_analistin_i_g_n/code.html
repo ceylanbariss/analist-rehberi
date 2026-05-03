@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "background-warm": "#FAF8F3",
+                    "on-tertiary-fixed-variant": "#643b42",
+                    "error-container": "#ffdad6",
+                    "inverse-on-surface": "#f1f1ed",
+                    "outline": "#727972",
+                    "on-error-container": "#93000a",
+                    "on-surface": "#1a1c1a",
+                    "background": "#faf9f5",
+                    "on-primary-container": "#c5eacb",
+                    "primary-container": "#4a6b52",
+                    "primary-fixed-dim": "#abcfb1",
+                    "border-soft": "#E8E2D4",
+                    "dark-surface": "#232924",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-fixed": "#01210e",
+                    "surface": "#faf9f5",
+                    "surface-tint": "#45664d",
+                    "on-primary-fixed-variant": "#2e4e37",
+                    "surface-bright": "#faf9f5",
+                    "tertiary": "#6a4047",
+                    "tertiary-fixed": "#ffd9dd",
+                    "surface-container-low": "#f4f4f0",
+                    "surface-container-highest": "#e3e3df",
+                    "on-secondary": "#ffffff",
+                    "text-primary": "#1A1A1A",
+                    "error": "#ba1a1a",
+                    "secondary-fixed-dim": "#ffb598",
+                    "primary-fixed": "#c7eccc",
+                    "outline-variant": "#c2c8c0",
+                    "surface-container-high": "#e8e8e4",
+                    "on-background": "#1a1c1a",
+                    "on-tertiary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "on-secondary-fixed-variant": "#71361c",
+                    "surface-variant": "#e3e3df",
+                    "primary": "#32533b",
+                    "background-tint": "#F2EEE6",
+                    "surface-dim": "#dadad6",
+                    "tertiary-fixed-dim": "#f1b8bf",
+                    "inverse-surface": "#2f312e",
+                    "tertiary-container": "#85575e",
+                    "on-tertiary-container": "#ffd7dc",
+                    "dark-text": "#F2EEE6",
+                    "on-secondary-container": "#793c22",
+                    "dark-bg": "#1A1F1B",
+                    "secondary-container": "#ffaa88",
+                    "on-surface-variant": "#424842",
+                    "on-tertiary-fixed": "#321117",
+                    "secondary": "#8e4d31",
+                    "secondary-fixed": "#ffdbce",
+                    "on-secondary-fixed": "#370e00",
+                    "inverse-primary": "#abcfb1",
+                    "on-primary": "#ffffff",
+                    "surface-container": "#eeeeea"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "section-gap": "8rem",
+                    "container-max": "1280px",
+                    "grid-gutter": "2rem",
+                    "reading-column": "640px",
+                    "content-gap": "4rem",
+                    "card-padding": "2rem"
+            },
+            "fontFamily": {
+                    "h2": ["Newsreader"],
+                    "display-xl": ["Newsreader"],
+                    "body-md": ["Inter"],
+                    "label-caps": ["Inter"],
+                    "h1": ["Newsreader"],
+                    "body-lg": ["Inter"],
+                    "display-lg": ["Newsreader"]
+            },
+            "fontSize": {
+                    "h2": ["28px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                    "display-xl": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                    "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                    "h1": ["44px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                    "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                    "display-lg": ["56px", {"lineHeight": "1.15", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .active-card {
+            border: 2px solid #32533b;
+            background-color: #FAF8F3;
+            transform: translateY(-4px);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body class="bg-background-warm text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top Navigation Bar (Shared Component) -->
+<nav class="bg-[#FAF8F3]/90 backdrop-blur-md dark:bg-stone-950/90 docked full-width top-0 sticky border-b border-[#E8E2D4] dark:border-stone-800 z-50">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-serif font-black text-[#4A6B52] dark:text-emerald-500 italic">
+                Analistin İş Günü
+            </div>
+<div class="hidden md:flex gap-8 items-center">
+<a class="text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] font-body-md" href="#">Senaryolar</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] font-body-md" href="#">Hakkımızda</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] font-body-md" href="#">Sektörler</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] font-body-md" href="#">İletişim</a>
+</div>
+<div class="flex gap-4 items-center">
+<button class="font-body-md text-stone-600 hover:text-[#4A6B52] cursor-pointer">Giriş Yap</button>
+<button class="bg-primary px-6 py-2.5 rounded-lg text-on-primary font-medium hover:bg-primary-container transition-colors cursor-pointer">Simülasyona Başla</button>
+</div>
+</div>
+</nav>
+<main class="max-w-7xl mx-auto px-6 py-12 lg:py-20">
+<!-- Breadcrumb & Header Section -->
+<header class="mb-16">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+<div>
+<nav class="flex items-center gap-2 text-label-caps text-on-surface-variant font-label-caps mb-4">
+<span>Simülasyon</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Senaryo</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">Seviye Seç</span>
+</nav>
+<span class="text-label-caps font-label-caps text-secondary tracking-[0.2em] mb-2 block uppercase">ADIM 2 / 3</span>
+<h1 class="font-h1 text-h1 text-on-surface mt-2 max-w-2xl">Zorluk seviyeni seç</h1>
+</div>
+<!-- Selected Scenario Summary -->
+<div class="bg-surface-container-low border border-border-soft p-4 rounded-xl flex items-center gap-4 max-w-sm">
+<div class="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A professional architectural photograph of a modern high-rise office building at dusk. The building is made of glass and steel, reflecting a deep teal and navy sky. Warm interior lights glow from the windows, creating a focused and industrious corporate atmosphere. The perspective is from a low angle, looking up to emphasize the scale and prestige of the corporate setting in a premium magazine editorial style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA3-AJnYPQTz4H4WqKgjMNDvucMBoSSm-4Suv3fZ4yebNTnLwarG2J89iwt8T9jnQy_nqzGhpt0cKqEEwVAHVSGVSes60N9b_GdJdvXlD5bXsIoELLTtsY6n_PmRBNHc0nKnscY2qmOS7yLVJ8dxh91XuUT3j4VCm9oje9AWJNUDI53-au4nMyvJGuuRK7sCmYbp0fRA8zzTXQZc6sEFCAjoB7IG1sw4XamQtFUnCTqUyYySe8dWF6RGF6iiTbSl1XsKDhLglfBj4Zm"/>
+</div>
+<div>
+<div class="text-label-caps font-label-caps text-primary mb-1">SEÇİLEN SENARYO</div>
+<div class="font-h2 text-[18px] text-on-surface leading-tight">Fintech Pazar Analizi</div>
+<div class="text-[12px] text-on-surface-variant">Seviye 1: Giriş</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Difficulty Level Cards: Bento-ish Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-24">
+<!-- Card 1: Stajyer -->
+<div class="group cursor-pointer bg-surface p-8 rounded-xl border border-border-soft hover:border-primary-container transition-all duration-300 flex flex-col justify-between min-h-[400px]">
+<div>
+<div class="flex justify-between items-start mb-6">
+<span class="px-3 py-1 bg-on-primary-container text-on-primary text-[10px] font-bold rounded-full uppercase tracking-widest">STAJYER</span>
+<span class="material-symbols-outlined text-outline">school</span>
+</div>
+<h3 class="font-h2 text-h2 mb-4">Rehberli Deneyim</h3>
+<p class="text-on-surface-variant font-body-md leading-relaxed">Yeni başlayanlar için optimize edilmiş, adım adım yönlendirmeler ve ipuçları içeren kontrollü bir süreç.</p>
+</div>
+<div class="mt-8 pt-8 border-t border-border-soft/50 space-y-4">
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">timer</span>
+<span class="text-body-md">~20 dakika</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+<span class="text-body-md">Destekli analiz</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Mid-Level (Recommended) -->
+<div class="group cursor-pointer bg-background-warm p-8 rounded-xl border-2 border-secondary shadow-sm transition-all duration-300 flex flex-col justify-between min-h-[400px] relative ring-4 ring-secondary/5">
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-secondary text-on-secondary px-4 py-1 rounded-full text-label-caps font-bold tracking-widest">ÖNERİLEN</div>
+<div>
+<div class="flex justify-between items-start mb-6">
+<span class="px-3 py-1 bg-secondary-container text-on-secondary-container text-[10px] font-bold rounded-full uppercase tracking-widest">MID-LEVEL</span>
+<span class="material-symbols-outlined text-secondary">workspace_premium</span>
+</div>
+<h3 class="font-h2 text-h2 mb-4">Serbest Cevap</h3>
+<p class="text-on-surface-variant font-body-md leading-relaxed">Kritik noktalarda geri bildirim alarak, kendi stratejini oluşturabileceğin dengeli bir meydan okuma.</p>
+</div>
+<div class="mt-8 pt-8 border-t border-border-soft/50 space-y-4">
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px] text-secondary">timer</span>
+<span class="text-body-md">~40 dakika</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px] text-secondary">edit_document</span>
+<span class="text-body-md">Kısmi otomasyon</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Senior -->
+<div class="group cursor-pointer bg-surface p-8 rounded-xl border border-border-soft hover:border-primary-container transition-all duration-300 flex flex-col justify-between min-h-[400px]">
+<div>
+<div class="flex justify-between items-start mb-6">
+<span class="px-3 py-1 bg-primary text-on-primary text-[10px] font-bold rounded-full uppercase tracking-widest">SENIOR</span>
+<span class="material-symbols-outlined text-outline">military_tech</span>
+</div>
+<h3 class="font-h2 text-h2 mb-4">Tam Simülasyon</h3>
+<p class="text-on-surface-variant font-body-md leading-relaxed">Hiçbir yardım almadan gerçek dünya stresini ve karmaşıklığını deneyimleyeceğin en üst düzey mod.</p>
+</div>
+<div class="mt-8 pt-8 border-t border-border-soft/50 space-y-4">
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">timer</span>
+<span class="text-body-md">~75 dakika</span>
+</div>
+<div class="flex items-center gap-3 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">shield</span>
+<span class="text-body-md">Sıfır yönlendirme</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Descriptive Editorial Content -->
+<section class="max-w-reading-column mx-auto border-l-2 border-border-soft pl-12 mb-32">
+<h4 class="font-h2 text-h2 mb-6">Analiz Neden Önemli?</h4>
+<p class="text-body-lg text-on-surface-variant mb-6">Bir analist olarak başarınız, veriler arasındaki görünmez bağları keşfetme yeteneğinize dayanır. Seçtiğiniz zorluk seviyesi, simülasyon sırasında karşılaşacağınız veri setlerinin karmaşıklığını ve paydaş yönetimi zorluklarını belirleyecektir.</p>
+<p class="text-body-lg text-on-surface-variant italic">"En iyi analistler, belirsizliğin en yoğun olduğu anlarda en net kararları verenlerdir."</p>
+</section>
+</main>
+<!-- Sticky Footer Action -->
+<div class="fixed bottom-0 left-0 w-full bg-white/80 backdrop-blur-xl border-t border-border-soft py-6 px-6 z-40">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="text-body-md font-medium">Seçilen: <span class="text-primary font-bold">Mid-Level (Önerilen)</span></span>
+</div>
+<button class="w-full md:w-auto bg-primary text-on-primary px-12 py-4 rounded-lg font-bold flex items-center justify-center gap-3 hover:bg-primary-container transition-transform active:scale-95 shadow-lg shadow-primary/20">
+                Devam Et
+                <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Footer (Shared Component) -->
+<footer class="bg-[#FAF8F3] dark:bg-stone-950 full-width py-20 border-t border-[#E8E2D4] dark:border-stone-800 mb-20">
+<div class="max-w-7xl mx-auto px-8 flex flex-col items-center justify-center gap-8">
+<div class="flex flex-wrap justify-center gap-x-8 gap-y-4">
+<a class="font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Kullanım Koşulları</a>
+<a class="font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Gizlilik Politikası</a>
+<a class="font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Künye</a>
+<a class="font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">RSS</a>
+</div>
+<div class="font-sans text-xs text-stone-500 uppercase tracking-widest">
+                © 2024 Analistin İş Günü. Tüm hakları saklıdır.
+            </div>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Analistin İş Günü - Editorial Simulation</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&amp;family=Inter:wght@400;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+        body {
+            background-color: #FAF8F3; /* Base textured parchment */
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)" opacity="0.05"/%3E%3C/svg%3E');
+        }
+        
+        .silk-border {
+            border: 1px solid rgba(212, 175, 55, 0.2); /* Gold #D4AF37 subtle */
+        }
+        
+        .glass-overlay {
+            background: rgba(250, 248, 243, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#4e3d00",
+                        "surface-container-high": "#eae8e3",
+                        "surface": "#fbf9f4",
+                        "on-primary-fixed": "#01210e",
+                        "surface-container-low": "#f5f3ee",
+                        "background": "#fbf9f4",
+                        "error-container": "#ffdad6",
+                        "primary-fixed-dim": "#abcfb1",
+                        "tertiary-fixed": "#ffe088",
+                        "outline": "#727972",
+                        "on-tertiary": "#ffffff",
+                        "surface-variant": "#e4e2dd",
+                        "primary-fixed": "#c7eccc",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#f0eee9",
+                        "primary-container": "#4a6b52",
+                        "tertiary-container": "#cba72f",
+                        "on-primary-fixed-variant": "#2e4e37",
+                        "tertiary-fixed-dim": "#e9c349",
+                        "on-background": "#1b1c19",
+                        "on-primary-container": "#c5eacb",
+                        "on-tertiary-fixed-variant": "#574500",
+                        "outline-variant": "#c2c8c0",
+                        "on-secondary-container": "#793c22",
+                        "surface-container-highest": "#e4e2dd",
+                        "secondary-fixed": "#ffdbce",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error": "#ffffff",
+                        "secondary": "#8e4d31",
+                        "on-secondary-fixed-variant": "#71361c",
+                        "on-surface-variant": "#424842",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#1b1c19",
+                        "secondary-container": "#ffaa88",
+                        "inverse-surface": "#30312e",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#dbdad5",
+                        "secondary-fixed-dim": "#ffb598",
+                        "surface-bright": "#fbf9f4",
+                        "tertiary": "#735c00",
+                        "on-secondary": "#ffffff",
+                        "on-tertiary-fixed": "#241a00",
+                        "inverse-on-surface": "#f2f1ec",
+                        "primary": "#32533b",
+                        "inverse-primary": "#abcfb1",
+                        "surface-tint": "#45664d",
+                        "on-secondary-fixed": "#370e00"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "container-max": "1440px",
+                        "section-gap": "128px",
+                        "gutter": "32px",
+                        "margin-edge": "64px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "caption": ["Inter", "sans-serif"],
+                        "body-main": ["Inter", "sans-serif"],
+                        "utility-bold": ["Inter", "sans-serif"],
+                        "headline-md": ["Fraunces", "serif"],
+                        "display-lg": ["Fraunces", "serif"],
+                        "display-xl": ["Fraunces", "serif"]
+                    },
+                    "fontSize": {
+                        "caption": ["13px", { "lineHeight": "140%", "letterSpacing": "0px", "fontWeight": "400" }],
+                        "body-main": ["16px", { "lineHeight": "160%", "letterSpacing": "-0.01em", "fontWeight": "400" }],
+                        "utility-bold": ["12px", { "lineHeight": "100%", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "headline-md": ["32px", { "lineHeight": "120%", "letterSpacing": "-0.01em", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "110%", "letterSpacing": "-0.02em", "fontWeight": "400" }],
+                        "display-xl": ["84px", { "lineHeight": "90%", "letterSpacing": "-0.04em", "fontWeight": "300" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-on-background font-body-main antialiased selection:bg-tertiary-container selection:text-on-tertiary-container">
+<!-- Top Navigation Shell -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-12 py-4 bg-[#FAF8F3]/80 backdrop-blur-xl border-b border-[#D4AF37]/20 shadow-[0_4px_20px_rgba(74,107,82,0.04)] hidden md:flex">
+<div class="text-2xl font-serif font-black tracking-tighter text-[#4A6B52]">
+            ANALİSTİN İŞ GÜNÜ
+        </div>
+<div class="flex items-center gap-8 font-serif tracking-tight uppercase text-sm font-bold">
+<!-- Active state manually applied to an 'Explore' equivalent conceptually, but here it's a landing page. We highlight the main concept -->
+<a class="text-[#4A6B52] border-b border-[#D4AF37] pb-1 hover:translate-y-[-1px] transition-transform duration-300" href="#">Intelligence</a>
+<a class="text-slate-400 hover:text-[#4A6B52] transition-colors hover:translate-y-[-1px] duration-300" href="#">Archive</a>
+<a class="text-slate-400 hover:text-[#4A6B52] transition-colors hover:translate-y-[-1px] duration-300" href="#">Reports</a>
+<a class="text-slate-400 hover:text-[#4A6B52] transition-colors hover:translate-y-[-1px] duration-300" href="#">Gallery</a>
+</div>
+<div class="flex items-center gap-6">
+<button class="font-serif tracking-tight uppercase text-sm font-bold text-[#4A6B52] flex items-center gap-2 hover:translate-y-[-1px] transition-transform duration-300">
+                Executive Access
+                <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_forward</span>
+</button>
+<img alt="Analyst Profile" class="w-10 h-10 rounded-full border border-[#D4AF37]/50" data-alt="A sophisticated close-up portrait of a high-end corporate analyst. The lighting is soft and cinematic, emphasizing professionalism and luxury. The background is a subtle, out-of-focus executive office setting. The overall aesthetic is aligned with high-finance editorial photography, featuring a warm, light-mode palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB-FzRRcpjvMl6Aimt4kYvvW_GWf82YbCCdLGoSnSU_yZ-nGtlDPHvohyJ-lztS0xZ-uj0n5juAwXBbp_VKqexbPTmGS-RcVeVmxAgdMN45B5WsMcoOAYqtUvoH-KmQkkG30bhVLqPmJgOZs_ARrK3vL6_we1o78poe7xbJbTLZGU2QRaI-IabDC7UZNvLhEIEG_0jKIQKiutS7g7oZJzpcxsQsJLMReTliG9zui244wywUEP4imz3pCEaRKrkHGAjYSjlAMIUgT8Tn"/>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-[100px] min-h-screen max-w-container-max mx-auto px-margin-edge overflow-hidden">
+<!-- Hero Section: 60/40 Asymmetric Golden Ratio Split -->
+<section class="flex flex-col lg:flex-row items-center gap-gutter min-h-[819px] relative mb-section-gap">
+<!-- Left Narrative (60%) -->
+<div class="w-full lg:w-[60%] pr-0 lg:pr-12 relative z-10 flex flex-col items-start mt-12 lg:mt-0">
+<div class="flex items-center gap-3 mb-8">
+<span class="px-4 py-1.5 rounded-full bg-tertiary-container/10 text-tertiary-container font-utility-bold text-utility-bold uppercase tracking-widest silk-border">
+                        Editorial Edition
+                    </span>
+<span class="h-[1px] w-12 bg-tertiary-container/40"></span>
+</div>
+<h1 class="font-display-xl text-display-xl text-primary-container leading-tight mb-8">
+                    İş analistinin bir gününü, <span class="text-tertiary-container italic">bir gün</span> olarak yaşa.
+                </h1>
+<p class="font-body-main text-body-main text-on-surface-variant max-w-xl mb-12 text-lg">
+                    A cinematic simulation of high-stakes corporate analysis. Navigate complex scenarios, interact with demanding stakeholders, and forge your narrative in an environment where precision meets pressure.
+                </p>
+<div class="flex items-center gap-6">
+<button class="bg-primary-container text-on-primary font-utility-bold text-utility-bold px-8 py-4 rounded hover:bg-primary-fixed-variant transition-all duration-300 shadow-[0_4px_20px_rgba(74,107,82,0.15)] hover:translate-y-[-2px] flex items-center gap-3 silk-border relative overflow-hidden group">
+<span class="relative z-10">Simülasyona Başla</span>
+<span class="material-symbols-outlined relative z-10" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+<div class="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+</button>
+<button class="text-primary-container font-utility-bold text-utility-bold uppercase tracking-widest flex items-center gap-2 hover:text-tertiary-container transition-colors relative group">
+                        Executive Summary
+                        <span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">arrow_forward</span>
+<span class="absolute -bottom-1 left-0 w-0 h-[1px] bg-tertiary-container transition-all group-hover:w-full"></span>
+</button>
+</div>
+</div>
+<!-- Right Visual (40%) - Staggered Down -->
+<div class="w-full lg:w-[40%] mt-12 lg:mt-32 relative">
+<!-- Narrative Scroll Indicator -->
+<div class="absolute -left-12 top-0 bottom-0 w-[1px] bg-tertiary-container/20 hidden lg:block">
+<div class="w-[3px] h-24 bg-tertiary-container -ml-[1px]"></div>
+</div>
+<div class="relative w-full aspect-[3/4] silk-border rounded-sm overflow-hidden shadow-[0_20px_40px_rgba(74,107,82,0.08)] transform hover:-translate-y-2 transition-transform duration-700">
+<img alt="Luxury Workspace Render" class="w-full h-full object-cover filter contrast-[1.05] brightness-95" data-alt="An ultra-high quality, photorealistic 3D render of a premium corporate workspace. The scene features a sleek, minimalist glass desk with high-end analytical documents and a single, elegant desk lamp casting warm, directional light. The background is a soft, light-mode beige with subtle architectural lines, emphasizing a luxurious, high-finance editorial aesthetic. The mood is focused, authoritative, and quiet." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC-0YxRDXrRpnLPYCxWZ9qpyR1NOW2FmFqCbx2uAS5c4TOjdE6pziVZFbh0p65P9Rt-wWTRtxH-ouJnOlUgdVROicF3jczO5R0VsM0qLhGREmHZHV_gUbOi6YTLbNqLQwL2uUKMXmvYjtKgZ8ASRwBAUF5oTknzoQNnhyNnfe1PzBZQyZfVxeTCzly08cV7mnqw-gqoexafrEw-IjyCORg-xtU80Qp3wqTtvvm_UVV1SyiNP0ll7EbO3wcmO6PmyXa2zGO1aGUgdjvp"/>
+<!-- Glass Overlay Data Point -->
+<div class="absolute bottom-8 right-8 glass-overlay p-6 rounded-sm max-w-[200px]">
+<div class="font-utility-bold text-utility-bold text-tertiary-container mb-2 uppercase">Current Scenario</div>
+<div class="font-headline-md text-xl text-primary-container mb-1">Project Phoenix</div>
+<div class="font-caption text-caption text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">timelapse</span>
+                            48 Hours Remaining
+                        </div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer Shell -->
+<footer class="w-full border-t border-[#D4AF37]/10 pt-24 pb-12 bg-[#FAF8F3] mt-section-gap">
+<div class="max-w-[1920px] mx-auto px-24 flex flex-col items-center gap-12">
+<div class="text-xl font-serif text-[#4A6B52]">
+                ANALİSTİN İŞ GÜNÜ
+            </div>
+<div class="flex items-center gap-8 font-serif italic text-sm">
+<a class="text-slate-400 hover:text-[#4A6B52] hover:opacity-70 transition-opacity duration-300" href="#">The Masthead</a>
+<a class="text-slate-400 hover:text-[#4A6B52] hover:opacity-70 transition-opacity duration-300" href="#">Privacy Protocols</a>
+<a class="text-[#D4AF37] underline underline-offset-4 hover:opacity-70 transition-opacity duration-300" href="#">Strategic Archives</a>
+<a class="text-slate-400 hover:text-[#4A6B52] hover:opacity-70 transition-opacity duration-300" href="#">Global Status</a>
+</div>
+<div class="font-serif italic text-sm text-[#4A6B52]/60 mt-4">
+                © 2024 Analistin İş Günü. Designed for Editorial Intelligence.
+            </div>
+</div>
+</footer>
+</body></html>

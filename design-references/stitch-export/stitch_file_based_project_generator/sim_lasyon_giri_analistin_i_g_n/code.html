@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background-warm": "#FAF8F3",
+                        "on-tertiary-fixed-variant": "#643b42",
+                        "error-container": "#ffdad6",
+                        "inverse-on-surface": "#f1f1ed",
+                        "outline": "#727972",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#1a1c1a",
+                        "background": "#faf9f5",
+                        "on-primary-container": "#c5eacb",
+                        "primary-container": "#4a6b52",
+                        "primary-fixed-dim": "#abcfb1",
+                        "border-soft": "#E8E2D4",
+                        "dark-surface": "#232924",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#01210e",
+                        "surface": "#faf9f5",
+                        "surface-tint": "#45664d",
+                        "on-primary-fixed-variant": "#2e4e37",
+                        "surface-bright": "#faf9f5",
+                        "tertiary": "#6a4047",
+                        "tertiary-fixed": "#ffd9dd",
+                        "surface-container-low": "#f4f4f0",
+                        "surface-container-highest": "#e3e3df",
+                        "on-secondary": "#ffffff",
+                        "text-primary": "#1A1A1A",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#ffb598",
+                        "primary-fixed": "#c7eccc",
+                        "outline-variant": "#c2c8c0",
+                        "surface-container-high": "#e8e8e4",
+                        "on-background": "#1a1c1a",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#71361c",
+                        "surface-variant": "#e3e3df",
+                        "primary": "#32533b",
+                        "background-tint": "#F2EEE6",
+                        "surface-dim": "#dadad6",
+                        "tertiary-fixed-dim": "#f1b8bf",
+                        "inverse-surface": "#2f312e",
+                        "tertiary-container": "#85575e",
+                        "on-tertiary-container": "#ffd7dc",
+                        "dark-text": "#F2EEE6",
+                        "on-secondary-container": "#793c22",
+                        "dark-bg": "#1A1F1B",
+                        "secondary-container": "#ffaa88",
+                        "on-surface-variant": "#424842",
+                        "on-tertiary-fixed": "#321117",
+                        "secondary": "#8e4d31",
+                        "secondary-fixed": "#ffdbce",
+                        "on-secondary-fixed": "#370e00",
+                        "inverse-primary": "#abcfb1",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#eeeeea"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "section-gap": "8rem",
+                        "container-max": "1280px",
+                        "grid-gutter": "2rem",
+                        "reading-column": "640px",
+                        "content-gap": "4rem",
+                        "card-padding": "2rem"
+                    },
+                    "fontFamily": {
+                        "h2": ["Newsreader"],
+                        "display-xl": ["Newsreader"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "h1": ["Newsreader"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Newsreader"]
+                    },
+                    "fontSize": {
+                        "h2": ["28px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                        "display-xl": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "h1": ["44px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["56px", {"lineHeight": "1.15", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-warm text-on-surface selection:bg-primary-container selection:text-white">
+<!-- Top Navigation -->
+<nav class="bg-[#FAF8F3]/90 backdrop-blur-md dark:bg-stone-950/90 border-b border-[#E8E2D4] dark:border-stone-800 docked full-width top-0 sticky z-50">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-serif font-black text-[#4A6B52] dark:text-emerald-500 italic">
+                Analistin İş Günü
+            </div>
+<div class="hidden md:flex items-center gap-8">
+<a class="font-serif italic text-lg lg:text-xl tracking-tight text-[#4A6B52] dark:text-emerald-400 font-bold border-b-2 border-[#4A6B52] pb-1" href="#">Senaryolar</a>
+<a class="font-serif italic text-lg lg:text-xl tracking-tight text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] transition-colors duration-300" href="#">Hakkımızda</a>
+<a class="font-serif italic text-lg lg:text-xl tracking-tight text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] transition-colors duration-300" href="#">Sektörler</a>
+<a class="font-serif italic text-lg lg:text-xl tracking-tight text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] transition-colors duration-300" href="#">İletişim</a>
+</div>
+<div class="flex gap-4">
+<button class="font-label-caps text-label-caps uppercase px-6 py-2.5 rounded-lg border border-primary text-primary hover:bg-primary/5 transition-all">Giriş Yap</button>
+<button class="font-label-caps text-label-caps uppercase px-6 py-2.5 rounded-lg bg-primary text-on-primary hover:opacity-90 transition-all shadow-sm">Simülasyona Başla</button>
+</div>
+</div>
+</nav>
+<main class="min-h-screen bg-background-tint">
+<!-- Hero Title Card Section -->
+<section class="pt-24 pb-20 px-6">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row gap-12 items-end">
+<div class="md:w-3/5">
+<p class="font-label-caps text-label-caps text-secondary mb-6 tracking-[0.2em] uppercase">Pazartesi, 09:00 — TechCorp A.Ş.</p>
+<h1 class="font-display-xl text-display-xl text-text-primary mb-8 leading-none">Ofise hoş geldin.</h1>
+<div class="max-w-reading-column">
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed italic">
+                            Sabah kahvesinin kokusu koridorlara yayılırken, TechCorp’un 14. katındaki masana yerleşiyorsun. Bugün sadece verilerle değil, insanların beklentileri ve hızla değişen piyasa koşullarıyla da mücadele edeceksin. Bir analist olarak vereceğin her karar, şirketin çeyrek sonu vizyonunu şekillendirecek.
+                        </p>
+</div>
+</div>
+<div class="md:w-2/5 aspect-[4/5] bg-surface-container overflow-hidden rounded-lg shadow-sm border border-border-soft">
+<img class="w-full h-full object-cover grayscale-[20%] contrast-110" data-alt="A cinematic, wide-angle interior shot of a modern, minimalist high-end office during the early morning. Sunlight streams through large glass windows, casting soft shadows on a polished concrete floor and sleek forest green furniture. The aesthetic is professional and calm, with a palette of warm creams and deep greens, mirroring an editorial magazine style. Subtle dust motes dance in the light, emphasizing a quiet, focused atmosphere before the workday begins." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBamSSyg8Xx99yw--TrGJGShYv3YjKh66d21nQNYeFfIUmXHBGIPVzHk6_999Czw4xYIoZe_B3eIv1FW2XwClxWw-i5oGzEXuw4YE7zkrkgRujbFz5xcM1XiLrWZ7N2ilXM2zPVXa_l2Vxe5Ld7ti_yBkumrhsPLjP7kQiMcE1RLrdHBhy4vZht34S1yaJZBbWdeBG3gHmefANM435QUfFqKB-aMKkcmvJJsscSF8hN2KaD-MfKRgiaHMZ1rNqIitzu7V39NK7cbgLQ"/>
+</div>
+</div>
+</section>
+<!-- Briefing & Objectives Bento -->
+<section class="pb-20 px-6">
+<div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Brief Box -->
+<div class="md:col-span-2 bg-white p-card-padding border border-border-soft rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-3 mb-8">
+<span class="material-symbols-outlined text-primary text-3xl">assignment_late</span>
+<h2 class="font-h2 text-h2 text-text-primary italic">Günlük Görev Özeti</h2>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-12">
+<div class="space-y-6">
+<h3 class="font-label-caps text-label-caps text-secondary uppercase tracking-widest">Temel Hedefler</h3>
+<ul class="space-y-4">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-1">check_circle</span>
+<p class="font-body-md text-body-md text-on-surface-variant">Yıllık SaaS büyüme stratejisindeki darboğazları tespit et.</p>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-1">check_circle</span>
+<p class="font-body-md text-body-md text-on-surface-variant">Departmanlar arası bütçe anlaşmazlıklarını çözümle.</p>
+</li>
+</ul>
+</div>
+<div class="space-y-6">
+<h3 class="font-label-caps text-label-caps text-secondary uppercase tracking-widest">Beklenen Çıktılar</h3>
+<ul class="space-y-4">
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-1">description</span>
+<p class="font-body-md text-body-md text-on-surface-variant">Yönetim Kurulu Sunumu (Taslak)</p>
+</li>
+<li class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-1">description</span>
+<p class="font-body-md text-body-md text-on-surface-variant">Stratejik Risk Analiz Raporu</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="mt-12 pt-8 border-t border-border-soft flex items-center justify-between">
+<div class="flex gap-8">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant">schedule</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Tahmini Süre: 45 Dakika</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-on-surface-variant">trending_up</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Zorluk: Kıdemli Analist</span>
+</div>
+</div>
+<button class="group flex items-center gap-2 bg-primary text-on-primary px-8 py-4 rounded-lg font-h2 text-h2 italic transition-all hover:gap-4 hover:shadow-lg">
+                            Güne Başla
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- NPC Team Intro -->
+<div class="bg-surface-container-high p-card-padding border border-border-soft rounded-xl shadow-sm overflow-y-auto max-h-[600px]">
+<h3 class="font-label-caps text-label-caps text-secondary uppercase tracking-widest mb-8">Ekip Üyeleri</h3>
+<div class="grid grid-cols-1 gap-4">
+<!-- NPC 1 -->
+<div class="bg-white p-4 rounded-lg border border-border-soft flex items-center gap-4 transition-transform hover:scale-[1.02] cursor-default">
+<div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-secondary-fixed">
+<img class="w-full h-full object-cover" data-alt="A close-up portrait of a professional business woman with a confident expression. She is wearing a modern blazer in deep olive green. The lighting is bright and airy, typical of a high-end business editorial. The background is a clean, slightly warm off-white, maintaining the light-mode aesthetic of the brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6mKH6XZ_219sDj61byfpTMJcDP8aAspx4gObx8fIDnwMcRLPkqjWQtbRBEI0fCqVryATafH3G3_0xJWz0I5lsYkxRGbU7iae3EKqGva_l6CCCDTORZKcONwglnfnEjdbB7n0m3Y-yymlxr4X7cl2pYyTaSIZPKn1hqopjWKhBrh42Pri9gau9T-O8U2H8n_EmT89tCUCGioFRlvG_DcXC0IPqwB8bmQXWemj18umoxPpEQTSGHUGHC2-nnm0rI0chJMoJLwqHXz3p"/>
+</div>
+<div>
+<h4 class="font-body-md font-bold text-text-primary">Zeynep Veri</h4>
+<p class="text-xs text-on-surface-variant uppercase tracking-tighter">CTO / Vizyoner</p>
+<div class="mt-2 flex gap-1">
+<span class="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase">Analitik</span>
+<span class="px-2 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded-full uppercase">Sert</span>
+</div>
+</div>
+</div>
+<!-- NPC 2 -->
+<div class="bg-white p-4 rounded-lg border border-border-soft flex items-center gap-4 transition-transform hover:scale-[1.02] cursor-default">
+<div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-primary-fixed">
+<img class="w-full h-full object-cover" data-alt="A portrait of a middle-aged male executive with a welcoming but serious demeanor. He wears a charcoal grey suit with a crisp white shirt. The photography style is minimalist and clean, like a profile in an economics magazine. The lighting is soft and directional, creating a premium feel against a cream background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChvhooLskJqGYk2wT5XlCsnaparMf9kQz6DL1DCnbopgnqOKAjyo5UwNQvKmugA4JyflG1t-4X-gdoKXeQcU3_ebnwoQgeWffzRdjIKoppuy-Xgvf7e9w0if4LUVn26WB81JMjOFU70uDFN7k-rAQorU0-Z6X1oGbqcZsiYhw530CM9LOjjFmuB7u1B-Eqmf0-lJaxbIIzSVZKmNriYdC3ZSxVUfzRZU_L_aQizsyeqV3rkE03XhGx6RtGAv2Dsb9MusG2fW3z9cKy"/>
+</div>
+<div>
+<h4 class="font-body-md font-bold text-text-primary">Caner Bütçe</h4>
+<p class="text-xs text-on-surface-variant uppercase tracking-tighter">CFO / Koruyucu</p>
+<div class="mt-2 flex gap-1">
+<span class="px-2 py-0.5 bg-tertiary/10 text-tertiary text-[10px] font-bold rounded-full uppercase">Titiz</span>
+<span class="px-2 py-0.5 bg-tertiary/10 text-tertiary text-[10px] font-bold rounded-full uppercase">Gelenekçi</span>
+</div>
+</div>
+</div>
+<!-- NPC 3 -->
+<div class="bg-white p-4 rounded-lg border border-border-soft flex items-center gap-4 transition-transform hover:scale-[1.02] cursor-default">
+<div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-secondary-container">
+<img class="w-full h-full object-cover" data-alt="A professional young woman with a creative flair, smiling warmly. She has clear glasses and wears a simple beige silk blouse. The aesthetic is contemporary and approachable, reflecting a startup leadership style. High-key lighting and a soft-focus office background consistent with the magazine-style UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_LfMtGxubVpZw1zuVEFpp3f3e4YBCYrDXxs4n7aXPngPw-u2Pa0X4lnUVLpHUTuC0Y5ZTr_hmsMvmISU6ciNM7RjQA1p0_fC8INsmPR9U_BGabmCrYPTSDwAyM75LLfq5AyqW6QQpOrbGbbBRY6nQzXKPYFKioAMR3ziluLqH9WhHvyYpiMPH281lJc-cmbOyXgVuA_vyymK0OoVKvTlN83EfBxAGhQTKpv5wHfTLcFs7VRXcG1NhiXefnqapAcCXdG-spgI6pkIN"/>
+</div>
+<div>
+<h4 class="font-body-md font-bold text-text-primary">Melis Pazarlama</h4>
+<p class="text-xs text-on-surface-variant uppercase tracking-tighter">CMO / Enerjik</p>
+<div class="mt-2 flex gap-1">
+<span class="px-2 py-0.5 bg-secondary/10 text-secondary text-[10px] font-bold rounded-full uppercase">Yaratıcı</span>
+<span class="px-2 py-0.5 bg-secondary/10 text-secondary text-[10px] font-bold rounded-full uppercase">Hızlı</span>
+</div>
+</div>
+</div>
+<!-- NPC 4 -->
+<div class="bg-white p-4 rounded-lg border border-border-soft flex items-center gap-4 transition-transform hover:scale-[1.02] cursor-default">
+<div class="w-12 h-12 rounded-full overflow-hidden flex-shrink-0 bg-surface-dim">
+<img class="w-full h-full object-cover" data-alt="A portrait of a thoughtful, tech-savvy male manager in a modern open-office setting. He has a neatly trimmed beard and wears a simple navy blue polo shirt. The lighting is natural and bright, conveying a professional yet relaxed 'cool-office' vibe, fitting perfectly into a premium editorial layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB60u1r2EWKvEVPYT855QO--TBAptWP_Tb-VJcu0BckNECb--cxb6fBPX4W9ftplP-vH6iOpW70vE-qpQr7DNjAz6ERg46S6YZHwZw5AG3U7YcDk_PpAfTqhgVz_9qgD_nwvok6DPOqqzMcVUfTDHIYfSYG-XOLGEFGrHeXLL-DNRE5uIQb1YCLTpupS_tLl4JeLP77Nqsd3uL_DwmPp_znxzGNVvdVJCkXh-tfLfIcTMmKuONmWe9TGO7rUaKz1NxHeBKZuwoCyLvj"/>
+</div>
+<div>
+<h4 class="font-body-md font-bold text-text-primary">Arda Operasyon</h4>
+<p class="text-xs text-on-surface-variant uppercase tracking-tighter">COO / Pragmatik</p>
+<div class="mt-2 flex gap-1">
+<span class="px-2 py-0.5 bg-outline/10 text-outline text-[10px] font-bold rounded-full uppercase">Gerçekçi</span>
+<span class="px-2 py-0.5 bg-outline/10 text-outline text-[10px] font-bold rounded-full uppercase">Sakin</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#FAF8F3] dark:bg-stone-950 border-t border-[#E8E2D4] dark:border-stone-800 full-width py-20">
+<div class="max-w-7xl mx-auto px-8 flex flex-col items-center justify-center gap-8">
+<div class="flex flex-wrap justify-center gap-8">
+<a class="font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Kullanım Koşulları</a>
+<a class="font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Gizlilik Politikası</a>
+<a class="font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Künye</a>
+<a class="font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">RSS</a>
+</div>
+<p class="font-sans text-xs text-stone-500 uppercase tracking-widest">© 2024 Analistin İş Günü. Tüm hakları saklıdır.</p>
+</div>
+</footer>
+</body></html>

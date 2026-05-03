@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+
+<html lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Analistin İş Günü - Senaryo Seçimi</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background-warm": "#FAF8F3",
+                        "on-tertiary-fixed-variant": "#643b42",
+                        "error-container": "#ffdad6",
+                        "inverse-on-surface": "#f1f1ed",
+                        "outline": "#727972",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#1a1c1a",
+                        "background": "#faf9f5",
+                        "on-primary-container": "#c5eacb",
+                        "primary-container": "#4a6b52",
+                        "primary-fixed-dim": "#abcfb1",
+                        "border-soft": "#E8E2D4",
+                        "dark-surface": "#232924",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#01210e",
+                        "surface": "#faf9f5",
+                        "surface-tint": "#45664d",
+                        "on-primary-fixed-variant": "#2e4e37",
+                        "surface-bright": "#faf9f5",
+                        "tertiary": "#6a4047",
+                        "tertiary-fixed": "#ffd9dd",
+                        "surface-container-low": "#f4f4f0",
+                        "surface-container-highest": "#e3e3df",
+                        "on-secondary": "#ffffff",
+                        "text-primary": "#1A1A1A",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#ffb598",
+                        "primary-fixed": "#c7eccc",
+                        "outline-variant": "#c2c8c0",
+                        "surface-container-high": "#e8e8e4",
+                        "on-background": "#1a1c1a",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#71361c",
+                        "surface-variant": "#e3e3df",
+                        "primary": "#32533b",
+                        "background-tint": "#F2EEE6",
+                        "surface-dim": "#dadad6",
+                        "tertiary-fixed-dim": "#f1b8bf",
+                        "inverse-surface": "#2f312e",
+                        "tertiary-container": "#85575e",
+                        "on-tertiary-container": "#ffd7dc",
+                        "dark-text": "#F2EEE6",
+                        "on-secondary-container": "#793c22",
+                        "dark-bg": "#1A1F1B",
+                        "secondary-container": "#ffaa88",
+                        "on-surface-variant": "#424842",
+                        "on-tertiary-fixed": "#321117",
+                        "secondary": "#8e4d31",
+                        "secondary-fixed": "#ffdbce",
+                        "on-secondary-fixed": "#370e00",
+                        "inverse-primary": "#abcfb1",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#eeeeea"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "section-gap": "8rem",
+                        "container-max": "1280px",
+                        "grid-gutter": "2rem",
+                        "reading-column": "640px",
+                        "content-gap": "4rem",
+                        "card-padding": "2rem"
+                    },
+                    "fontFamily": {
+                        "h2": ["Newsreader"],
+                        "display-xl": ["Newsreader"],
+                        "body-md": ["Inter"],
+                        "label-caps": ["Inter"],
+                        "h1": ["Newsreader"],
+                        "body-lg": ["Inter"],
+                        "display-lg": ["Newsreader"]
+                    },
+                    "fontSize": {
+                        "h2": ["28px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                        "display-xl": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "h1": ["44px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["56px", {"lineHeight": "1.15", "fontWeight": "600"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background-warm text-on-surface font-body-md antialiased min-h-screen">
+<!-- TopNavBar -->
+<header class="bg-[#FAF8F3]/90 backdrop-blur-md dark:bg-stone-950/90 docked full-width top-0 sticky z-50 border-b border-[#E8E2D4] dark:border-stone-800">
+<nav class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-serif font-black text-[#4A6B52] dark:text-emerald-500 italic">
+                Analistin İş Günü
+            </div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-[#4A6B52] dark:text-emerald-400 font-bold border-b-2 border-[#4A6B52] pb-1 cursor-pointer transition-all duration-200 active:opacity-70" href="#">Senaryolar</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] transition-colors duration-300 cursor-pointer active:opacity-70" href="#">Hakkımızda</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] transition-colors duration-300 cursor-pointer active:opacity-70" href="#">Sektörler</a>
+<a class="text-stone-600 dark:text-stone-400 hover:text-[#4A6B52] transition-colors duration-300 cursor-pointer active:opacity-70" href="#">İletişim</a>
+</div>
+<div class="flex items-center gap-4">
+<button class="px-5 py-2.5 rounded-lg border border-primary text-primary font-label-caps hover:bg-primary hover:text-white transition-all cursor-pointer">Giriş Yap</button>
+<button class="px-5 py-2.5 rounded-lg bg-primary text-white font-label-caps hover:bg-primary-container transition-all cursor-pointer">Simülasyona Başla</button>
+</div>
+</nav>
+</header>
+<main class="max-w-5xl mx-auto px-6 py-12 lg:py-20">
+<!-- Breadcrumbs & Header -->
+<div class="mb-16">
+<nav class="flex items-center gap-2 mb-6 text-stone-500 font-label-caps">
+<span>Simülasyon</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-secondary font-bold">Senaryo Seç</span>
+</nav>
+<div class="flex flex-col gap-4">
+<span class="font-label-caps text-secondary tracking-[0.2em] mb-2 uppercase">Adım 1 / 3</span>
+<h1 class="font-h1 text-h1 text-text-primary max-w-2xl">
+                    Hangi senaryoda kendini test etmek istiyorsun?
+                </h1>
+<p class="font-body-lg text-on-surface-variant max-w-xl">
+                    Analiz yeteneklerini kanıtlamak için gerçek dünya iş problemlerinden esinlenilmiş bir sektör ve zorluk seviyesi seç.
+                </p>
+</div>
+</div>
+<!-- Scenario Stack -->
+<div class="flex flex-col gap-8">
+<!-- Scenario Card 1 -->
+<div class="group flex flex-col md:flex-row bg-surface-container-lowest overflow-hidden border border-border-soft hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 rounded-xl">
+<div class="w-full md:w-[40%] h-64 md:h-auto overflow-hidden">
+<img class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" data-alt="A clean, editorial-style photograph of a high-end fintech workplace. The image features sleek computer screens displaying complex financial charts and data visualizations in shades of forest green and terracotta. The lighting is soft and natural, coming from a large window in a minimalist modern office. The overall aesthetic is professional, focused, and calm, perfectly aligning with a premium magazine layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjrSsBJaT-DXyUz3DHaCv1cwo5WKMhp560Wswic27c20kNE89rrH2y1emfX69yQ2ayup62ZnGorMfTJYb9u4HJ1LPGGtcJ-kNSQw3UphGz26OQueZGJ9tCUHIPsDNVcOpwAq7b4lbgHVL9U_nRximOx3Q-GAio9nyN6A0kyryfocitWG6sJAj2GQHbYBhJAwrXmONiVQE78aJ1GWsrDv-48uBBQP38oCTVKwZyxvDF-Aos0zZ6nAWwJI0WGV-nl9fw5L2FluJFPcV4"/>
+</div>
+<div class="w-full md:w-[60%] p-8 lg:p-10 flex flex-col justify-between">
+<div>
+<span class="font-label-caps text-secondary mb-4 block tracking-widest">FINTECH</span>
+<h2 class="font-h2 text-h2 mb-4 group-hover:text-primary transition-colors">Yeni Raporlama Modülü</h2>
+<p class="font-body-md text-on-surface-variant mb-6 leading-relaxed">
+                            Büyümekte olan bir fintech girişimi için yatırımcıların gerçek zamanlı nakit akışı verilerini takip edebileceği bir dashboard tasarla. Veri entegrasyonu ve kullanıcı deneyimi odaklı bir analiz süreci seni bekliyor.
+                        </p>
+<div class="flex flex-wrap gap-3 mb-8">
+<span class="px-3 py-1 bg-primary/10 text-primary text-label-caps rounded-full border border-primary/20">ORTA SEVİYE</span>
+<span class="px-3 py-1 bg-stone-100 text-stone-600 text-label-caps rounded-full border border-stone-200">45 DAKİKA</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<button class="flex items-center gap-2 text-primary font-bold hover:gap-4 transition-all duration-300">
+                            Bu Senaryoyu Seç 
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Scenario Card 2 -->
+<div class="group flex flex-col md:flex-row bg-surface-container-lowest overflow-hidden border border-border-soft hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 rounded-xl">
+<div class="w-full md:w-[40%] h-64 md:h-auto overflow-hidden">
+<img class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" data-alt="A sophisticated e-commerce logistics center captured with an editorial lens. Large, organized shelves with premium packaging are visible in a vast, well-lit warehouse. The scene is dominated by a warm, cream background with soft shadows and deep forest green accents. The mood is efficient yet luxurious, reflecting the complexity of modern retail supply chains." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMKsb02WhQ4E1a9BFpvA59RSNmTG_aY22HbokxEOc7VIGT8LulUGoqYxHIeQ3jetzkiyq5zyPj3vZJCJuVLbocOkKp4ajEQV9-tqIng_n-pdrKN0vm09Ke_Rveiqpq1uDO400Y3uTWM_vK7upGVARYzYN-pa99oS7xZdEHyDSaTGYf9xJpMw3YoSotNsVLYxjAwjx7JUcr_DlL82H8Hl_Qsxfq84t-LXEToaPrqV3vkKhWfDLpQiM99iLkg_KtPrgTbEFESwDvP_BV"/>
+</div>
+<div class="w-full md:w-[60%] p-8 lg:p-10 flex flex-col justify-between">
+<div>
+<span class="font-label-caps text-secondary mb-4 block tracking-widest">E-TİCARET</span>
+<h2 class="font-h2 text-h2 mb-4 group-hover:text-primary transition-colors">Sipariş İade Süreci</h2>
+<p class="font-body-md text-on-surface-variant mb-6 leading-relaxed">
+                            Müşteri memnuniyetini artırmak ve operasyonel maliyetleri düşürmek için iade sürecini baştan aşağıya yeniden yapılandır. Lojistik ve müşteri hizmetleri arasındaki kopuklukları çözmen gerekiyor.
+                        </p>
+<div class="flex flex-wrap gap-3 mb-8">
+<span class="px-3 py-1 bg-secondary/10 text-secondary text-label-caps rounded-full border border-secondary/20">ZOR</span>
+<span class="px-3 py-1 bg-stone-100 text-stone-600 text-label-caps rounded-full border border-stone-200">60 DAKİKA</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<button class="flex items-center gap-2 text-primary font-bold hover:gap-4 transition-all duration-300">
+                            Bu Senaryoyu Seç 
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Scenario Card 3 -->
+<div class="group flex flex-col md:flex-row bg-surface-container-lowest overflow-hidden border border-border-soft hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 rounded-xl">
+<div class="w-full md:w-[40%] h-64 md:h-auto overflow-hidden">
+<img class="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-700" data-alt="A modern, minimalist medical technology hub. The environment is pristine and bright with white surfaces and subtle cream tones. Medical professionals are interacting with advanced digital interfaces on glass screens. The lighting is high-key and soft, creating a serene and highly professional atmosphere. Forest green details provide a sense of growth and health." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAiXWTxgeyM49SnZi8gm3vZP5CnPxDhDUfbOXRKfQlw6gEbAO5zutdYYf42cTTbJomEaZHj86HJmTWPYfMgbJN6CaQCO0PJNkv2GZyEqmYenO5-VF3Q1D1SiUIgqGuKLB-CbvOAC_H7kCM5SwvuxvTeST1q8GQdt-SePT-PxT8xrmzHB58fPhXNJS24Qika8t6xIf24Msuuq8Uuz2tUx6mcjI84CL-umOPR7t-iDM_w-BpQjOXDex2dLBT6o3fo7avofm7mWcn39hhe"/>
+</div>
+<div class="w-full md:w-[60%] p-8 lg:p-10 flex flex-col justify-between">
+<div>
+<span class="font-label-caps text-secondary mb-4 block tracking-widest">SAĞLIK TECH</span>
+<h2 class="font-h2 text-h2 mb-4 group-hover:text-primary transition-colors">Randevu Sistemi Entegrasyonu</h2>
+<p class="font-body-md text-on-surface-variant mb-6 leading-relaxed">
+                            Farklı hastane yönetim sistemlerinin tek bir merkezi randevu platformuna entegrasyonu için gerekli teknik gereksinimleri analiz et. Karmaşık API yapılarını sadeleştirmen bekleniyor.
+                        </p>
+<div class="flex flex-wrap gap-3 mb-8">
+<span class="px-3 py-1 bg-primary/10 text-primary text-label-caps rounded-full border border-primary/20">BAŞLANGIÇ</span>
+<span class="px-3 py-1 bg-stone-100 text-stone-600 text-label-caps rounded-full border border-stone-200">30 DAKİKA</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-auto">
+<button class="flex items-center gap-2 text-primary font-bold hover:gap-4 transition-all duration-300">
+                            Bu Senaryoyu Seç 
+                            <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Note -->
+<div class="mt-20 text-center">
+<p class="font-body-md text-stone-400 italic">
+                Yeni senaryolar her hafta güncellenmektedir. Sektörünüz burada yok mu? <a class="text-secondary border-b border-secondary/30" href="#">Bize bildirin.</a>
+</p>
+</div>
+</main>
+<!-- Footer Component -->
+<footer class="bg-[#FAF8F3] dark:bg-stone-950 full-width py-20 border-t border-[#E8E2D4] dark:border-stone-800">
+<div class="max-w-7xl mx-auto px-8 flex flex-col items-center justify-center gap-8">
+<div class="flex flex-wrap justify-center gap-2">
+<a class="inline-block mx-4 font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Kullanım Koşulları</a>
+<a class="inline-block mx-4 font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Gizlilik Politikası</a>
+<a class="inline-block mx-4 font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Künye</a>
+<a class="inline-block mx-4 font-sans text-xs text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">RSS</a>
+</div>
+<p class="font-sans text-xs text-stone-500 uppercase tracking-widest">
+                © 2024 Analistin İş Günü. Tüm hakları saklıdır.
+            </p>
+</div>
+</footer>
+</body></html>

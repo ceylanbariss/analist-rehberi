@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Analistin İş Günü - Profesyonel Simülasyon</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background-warm": "#FAF8F3",
+                        "on-tertiary-fixed-variant": "#643b42",
+                        "error-container": "#ffdad6",
+                        "inverse-on-surface": "#f1f1ed",
+                        "outline": "#727972",
+                        "on-error-container": "#93000a",
+                        "on-surface": "#1a1c1a",
+                        "background": "#faf9f5",
+                        "on-primary-container": "#c5eacb",
+                        "primary-container": "#4a6b52",
+                        "primary-fixed-dim": "#abcfb1",
+                        "border-soft": "#E8E2D4",
+                        "dark-surface": "#232924",
+                        "surface-container-lowest": "#ffffff",
+                        "on-primary-fixed": "#01210e",
+                        "surface": "#faf9f5",
+                        "surface-tint": "#45664d",
+                        "on-primary-fixed-variant": "#2e4e37",
+                        "surface-bright": "#faf9f5",
+                        "tertiary": "#6a4047",
+                        "tertiary-fixed": "#ffd9dd",
+                        "surface-container-low": "#f4f4f0",
+                        "surface-container-highest": "#e3e3df",
+                        "on-secondary": "#ffffff",
+                        "text-primary": "#1A1A1A",
+                        "error": "#ba1a1a",
+                        "secondary-fixed-dim": "#ffb598",
+                        "primary-fixed": "#c7eccc",
+                        "outline-variant": "#c2c8c0",
+                        "surface-container-high": "#e8e8e4",
+                        "on-background": "#1a1c1a",
+                        "on-tertiary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-secondary-fixed-variant": "#71361c",
+                        "surface-variant": "#e3e3df",
+                        "primary": "#4A6B52",
+                        "background-tint": "#F2EEE6",
+                        "surface-dim": "#dadad6",
+                        "tertiary-fixed-dim": "#f1b8bf",
+                        "inverse-surface": "#2f312e",
+                        "tertiary-container": "#85575e",
+                        "on-tertiary-container": "#ffd7dc",
+                        "dark-text": "#F2EEE6",
+                        "on-secondary-container": "#793c22",
+                        "dark-bg": "#1A1F1B",
+                        "secondary-container": "#ffaa88",
+                        "on-surface-variant": "#424842",
+                        "on-tertiary-fixed": "#321117",
+                        "secondary": "#C77B5C",
+                        "on-secondary-fixed": "#370e00",
+                        "inverse-primary": "#abcfb1",
+                        "on-primary": "#ffffff",
+                        "surface-container": "#eeeeea"
+                    },
+                    "fontFamily": {
+                        "h2": ["Newsreader", "serif"],
+                        "display-xl": ["Newsreader", "serif"],
+                        "body-md": ["Inter", "sans-serif"],
+                        "label-caps": ["Inter", "sans-serif"],
+                        "h1": ["Newsreader", "serif"],
+                        "body-lg": ["Inter", "sans-serif"],
+                        "display-lg": ["Newsreader", "serif"]
+                    },
+                    "fontSize": {
+                        "h2": ["28px", {"lineHeight": "1.3", "fontWeight": "500"}],
+                        "display-xl": ["72px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1", "letterSpacing": "0.1em", "fontWeight": "600"}],
+                        "h1": ["44px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "display-lg": ["56px", {"lineHeight": "1.15", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #FAF8F3; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .editorial-shadow { box-shadow: 0 4px 20px -4px rgba(74, 107, 82, 0.08); }
+        .reading-column { max-width: 640px; margin-left: auto; margin-right: auto; }
+    </style>
+</head>
+<body class="font-body-md text-on-surface">
+<!-- TopNavBar -->
+<header class="bg-[#FAF8F3]/90 backdrop-blur-md sticky top-0 z-50 border-b border-[#E8E2D4]">
+<div class="flex justify-between items-center w-full px-6 py-4 max-w-7xl mx-auto">
+<div class="text-2xl font-h2 font-black text-[#4A6B52] italic cursor-pointer">
+                Analistin İş Günü
+            </div>
+<nav class="hidden md:flex items-center gap-8">
+<a class="text-stone-600 hover:text-[#4A6B52] transition-colors duration-300 font-body-md" href="#">Hakkımızda</a>
+<a class="text-[#4A6B52] font-bold border-b-2 border-[#4A6B52] pb-1 font-body-md" href="#">Senaryolar</a>
+<a class="text-stone-600 hover:text-[#4A6B52] transition-colors duration-300 font-body-md" href="#">SSS</a>
+<a class="text-stone-600 hover:text-[#4A6B52] transition-colors duration-300 font-body-md" href="#">İletişim</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="text-[#4A6B52] font-body-md font-medium hover:opacity-70 transition-all">Giriş Yap</button>
+<button class="bg-[#4A6B52] text-white px-6 py-2.5 rounded-lg font-body-md font-semibold hover:bg-opacity-90 transition-all">
+                    Simülasyona Başla
+                </button>
+</div>
+</div>
+</header>
+<main>
+<!-- Hero Section: 60/40 Asymmetric Split -->
+<section class="max-w-7xl mx-auto px-6 py-20 lg:py-32 grid lg:grid-cols-[1.2fr_0.8fr] gap-12 items-center">
+<div class="space-y-8">
+<span class="text-secondary font-label-caps tracking-widest uppercase">BİR İŞ ANALİSTİNİN GÜNLÜĞÜ</span>
+<h1 class="font-display-xl text-primary leading-tight">
+                    İş analistinin bir gününü, <span class="italic font-light">*bir gün*</span> olarak yaşa.
+                </h1>
+<p class="font-body-lg text-stone-600 max-w-xl">
+                    Gerçek zamanlı gelen e-postalar, paydaş krizleri ve karmaşık backlog önceliklendirme süreçleriyle dolu, tamamen interaktif bir deneyim. Kararlarınız kariyerinizi şekillendirir.
+                </p>
+<div class="flex flex-col sm:flex-row gap-4 pt-4">
+<button class="bg-primary text-white px-8 py-4 rounded-lg font-body-lg font-bold hover:scale-[1.02] transition-transform flex items-center justify-center gap-2">
+                        Deneyime Başla <span class="material-symbols-outlined">arrow_forward</span>
+</button>
+<button class="border border-primary text-primary px-8 py-4 rounded-lg font-body-lg font-bold hover:bg-primary/5 transition-all">
+                        Nasıl Çalışır?
+                    </button>
+</div>
+</div>
+<div class="relative">
+<div class="bg-surface-container-highest rounded-2xl p-4 editorial-shadow transform rotate-2">
+<img alt="Simülasyon Arayüzü" class="rounded-xl w-full h-[500px] object-cover" data-alt="A clean, minimalist workspace showing a modern laptop with a business simulation interface open. Floating translucent cards around the screen show notifications like 'New Email from CEO' and 'Project Deadline Alert'. The scene is bathed in warm, soft sunlight, matching the cream and forest green brand colors of a high-end editorial publication." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB8SS3FkKABd6gxOvKDB3vkx295_b3LSUUl2YXvX3WCDuisYeCtejj0rOggUa-tm7OvAPne9cgXCI2mKlHcFqxgy5ofT7as8RbWYADVICXvemLHG7kN7X7B9QTvbNc2gEe5WcEn0bBlBHMtvEBmSXVypDkRB9ZJ82ht8LYiSQtMIqrrHVKYLMUkeLlnLqO_MBLExIKpBFFwHYB-kOy4VMkyFD4RAgZ59AaOf9NRnRAWC08JtvTl8pXmcoDFKh2v4D8TnY9gn_km1S37"/>
+<!-- Floating UI elements -->
+<div class="absolute -top-6 -left-6 bg-white p-4 rounded-xl editorial-shadow w-48 hidden lg:block">
+<div class="flex items-center gap-3 mb-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-[10px] font-label-caps text-stone-400">YENİ BİLDİRİM</span>
+</div>
+<p class="text-xs font-bold text-primary">Mert Bey'den acil bir e-posta var.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Nasıl Çalışır? 3-Column Grid -->
+<section class="bg-white py-24">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-20">
+<h2 class="font-h1 text-primary mb-4">Süreç Nasıl İlerliyor?</h2>
+<div class="h-1 w-20 bg-secondary mx-auto"></div>
+</div>
+<div class="grid md:grid-cols-3 gap-16">
+<div class="space-y-6">
+<span class="font-display-lg text-secondary opacity-20 block italic">01</span>
+<h3 class="font-h2 text-primary">Senaryonu Seç</h3>
+<p class="font-body-md text-stone-600">Fintek'ten E-ticaret'e kadar farklı sektörlerdeki kurgulanmış gerçek vakalardan birini seçerek analist kimliğine bürün.</p>
+</div>
+<div class="space-y-6">
+<span class="font-display-lg text-secondary opacity-20 block italic">02</span>
+<h3 class="font-h2 text-primary">İş Akışını Yönet</h3>
+<p class="font-body-md text-stone-600">Gelen kutuna düşen talepleri, toplantıları ve teknik dokümantasyon süreçlerini kısıtlı sürede önceliklendir.</p>
+</div>
+<div class="space-y-6">
+<span class="font-display-lg text-secondary opacity-20 block italic">03</span>
+<h3 class="font-h2 text-primary">Sonuçları Analiz Et</h3>
+<p class="font-body-md text-stone-600">Gün sonunda performansın, paydaş memnuniyeti ve iş değeri üzerinden profesyonel bir raporla değerlendirilir.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Scenarios Showcase: Full-bleed light cream -->
+<section class="bg-[#F2EEE6] py-32 overflow-hidden">
+<div class="max-w-7xl mx-auto px-6">
+<div class="flex justify-between items-end mb-12">
+<div>
+<span class="text-secondary font-label-caps tracking-widest uppercase mb-4 block">KEŞFET</span>
+<h2 class="font-display-lg text-primary">Sektörel Senaryolar</h2>
+</div>
+<a class="text-primary font-bold flex items-center gap-2 hover:gap-4 transition-all pb-2" href="#">
+                        Tümünü İncele <span class="material-symbols-outlined">arrow_right_alt</span>
+</a>
+</div>
+<div class="grid md:grid-cols-3 gap-8">
+<!-- Card 1 -->
+<div class="group cursor-pointer">
+<div class="relative overflow-hidden rounded-2xl mb-6">
+<img alt="Fintech" class="w-full h-[400px] object-cover transition-transform duration-700 group-hover:scale-105" data-alt="A professional fintech dashboard displayed on a high-resolution tablet. The interface shows stylized financial charts and transaction graphs in shades of emerald green. The tablet is placed on a clean wooden desk with a leather notebook and a luxury fountain pen, representing a high-stakes banking environment." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCqoe1eGY7bJNxoBBSF26iAKScCc5f6sJ8098yCOAm9cTwcYHnnEG12YBdlFouM4ApjGqHbgp2Dmi4FjeNS3hA5kM3TfSAEQOTbbkBOsBuhJ-IV9NGAeVUPsC4a84sDxXtOFAnM41fG_czvmmNpaeURJtw2FzUlR-Ovc3F2C9X68QagOiHQ5nXR9zpheSrRmVpXb5l_8E0DUtO3lpODm87nx7L_GkPoK66kRUVKNQQuR3u8Uxf35pvEUnyiXC0YtfHfHj83maaBBVDI"/>
+<div class="absolute top-4 left-4 bg-primary text-white px-3 py-1 rounded-full text-[10px] font-label-caps uppercase">ORta Zorluk</div>
+</div>
+<h4 class="font-h2 text-primary mb-2">Dijital Banka Dönüşümü</h4>
+<p class="font-body-md text-stone-600">Geleneksel bir bankanın mobil uygulamaya geçiş sürecinde paydaş yönetimini üstlen.</p>
+</div>
+<!-- Card 2 -->
+<div class="group cursor-pointer">
+<div class="relative overflow-hidden rounded-2xl mb-6">
+<img alt="E-commerce" class="w-full h-[400px] object-cover transition-transform duration-700 group-hover:scale-105" data-alt="A busy e-commerce operations center represented by multiple screens showing supply chain logistics and heat maps. The lighting is soft and professional with a focus on organized data structures. The overall mood is fast-paced yet calculated, with a palette of soft greys and deep greens." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMJEOiVDXhzqvqcKNLd5cXkhpps3Oisbw_m-4mA_5mHHwge79HFlDrLZMQmggS96cpo4jxMn73IP5T8B9yvH9rVv8tx-feGSag6ogKGcbqyNzGrAzJmhljMDeY5jyYTP3L551TZ88rZZdlN_SHUFiImEMWJKUHdnQw6mpo7VrVui9qpekm3werIoXRzAxrQMo9Aio1kEPnXala1q3cr_n5oTjqJk1gO17fir8Y97c7389RQCtaRPpAtcOYn22UgwwUKLOLgT1Fx_UT"/>
+<div class="absolute top-4 left-4 bg-secondary text-white px-3 py-1 rounded-full text-[10px] font-label-caps uppercase">İleri Seviye</div>
+</div>
+<h4 class="font-h2 text-primary mb-2">Global Pazaryeri Lojistiği</h4>
+<p class="font-body-md text-stone-600">Sınır ötesi satışlarda yaşanan kargo entegrasyon krizini veriyle çözüme ulaştır.</p>
+</div>
+<!-- Card 3 -->
+<div class="group cursor-pointer">
+<div class="relative overflow-hidden rounded-2xl mb-6">
+<img alt="Health Tech" class="w-full h-[400px] object-cover transition-transform duration-700 group-hover:scale-105" data-alt="A futuristic health-tech interface focusing on patient data and telemedicine analytics. The aesthetic is extremely clean, almost clinical but warm, with high-quality soft-focus photography of medical icons and professional data visuals. Forest green highlights emphasize key health metrics." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBetZYFKCe9u6GUatEQ9Pj5uRrQW0C9Y7ux6wOlgKEM-tLvhva_ojUuqTkpNmyJ2HzI1jAcc0kr5bV3sabD0Oz0CaLijZuwo9S_Nw_I82eXCPfTVUljwmti4alodbaXOuRbGU3dfUC5Ff_g9346sKD609_PP9UXq_Nvf5O3vWzUFSMB0sqkGkqaRVawXHMeSWbBEqbskOEr0BnnS7-8vmuS-8XXq6uxWFrMhQUdkSGIPirFV8N49xjLVyL_oJUuYtmcRy_wwXmYMQ4V"/>
+<div class="absolute top-4 left-4 bg-stone-500 text-white px-3 py-1 rounded-full text-[10px] font-label-caps uppercase">Başlangıç</div>
+</div>
+<h4 class="font-h2 text-primary mb-2">Tele-Tıp Randevu Akışı</h4>
+<p class="font-body-md text-stone-600">Hasta ve doktor arasındaki dijital randevu deneyimini yeniden tasarla.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- NPC Tanıtım Section -->
+<section class="max-w-7xl mx-auto px-6 py-32">
+<div class="text-center mb-20">
+<span class="text-secondary font-label-caps tracking-widest uppercase block mb-4">TAKIM ARKADAŞLARIN</span>
+<h2 class="font-display-lg text-primary">Simülasyon Karakterleri</h2>
+</div>
+<div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+<!-- NPC 1: Ahmet -->
+<div class="bg-background-warm border border-border-soft p-8 rounded-2xl flex flex-col items-center text-center">
+<div class="w-24 h-24 rounded-full bg-stone-200 mb-6 overflow-hidden">
+<img alt="Ahmet" class="w-full h-full object-cover" data-alt="A professional headshot of a senior software engineer named Ahmet. He has a friendly, knowledgeable expression, wearing a simple navy blue shirt. The background is a blurred office setting with warm sunlight. The visual style is realistic, high-quality, and follows the warm editorial aesthetic of the site." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZumflzqvuUwbfuWHDK0MHA55zvpJ98PJ8S1teQy_g_jSK9MKkpg3zkriRnCxB4LEDu6Ns1uBz6eEAnDR5HX8zlxQ8UTOql5rwZVvT2vaSgBtRfZK6bnOUAMli2YyIf32mgyWjYiQB_VqVomlpX88m3Pb-vWPuVFCIPUt15IlfvHA-EYtwizHcXBUkluhcF97_Co4YgmbY8zEBGylZ_bOOtHr9PeDRhbVAxE4vTAqeuGtb-yiKRn20TeD1UUKdHmQLxfIXqkNq0yIh"/>
+</div>
+<h5 class="font-h2 text-primary mb-1">Ahmet</h5>
+<span class="font-label-caps text-stone-400 mb-4 uppercase">Kıdemli Yazılımcı</span>
+<p class="font-body-md italic text-stone-600">"Hangi API'yi kullanacağımızı seçmeden önce dokümantasyonu görmem lazım."</p>
+</div>
+<!-- NPC 2: Selin -->
+<div class="bg-background-warm border border-border-soft p-8 rounded-2xl flex flex-col items-center text-center">
+<div class="w-24 h-24 rounded-full bg-stone-200 mb-6 overflow-hidden">
+<img alt="Selin" class="w-full h-full object-cover" data-alt="A professional portrait of a marketing manager named Selin. She has a confident and energetic look, wearing a stylish beige blazer. The lighting is bright and modern, creating an approachable and professional vibe that aligns with the premium Stripe-like aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAc6jsRzW7TfAwLJCopdo4l6bA4QF5fMJ1FmFwnP-fm5Dn96pqA6PDkEQeKmAMarl-GK1uIp3CrLdau2Yk2zs6ORX_0l7TB-K-V-GgWxUL78jxw6DlpxKRaFhXEyZHswcdfoKPDGObjTdbp4JIjwvFcojllB9L5tbi3eFFHgrN_gXxuoJkncpMq4xFD1kgnhLw6QtHyEClPoH3VsV27k1esOo8sdoXyRhvJLKXUrnzyr-059V_kh4K1vlV9xtOUciN-Bgtq9ItLg7Ts"/>
+</div>
+<h5 class="font-h2 text-primary mb-1">Selin</h5>
+<span class="font-label-caps text-stone-400 mb-4 uppercase">Pazarlama Müdürü</span>
+<p class="font-body-md italic text-stone-600">"Bu özellik haftaya canlıda olmazsa tüm kampanya çöp olur."</p>
+</div>
+<!-- NPC 3: Mert -->
+<div class="bg-background-warm border border-border-soft p-8 rounded-2xl flex flex-col items-center text-center">
+<div class="w-24 h-24 rounded-full bg-stone-200 mb-6 overflow-hidden">
+<img alt="Mert" class="w-full h-full object-cover" data-alt="A headshot of Mert, a product owner. He has a sharp, focused gaze and wears glasses. The background is minimalist and neutral. The lighting is soft and even, highlighting a professional and analytical personality consistent with a high-end SaaS product style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCQ_409p_Q-2i4Mt3Vw1to0CeG7LMbZKEvRw4K4QL1RVRUnjF5gWuuJvSDr5ZxyVpU6mz-xiKF5XVHBG4bgCExeMWNJp-jMRnkcrGwpLVLmgYNo1vbwGVwnwQhvZvCBRvDRwl0ikRinoG9SYnFkQxSlAGF3zXZkiUgoA7lGPkU1gclJ1KCb5VKLNWQSWYwpJ14wY9iiVMopXLrCCTvXr_uY4Kuky33EAglDcRTX6I5icQq3Rd-fpT6DakDZ6jycR69zkFdKBNQBak-"/>
+</div>
+<h5 class="font-h2 text-primary mb-1">Mert</h5>
+<span class="font-label-caps text-stone-400 mb-4 uppercase">Ürün Sahibi</span>
+<p class="font-body-md italic text-stone-600">"Önceliğimiz her zaman kullanıcı deneyimi değil, iş değeri olmalı."</p>
+</div>
+<!-- NPC 4: Hakan Bey -->
+<div class="bg-background-warm border border-border-soft p-8 rounded-2xl flex flex-col items-center text-center">
+<div class="w-24 h-24 rounded-full bg-stone-200 mb-6 overflow-hidden">
+<img alt="Hakan Bey" class="w-full h-full object-cover" data-alt="A dignified portrait of Hakan Bey, a C-level executive. He looks experienced and authoritative, wearing a dark grey suit jacket. The lighting is dramatic but warm, suggesting a high-level corporate atmosphere that feels premium and trustworthy, fitting the magazine-style design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBxay03ZzVmYH_Yc_SVH2ZvhP4z4orzC5AU87leXvgYzqmNc8QRrF8cNMnwr7ndj7pZB99dl4feBeyv_SwqbT5PMdlW993olCouvSLfdtP8cg9JcdNJCU75uK1MkjcItPMQOObgPQZ-bPQycVDDAPGttKq_bcxTWqBltEgA7W6potroGi8ZhU3F0MFQlyqSjqRk-lhX0HG1vkqP4ChClCJrWlvlxTw8e68o_UHEiZ_BsddydxKEeBptsCE7dOR2tUVgYDl0RdcN1xkz"/>
+</div>
+<h5 class="font-h2 text-primary mb-1">Hakan Bey</h5>
+<span class="font-label-caps text-stone-400 mb-4 uppercase">Genel Müdür</span>
+<p class="font-body-md italic text-stone-600">"Büyük resme odaklanalım. Bu projenin şirkete getirisi nedir?"</p>
+</div>
+</div>
+</section>
+<!-- Philosophy: Huge Italic Quote -->
+<section class="py-32 border-y border-border-soft">
+<div class="reading-column px-6 text-center">
+<span class="material-symbols-outlined text-secondary text-5xl mb-8">format_quote</span>
+<blockquote class="font-display-lg text-primary italic leading-tight mb-8">
+                    "Doğru cevabı buldurmak değil, düşünme biçimini ortaya çıkarmak."
+                </blockquote>
+<p class="font-label-caps text-stone-400 tracking-widest uppercase">— Analistin İş Günü Metodolojisi</p>
+</div>
+</section>
+<!-- Final CTA -->
+<section class="max-w-7xl mx-auto px-6 py-32 text-center">
+<div class="bg-primary-container p-16 rounded-[2rem] text-white">
+<h2 class="font-display-lg mb-8">Kariyerindeki en uzun (ve en öğretici) günü yaşamaya hazır mısın?</h2>
+<div class="flex flex-col sm:flex-row gap-4 justify-center">
+<button class="bg-white text-primary px-10 py-5 rounded-xl font-body-lg font-bold hover:bg-stone-100 transition-all">
+                        Simülasyonu Başlat
+                    </button>
+<button class="bg-transparent border border-white text-white px-10 py-5 rounded-xl font-body-lg font-bold hover:bg-white/10 transition-all">
+                        Kurumsal Teklif Al
+                    </button>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-[#FAF8F3] border-t border-[#E8E2D4] py-20">
+<div class="max-w-7xl mx-auto px-8 flex flex-col items-center justify-center gap-8">
+<div class="text-2xl font-h2 font-black text-[#4A6B52] italic">Analistin İş Günü</div>
+<div class="flex flex-wrap justify-center gap-8">
+<a class="font-label-caps text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Kullanım Koşulları</a>
+<a class="font-label-caps text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Gizlilik Politikası</a>
+<a class="font-label-caps text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">Künye</a>
+<a class="font-label-caps text-stone-400 uppercase tracking-widest hover:text-[#C77B5C] transition-colors" href="#">RSS</a>
+</div>
+<p class="font-label-caps text-stone-400 uppercase tracking-widest">© 2024 Analistin İş Günü. Tüm hakları saklıdır.</p>
+</div>
+</footer>
+</body></html>

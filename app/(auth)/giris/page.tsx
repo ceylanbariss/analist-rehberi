@@ -4,9 +4,9 @@ import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
-export default function GirisPage() {
+function GirisForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") ?? "/";
@@ -23,7 +23,6 @@ export default function GirisPage() {
     try {
       const credential = await signInWithEmailAndPassword(auth, email, password);
       const token = await credential.user.getIdToken();
-      // Firestore dokümanı yoksa oluştur (mevcut varsa dokunmaz)
       await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -96,5 +95,13 @@ export default function GirisPage() {
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function GirisPage() {
+  return (
+    <Suspense>
+      <GirisForm />
+    </Suspense>
   );
 }

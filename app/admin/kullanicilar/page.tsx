@@ -2,7 +2,6 @@
 
 import { AdminGuard, useAdminAuth } from "@/components/admin/AdminGuard";
 import { UserTable } from "@/components/admin/users/UserTable";
-import { auth } from "@/lib/firebase";
 import type { AdminRole, AdminUser } from "@/types/admin";
 import { useCallback, useEffect, useState } from "react";
 
@@ -20,9 +19,10 @@ function KullanicilarContent() {
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    if (!user) return;
     setLoading(true);
     try {
-      const token = await auth.currentUser?.getIdToken();
+      const token = await user.getIdToken();
       const res = await fetch("/api/admin/users", {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -32,14 +32,15 @@ function KullanicilarContent() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   async function handleRoleChange(uid: string, newRole: AdminRole) {
-    const token = await auth.currentUser?.getIdToken();
+    if (!user) throw new Error("Oturum bulunamadı");
+    const token = await user.getIdToken();
     const res = await fetch("/api/admin/users", {
       method: "PUT",
       headers: {

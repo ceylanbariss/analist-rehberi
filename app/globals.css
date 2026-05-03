@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 222 47% 8%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 38 92% 50%;
-    --primary-foreground: 222 47% 8%;
-    --secondary: 222 30% 18%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 222 30% 18%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 38 92% 50%;
-    --accent-foreground: 222 47% 8%;
+    --background: 44 29% 97%;
+    --foreground: 0 0% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+    --primary: 142 25% 26%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 18 47% 57%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 40 25% 93%;
+    --muted-foreground: 142 5% 38%;
+    --accent: 40 25% 93%;
+    --accent-foreground: 142 25% 26%;
     --destructive: 0 72% 51%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 222 30% 20%;
-    --input: 222 30% 20%;
-    --ring: 38 92% 50%;
-    --radius: 0.5rem;
+    --destructive-foreground: 0 0% 100%;
+    --border: 36 26% 86%;
+    --input: 36 26% 86%;
+    --ring: 142 25% 26%;
+    --radius: 0.75rem;
   }
 }
 
@@ -32,10 +32,56 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
-    font-feature-settings: "rlig" 1, "calt" 1;
+    @apply bg-background-warm text-on-surface;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
   }
   html {
     scroll-behavior: smooth;
   }
+}
+
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: #f2eee6;
+}
+::-webkit-scrollbar-thumb {
+  background: #4a6b52;
+  border-radius: 10px;
+}
+
+.editorial-shadow {
+  box-shadow: 0 4px 20px -4px rgba(74, 107, 82, 0.08);
+}
+
+.reading-column {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* NPC flip card */
+.flip-card {
+  perspective: 1000px;
+}
+.flip-card-inner {
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  transform-style: preserve-3d;
+  position: relative;
+}
+.flip-card:hover .flip-card-inner {
+  transform: rotateY(180deg);
+}
+.flip-card-front,
+.flip-card-back {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-card-back {
+  transform: rotateY(180deg);
+  position: absolute;
+  inset: 0;
 }

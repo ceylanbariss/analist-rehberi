@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { evaluateDeliverable } from "@/lib/ai/evaluator";
 import { evaluationCache, buildEvaluationCacheKey, devMockEvaluation } from "@/lib/ai/cache";

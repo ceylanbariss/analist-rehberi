@@ -1,3 +1,6 @@
-export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+import { WorkspaceGuard } from "@/components/auth/WorkspaceGuard";
+import { ReactNode } from "react";
+
+export default function WorkspaceLayout({ children }: { children: ReactNode }) {
+  return <WorkspaceGuard>{children}</WorkspaceGuard>;
 }

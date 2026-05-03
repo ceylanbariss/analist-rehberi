@@ -2,9 +2,8 @@
 
 import { AdminGuard } from "@/components/admin/AdminGuard";
 import { UserTable } from "@/components/admin/users/UserTable";
-import { auth, db } from "@/lib/firebase";
+import { auth } from "@/lib/firebase";
 import type { AdminRole, AdminUser } from "@/types/admin";
-import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { useCallback, useEffect, useState } from "react";
 
 export default function KullanicilarPage() {
@@ -22,8 +21,14 @@ function KullanicilarContent() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const snap = await getDocs(query(collection(db, "users"), orderBy("createdAt", "desc")));
-      setUsers(snap.docs.map((d) => ({ uid: d.id, ...d.data() }) as AdminUser));
+      const token = await auth.currentUser?.getIdToken();
+      const res = await fetch("/api/admin/users", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await res.json();
+      // API returns `id`, AdminUser expects `uid`
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      setUsers((data.users ?? []).map((u: any) => ({ ...u, uid: u.id ?? u.uid })));
     } finally {
       setLoading(false);
     }

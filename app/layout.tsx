@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Newsreader, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -106,7 +107,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${newsreader.variable} ${inter.variable} font-sans antialiased`}>
-        {children}
+        <AuthProvider>{children}</AuthProvider>
         <Analytics />
       </body>
     </html>

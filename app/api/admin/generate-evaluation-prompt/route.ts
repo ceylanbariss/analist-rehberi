@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { verifyAdminRequest } from "@/lib/firebase/auth-middleware";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { NextRequest, NextResponse } from "next/server";

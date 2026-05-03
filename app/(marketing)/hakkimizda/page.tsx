@@ -38,6 +38,7 @@ const timeline = [
   },
 ];
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const team = [
   {
     name: "Barış Ceylan",
@@ -216,49 +217,6 @@ export default function HakkimizdaPage() {
               </motion.div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* ── EKİP ──────────────────────────────────────────────────────── */}
-      <section className="mx-auto mb-32 max-w-7xl px-6">
-        <motion.h2
-          className="mb-16 text-center font-serif text-h2 font-semibold italic"
-          {...fadeUp}
-        >
-          Ekibimiz
-        </motion.h2>
-
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-3">
-          {team.map((member, i) => (
-            <motion.div
-              key={member.name}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{
-                duration: 0.5,
-                delay: i * 0.1,
-                ease: [0.32, 0.72, 0, 1] as number[],
-              }}
-            >
-              <div
-                className={`mb-6 aspect-[3/4] overflow-hidden rounded-lg bg-gradient-to-br ${member.gradient} flex items-center justify-center`}
-              >
-                <span className="select-none font-serif text-7xl font-black italic text-white/15">
-                  {member.initials}
-                </span>
-              </div>
-              <h3 className="mb-1 font-serif text-h2 font-semibold italic text-on-surface">
-                {member.name}
-              </h3>
-              <p className="mb-4 font-sans text-xs font-semibold tracking-[0.15em] text-secondary">
-                {member.role}
-              </p>
-              <p className="font-sans text-sm leading-relaxed text-on-surface-variant">
-                {member.bio}
-              </p>
-            </motion.div>
-          ))}
         </div>
       </section>
 

@@ -39,12 +39,12 @@ export function AdminGuard({ children, requireRole }: Props) {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
       if (!user) {
-        router.replace("/");
+        router.replace("/admin/login");
         return;
       }
       const snap = await getDoc(doc(db, "users", user.uid));
       const role = (snap.data()?.role as AdminRole) ?? null;
-      if (!role || role === "viewer") {
+      if (!snap.exists() || !role || role === "viewer") {
         router.replace("/");
         return;
       }

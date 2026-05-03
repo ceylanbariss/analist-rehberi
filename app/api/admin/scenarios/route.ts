@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { verifyAdminRequest } from "@/lib/firebase/auth-middleware";
 import { adminDb } from "@/lib/firebase/admin-sdk";
 import { NextRequest, NextResponse } from "next/server";

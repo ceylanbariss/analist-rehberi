@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
 import { generateNPCResponseStream } from "@/lib/ai/gemini";
 import { npcResponseCache, buildNPCCacheKey, getMockNPCResponse } from "@/lib/ai/cache";

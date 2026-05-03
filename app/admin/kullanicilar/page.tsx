@@ -1,6 +1,6 @@
 "use client";
 
-import { AdminGuard } from "@/components/admin/AdminGuard";
+import { AdminGuard, useAdminAuth } from "@/components/admin/AdminGuard";
 import { UserTable } from "@/components/admin/users/UserTable";
 import { auth } from "@/lib/firebase";
 import type { AdminRole, AdminUser } from "@/types/admin";
@@ -8,13 +8,14 @@ import { useCallback, useEffect, useState } from "react";
 
 export default function KullanicilarPage() {
   return (
-    <AdminGuard requireRole={["admin"]}>
+    <AdminGuard requireRole={["admin", "super_admin"]}>
       <KullanicilarContent />
     </AdminGuard>
   );
 }
 
 function KullanicilarContent() {
+  const { user, role } = useAdminAuth();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -26,7 +27,6 @@ function KullanicilarContent() {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
-      // API returns `id`, AdminUser expects `uid`
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       setUsers((data.users ?? []).map((u: any) => ({ ...u, uid: u.id ?? u.uid })));
     } finally {
@@ -38,17 +38,18 @@ function KullanicilarContent() {
     load();
   }, [load]);
 
-  async function handleRoleChange(uid: string, role: AdminRole) {
+  async function handleRoleChange(uid: string, newRole: AdminRole) {
     const token = await auth.currentUser?.getIdToken();
-    await fetch("/api/admin/users", {
+    const res = await fetch("/api/admin/users", {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ uid, role }),
+      body: JSON.stringify({ uid, role: newRole }),
     });
-    setUsers((prev) => prev.map((u) => (u.uid === uid ? { ...u, role } : u)));
+    if (!res.ok) throw new Error("Güncelleme başarısız");
+    setUsers((prev) => prev.map((u) => (u.uid === uid ? { ...u, role: newRole } : u)));
   }
 
   return (
@@ -65,7 +66,12 @@ function KullanicilarContent() {
       {loading ? (
         <div className="h-64 animate-pulse rounded-xl border border-[#E8E2D4] bg-white" />
       ) : (
-        <UserTable users={users} onRoleChange={handleRoleChange} />
+        <UserTable
+          users={users}
+          currentUserRole={role}
+          currentUserEmail={user?.email ?? null}
+          onRoleChange={handleRoleChange}
+        />
       )}
     </div>
   );

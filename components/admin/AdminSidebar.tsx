@@ -70,7 +70,7 @@ export function AdminSidebar() {
             </li>
           ))}
 
-          {role === "admin" &&
+          {(role === "admin" || role === "super_admin") &&
             adminOnlyItems.map(({ href, label, icon: Icon }) => (
               <li key={href}>
                 <Link

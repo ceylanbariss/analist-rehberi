@@ -32,7 +32,7 @@ export default function KayitPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, displayName: name, email }),
       });
-      router.push("/simulasyon");
+      router.push("/");
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
       console.error("Kayıt hatası:", code, err);

@@ -1,14 +1,16 @@
 import type { AdminRole } from "@/types/admin";
 
 const config: Record<AdminRole, { label: string; className: string }> = {
-  admin: { label: "Admin", className: "bg-[#E8F5E9] text-[#2E7D32]" },
-  contributor: { label: "Contributor", className: "bg-[#E3F2FD] text-[#1565C0]" },
-  viewer: { label: "Viewer", className: "bg-[#F2EEE6] text-[#767676]" },
+  super_admin: { label: "Admin", className: "bg-[#F3E8FF] text-[#7C3AED]" },
+  admin: { label: "Writer", className: "bg-[#E0F7FA] text-[#0097A7]" },
+  member: { label: "Member", className: "bg-[#F2EEE6] text-[#767676]" },
 };
 
 export function RoleBadge({ role }: { role: AdminRole }) {
-  const { label, className } = config[role];
+  const cfg = config[role] ?? config.member;
   return (
-    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${className}`}>{label}</span>
+    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${cfg.className}`}>
+      {cfg.label}
+    </span>
   );
 }

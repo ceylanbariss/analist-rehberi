@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 
 export async function verifyAdminRequest(
   req: NextRequest,
-  requiredRoles: AdminRole[] = ["admin", "contributor"]
+  requiredRoles: AdminRole[] = ["admin", "super_admin"]
 ): Promise<{ uid: string; role: AdminRole } | { error: string; status: number }> {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader?.startsWith("Bearer ")) {

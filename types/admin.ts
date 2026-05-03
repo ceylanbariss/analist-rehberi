@@ -1,6 +1,6 @@
 import { Timestamp } from "firebase/firestore";
 
-export type AdminRole = "admin" | "contributor" | "viewer";
+export type AdminRole = "member" | "admin" | "super_admin";
 
 export type ScenarioStatus = "draft" | "review" | "published" | "archived";
 

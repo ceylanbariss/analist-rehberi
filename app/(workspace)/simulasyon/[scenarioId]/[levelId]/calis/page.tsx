@@ -243,6 +243,7 @@ function WorkspaceClient({
       const dec = new TextDecoder();
       let buf = "";
       let full = "";
+      let doneSeen = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -258,7 +259,17 @@ function WorkspaceClient({
               full += d.chunk;
               setStreamingText(full);
             }
+            if (d.error) {
+              setStreamingIdx(null);
+              setStreamingText("");
+              addFeedback(
+                "warning",
+                `${inbox[idx].name} yanıtlayamadı`,
+                "Yapay zeka geçici olarak erişilemez, tekrar dene."
+              );
+            }
             if (d.done) {
+              doneSeen = true;
               setHistories((h) => ({
                 ...h,
                 [idx]: [...(h[idx] ?? []), { role: "npc", content: full }],
@@ -271,6 +282,18 @@ function WorkspaceClient({
             /* skip malformed */
           }
         }
+      }
+
+      // Stream kapandı ama done/error hiç gelmedi — cleanup
+      if (!doneSeen) {
+        if (full) {
+          setHistories((h) => ({
+            ...h,
+            [idx]: [...(h[idx] ?? []), { role: "npc", content: full }],
+          }));
+        }
+        setStreamingIdx(null);
+        setStreamingText("");
       }
     } catch {
       setStreamingIdx(null);

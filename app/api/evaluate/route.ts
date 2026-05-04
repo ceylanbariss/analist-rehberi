@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     evaluationCache.set(cacheKey, result);
     return NextResponse.json({ result, cached: false });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Evaluation failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("[evaluate] Gemini API error:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ result: devMockEvaluation, cached: false, mock: true });
   }
 }

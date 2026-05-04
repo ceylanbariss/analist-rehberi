@@ -90,8 +90,14 @@ export async function POST(req: NextRequest) {
         npcResponseCache.set(cacheKey, fullText);
         controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Stream error";
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: message })}\n\n`));
+        console.error(
+          "[npc/respond] Gemini stream error:",
+          err instanceof Error ? err.message : err
+        );
+        // Fall back to mock instead of sending an error to the client
+        const mock = getMockNPCResponse(npcId);
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ chunk: mock })}\n\n`));
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
       } finally {
         controller.close();
       }

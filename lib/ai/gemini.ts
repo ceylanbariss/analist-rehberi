@@ -40,7 +40,7 @@ export async function generateNPCResponse(options: NPCResponseOptions): Promise<
   }
 
   const model = genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
+    model: "gemini-1.5-flash",
     safetySettings,
     generationConfig: {
       temperature: 0.85,
@@ -63,7 +63,7 @@ export async function* generateNPCResponseStream(
   }
 
   const model = genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
+    model: "gemini-1.5-flash",
     safetySettings,
     generationConfig: {
       temperature: 0.85,

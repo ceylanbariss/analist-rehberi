@@ -303,7 +303,7 @@ function WorkspaceClient({
 
   // ── Submit evaluation ─────────────────────────────────────────────
   async function submitEvaluation() {
-    if (deliverable.length < 30 || evaluating) return;
+    if (deliverable.trim().length < 30 || evaluating) return;
     setEvaluating(true);
     setTab("yazma");
     addFeedback("info", "Değerlendirme başladı", "Analizin yapay zeka tarafından inceleniyor…");
@@ -328,6 +328,8 @@ function WorkspaceClient({
       if (data.result) {
         setEvalResult(data.result);
         addFeedback("positive", "Değerlendirme tamamlandı", data.result.genel_yorum);
+      } else if (data.error) {
+        addFeedback("warning", "Değerlendirme başarısız", data.error);
       }
     } catch {
       addFeedback("warning", "Değerlendirme başarısız", "Bağlantıyı kontrol et ve tekrar dene.");
@@ -829,7 +831,7 @@ function WorkspaceClient({
                 Taslağı Kaydet
               </button>
               <button
-                disabled={deliverable.length < 30 || evaluating || !!evalResult}
+                disabled={deliverable.trim().length < 30 || evaluating || !!evalResult}
                 onClick={submitEvaluation}
                 className="flex items-center gap-2 rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-white shadow-md shadow-primary/20 transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40"
               >

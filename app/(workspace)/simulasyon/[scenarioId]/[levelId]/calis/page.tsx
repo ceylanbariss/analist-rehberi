@@ -10,6 +10,7 @@ import type { EvaluationResult } from "@/lib/ai/evaluator";
 // ── Types ──────────────────────────────────────────────────────────────────
 
 type Tab = "brief" | "dokumanlar" | "yazma";
+type MobileTab = "mail" | "gorev";
 
 interface ChatMessage {
   role: "user" | "npc";
@@ -144,6 +145,13 @@ function WorkspaceClient({
   const [activeMsg, setActiveMsg] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
 
+  // ── Mobile state ──────────────────────────────────────────────────
+  const [mobileTab, setMobileTab] = useState<MobileTab>("mail");
+  const [mailView, setMailView] = useState<"list" | "thread">("list");
+  const [isMobile, setIsMobile] = useState(false);
+  const [coachOpen, setCoachOpen] = useState(false);
+  const mobileMailRef = useRef<HTMLDivElement>(null);
+
   // ── Chat state ────────────────────────────────────────────────────
   const [histories, setHistories] = useState<Record<number, ChatMessage[]>>({});
   const [inputs, setInputs] = useState<Record<number, string>>({});
@@ -170,9 +178,18 @@ function WorkspaceClient({
     return () => clearInterval(t);
   }, []);
 
+  // ── Responsive detection ──────────────────────────────────────────
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth < 768);
+    check();
+    window.addEventListener("resize", check);
+    return () => window.removeEventListener("resize", check);
+  }, []);
+
   const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
   const ss = String(elapsed % 60).padStart(2, "0");
   const progress = Math.min(Math.round((deliverable.length / 400) * 100), 100);
+  const unreadCount = inbox.filter((m) => m.isNew).length;
 
   // Scroll chat to bottom
   useEffect(() => {
@@ -181,9 +198,16 @@ function WorkspaceClient({
 
   // ── Open inbox message ────────────────────────────────────────────
   function openMessage(idx: number) {
-    setActiveMsg((prev) => (prev === idx ? null : idx));
     if (!histories[idx]) {
       setHistories((h) => ({ ...h, [idx]: [{ role: "npc", content: inbox[idx].opening }] }));
+    }
+    if (isMobile) {
+      setActiveMsg(idx);
+      setMobileTab("mail");
+      setMailView("thread");
+      mobileMailRef.current?.scrollTo(0, 0);
+    } else {
+      setActiveMsg((prev) => (prev === idx ? null : idx));
     }
   }
 
@@ -384,15 +408,69 @@ function WorkspaceClient({
     },
   ];
 
+  // ── Shared performance panel content (used in both desktop right aside and mobile coach section) ──
+  const PerformanceContent = () => (
+    <>
+      <div className="grid grid-cols-2 gap-2.5 p-4">
+        <ScoreGauge
+          score={evalResult ? evalResult.analitik * 10 : 0}
+          label="ANALİTİK"
+          color="#4A6B52"
+        />
+        <ScoreGauge
+          score={evalResult ? evalResult.paydas * 10 : 0}
+          label="PAYDAŞ"
+          color="#8e4d31"
+        />
+        <ScoreGauge
+          score={evalResult ? evalResult.oncelik * 10 : 0}
+          label="ÖNCELİK"
+          color="#4A6B52"
+        />
+        <ScoreGauge
+          score={evalResult ? evalResult.iletisim * 10 : 0}
+          label="İLETİŞİM"
+          color="#4A6B52"
+        />
+      </div>
+      <div className="px-4 pb-4">
+        <p className="mb-3 font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">
+          CANLI GERİ BİLDİRİM
+        </p>
+        <div className="space-y-2.5">
+          {feedbackItems.map((f, i) => (
+            <div
+              key={i}
+              className={`rounded-lg border-l-4 bg-white/50 p-3 text-xs leading-relaxed ${
+                f.type === "positive"
+                  ? "border-primary"
+                  : f.type === "warning"
+                    ? "border-secondary"
+                    : "border-border-soft"
+              }`}
+            >
+              <p
+                className={`mb-1 font-bold ${f.type === "positive" ? "text-primary" : f.type === "warning" ? "text-secondary" : "text-on-surface-variant"}`}
+              >
+                {f.title}
+              </p>
+              <p className="text-on-surface-variant">{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+
   // ── Render ────────────────────────────────────────────────────────
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background-warm font-sans text-on-surface">
       {/* TOP BAR */}
-      <header className="z-20 flex h-14 flex-shrink-0 items-center justify-between border-b border-border-soft bg-background-warm px-5">
-        <div className="flex items-center gap-5">
+      <header className="z-20 flex h-14 flex-shrink-0 items-center justify-between border-b border-border-soft bg-background-warm px-3 md:px-5">
+        <div className="flex items-center gap-3 md:gap-5">
           <Link
             href="/"
-            className="font-serif text-lg font-semibold italic tracking-tight text-primary"
+            className="font-serif text-base font-semibold italic tracking-tight text-primary md:text-lg"
           >
             Analistin İş Günü
           </Link>
@@ -401,7 +479,8 @@ function WorkspaceClient({
           </span>
         </div>
 
-        <div className="max-w-lg flex-1 px-10">
+        {/* Progress bar — desktop only */}
+        <div className="hidden max-w-lg flex-1 px-10 md:block">
           <div className="mb-1 flex justify-between">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-on-surface-variant">
               GÜN İLERLEMESİ
@@ -416,7 +495,11 @@ function WorkspaceClient({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
+          {/* Mobile progress % */}
+          <span className="text-xs font-semibold text-on-surface-variant md:hidden">
+            {progress}%
+          </span>
           <Link
             href={`/simulasyon/${scenarioId}/${levelId}`}
             className="text-xs font-semibold uppercase tracking-widest text-on-surface-variant transition-colors hover:text-primary"
@@ -429,16 +512,48 @@ function WorkspaceClient({
         </div>
       </header>
 
+      {/* MOBILE TAB BAR — hidden on desktop */}
+      <div className="z-10 flex h-11 flex-shrink-0 items-stretch border-b border-border-soft bg-background-warm md:hidden">
+        {(["mail", "gorev"] as MobileTab[]).map((t) => {
+          const label = t === "mail" ? "Mail" : "Görev";
+          const isActive = mobileTab === t;
+          return (
+            <button
+              key={t}
+              onClick={() => {
+                setMobileTab(t);
+                mobileMailRef.current?.scrollTo(0, 0);
+              }}
+              className={`relative flex flex-1 items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
+                isActive ? "border-b-2 border-primary text-primary" : "text-on-surface-variant"
+              }`}
+            >
+              {label}
+              {t === "mail" && mailView === "list" && unreadCount > 0 && (
+                <span className="rounded-full bg-primary px-1.5 py-0.5 text-[9px] font-bold leading-none text-white">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       {/* MAIN */}
       <main className="flex flex-1 overflow-hidden">
         {/* LEFT: INBOX */}
-        <aside className="flex w-72 flex-shrink-0 flex-col overflow-hidden border-r border-border-soft bg-background-tint">
+        {/* Desktop: always visible w-72 | Mobile: full-width, only when mobileTab === "gelen" */}
+        <aside
+          className={`flex-shrink-0 flex-col overflow-hidden border-r border-border-soft bg-background-tint ${
+            mobileTab === "mail" && mailView === "list" ? "flex w-full" : "hidden"
+          } md:flex md:w-72`}
+        >
           <div className="flex items-center justify-between border-b border-border-soft bg-white/40 px-5 py-3.5">
             <h2 className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-primary">
               GELEN KUTUSU
             </h2>
             <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
-              {inbox.filter((m) => m.isNew).length} YENİ
+              {unreadCount} YENİ
             </span>
           </div>
 
@@ -452,7 +567,7 @@ function WorkspaceClient({
               return (
                 <div
                   key={i}
-                  className={`border-b border-border-soft ${isOpen ? "bg-white" : msg.isNew ? "bg-white/70" : "opacity-75"}`}
+                  className={`border-b border-border-soft ${isOpen && !isMobile ? "bg-white" : msg.isNew ? "bg-white/70" : "opacity-75"}`}
                 >
                   {/* Message header */}
                   <button
@@ -485,21 +600,21 @@ function WorkspaceClient({
                         <p className="text-[10px] text-on-surface-variant">{msg.time}</p>
                       </div>
                       <span className="text-[10px] text-on-surface-variant">
-                        {isOpen ? "▲" : "▼"}
+                        {isOpen && !isMobile ? "▲" : "▼"}
                       </span>
                     </div>
                     <p className="mb-0.5 pl-1 text-xs font-semibold text-on-surface">
                       {msg.subject}
                     </p>
-                    {!isOpen && (
+                    {!(isOpen && !isMobile) && (
                       <p className="line-clamp-1 pl-1 text-[11px] text-on-surface-variant">
                         {msg.opening}
                       </p>
                     )}
                   </button>
 
-                  {/* Chat thread */}
-                  {isOpen && (
+                  {/* Chat thread — desktop only (mobile shows in Mail tab) */}
+                  {isOpen && !isMobile && (
                     <div className="border-t border-border-soft">
                       <div className="max-h-64 space-y-3 overflow-y-auto px-3 py-3">
                         {history.map((m, j) => (
@@ -563,26 +678,157 @@ function WorkspaceClient({
           </div>
         </aside>
 
+        {/* MOBILE MAIL VIEW — only on mobile when mobileTab === "mail" */}
+        <div
+          ref={mobileMailRef}
+          className={`w-full flex-col overflow-hidden bg-background-warm ${
+            mobileTab === "mail" && mailView === "thread" ? "flex" : "hidden"
+          } md:hidden`}
+        >
+          {activeMsg !== null
+            ? (() => {
+                const msg = inbox[activeMsg];
+                const color = npcColors[msg.npcId] ?? "#32533B";
+                const history = histories[activeMsg] ?? [];
+                const isStreaming = streamingIdx === activeMsg;
+                const initials = msg.name
+                  .split(" ")
+                  .map((n) => n[0])
+                  .slice(0, 2)
+                  .join("");
+                return (
+                  <>
+                    {/* Header: back + sender */}
+                    <div className="flex-shrink-0 border-b border-border-soft bg-white/40 px-4 py-3">
+                      <button
+                        onClick={() => setMailView("list")}
+                        className="mb-2 flex items-center gap-1 text-xs font-semibold text-primary"
+                      >
+                        ← Geri
+                      </button>
+                      <div className="flex items-center gap-3">
+                        <div
+                          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
+                          style={{ backgroundColor: color }}
+                        >
+                          {initials}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-bold text-on-surface">{msg.name}</p>
+                          <p className="text-xs text-on-surface-variant">
+                            {msg.subject} • {msg.time}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Chat thread */}
+                    <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
+                      {history.map((m, j) => (
+                        <div
+                          key={j}
+                          className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                        >
+                          <div
+                            className={`max-w-[85%] rounded-lg px-3 py-2 text-sm leading-relaxed ${
+                              m.role === "user"
+                                ? "rounded-br-sm bg-primary text-white"
+                                : "rounded-bl-sm border border-border-soft bg-background-tint text-on-surface"
+                            }`}
+                          >
+                            {m.content}
+                          </div>
+                        </div>
+                      ))}
+                      {isStreaming && streamingText && (
+                        <div className="flex justify-start">
+                          <div className="max-w-[85%] rounded-lg rounded-bl-sm border border-border-soft bg-background-tint px-3 py-2 text-sm leading-relaxed text-on-surface">
+                            {streamingText}
+                            <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-primary" />
+                          </div>
+                        </div>
+                      )}
+                      {isStreaming && !streamingText && (
+                        <div className="flex justify-start">
+                          <div className="rounded-lg rounded-bl-sm border border-border-soft bg-background-tint px-3 py-2 text-sm italic text-on-surface-variant">
+                            Yazıyor…
+                          </div>
+                        </div>
+                      )}
+                      <div ref={chatBottomRef} />
+                    </div>
+
+                    {/* Quick action chips */}
+                    <div className="flex flex-shrink-0 gap-2 overflow-x-auto border-t border-border-soft px-4 py-2">
+                      {["Eskale Et", "Görev Oluştur", "Bilgi İste", "Coach'a Sor"].map((label) => (
+                        <button
+                          key={label}
+                          onClick={() =>
+                            addFeedback(
+                              "info",
+                              label,
+                              "Bu aksiyon simülasyon kapsamında kayıt altına alındı."
+                            )
+                          }
+                          className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Reply input — sticky bottom */}
+                    <div className="flex flex-shrink-0 gap-2 border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md">
+                      <input
+                        type="text"
+                        value={inputs[activeMsg] ?? ""}
+                        onChange={(e) =>
+                          setInputs((prev) => ({ ...prev, [activeMsg]: e.target.value }))
+                        }
+                        onKeyDown={(e) => e.key === "Enter" && sendNPCMessage(activeMsg)}
+                        placeholder="Yanıtla…"
+                        disabled={isStreaming}
+                        className="flex-1 rounded-lg border border-border-soft bg-white px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+                      />
+                      <button
+                        onClick={() => sendNPCMessage(activeMsg)}
+                        disabled={isStreaming || !(inputs[activeMsg] ?? "").trim()}
+                        className="rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-primary-light disabled:opacity-40"
+                      >
+                        →
+                      </button>
+                    </div>
+                  </>
+                );
+              })()
+            : null}
+        </div>
+
         {/* CENTER: TASK */}
-        <section className="flex flex-1 flex-col overflow-hidden bg-background-warm">
-          <div className="flex-shrink-0 border-b border-border-soft bg-white/40 px-8 py-4">
+        {/* Desktop: always visible flex-1 | Mobile: full-width, only when mobileTab === "gorev" */}
+        <section
+          className={`flex-col overflow-hidden bg-background-warm ${
+            mobileTab === "gorev" ? "flex flex-1" : "hidden"
+          } md:flex md:flex-1`}
+        >
+          <div className="flex-shrink-0 border-b border-border-soft bg-white/40 px-5 py-4 md:px-8">
             <div className="mb-1.5 flex items-center gap-2">
               <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-primary">
                 AKTİF GÖREV
               </span>
               <span className="text-xs text-on-surface-variant">• {level.label}</span>
             </div>
-            <h1 className="font-serif text-2xl font-semibold italic text-primary">
+            <h1 className="font-serif text-xl font-semibold italic text-primary md:text-2xl">
               {scenario.title}
             </h1>
           </div>
 
-          <div className="flex flex-shrink-0 gap-6 border-b border-border-soft bg-white/30 px-8">
+          <div className="flex flex-shrink-0 border-b border-border-soft bg-white/30 md:gap-6 md:px-8">
             {(["brief", "dokumanlar", "yazma"] as Tab[]).map((id) => (
               <button
                 key={id}
                 onClick={() => setTab(id)}
-                className={`border-b-2 py-3 text-sm font-semibold capitalize transition-colors ${
+                className={`flex-1 border-b-2 py-3 text-center text-sm font-semibold transition-colors md:flex-none md:text-left ${
                   tab === id
                     ? "border-primary text-primary"
                     : "border-transparent text-on-surface-variant hover:text-primary"
@@ -593,7 +839,7 @@ function WorkspaceClient({
             ))}
           </div>
 
-          <div className="flex-1 overflow-y-auto bg-white/10 p-8">
+          <div className="flex-1 overflow-y-auto bg-white/10 p-5 md:p-8">
             <div className="mx-auto max-w-2xl">
               {/* BRIEF */}
               {tab === "brief" && (
@@ -817,86 +1063,58 @@ function WorkspaceClient({
           </div>
 
           {/* Action Bar */}
-          <div className="flex flex-shrink-0 items-center justify-between border-t border-border-soft bg-white/60 px-8 py-3.5 backdrop-blur-md">
+          <div className="flex flex-shrink-0 items-center justify-between border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md md:px-8 md:py-3.5">
             <span className="text-xs italic text-on-surface-variant">
               {deliverable.length > 0
                 ? `${deliverable.length} karakter`
                 : "Henüz bir şey yazılmadı"}
             </span>
-            <div className="flex gap-3">
+            <div className="flex gap-2 md:gap-3">
               <button
                 onClick={() => setTab("yazma")}
-                className="rounded-lg border border-primary px-5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-background-tint"
+                className="rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-primary transition-colors hover:bg-background-tint md:px-5 md:text-sm"
               >
                 Taslağı Kaydet
               </button>
               <button
                 disabled={deliverable.trim().length < 30 || evaluating || !!evalResult}
                 onClick={submitEvaluation}
-                className="flex items-center gap-2 rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-white shadow-md shadow-primary/20 transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white shadow-md shadow-primary/20 transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40 md:px-6 md:text-sm"
               >
                 {evaluating ? "Değerlendiriliyor…" : "Analizi Bitir →"}
               </button>
             </div>
           </div>
+
+          {/* MOBILE PERFORMANCE / COACH — visible only on mobile, inside Görev tab */}
+          <div className="flex-shrink-0 border-t border-border-soft md:hidden">
+            <button
+              onClick={() => setCoachOpen((o) => !o)}
+              className="flex w-full items-center justify-between bg-background-tint px-5 py-3.5"
+            >
+              <h2 className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                PERFORMANS & COACH
+              </h2>
+              <span className="text-xs text-on-surface-variant">{coachOpen ? "▲" : "▼"}</span>
+            </button>
+            {coachOpen && (
+              <div className="max-h-80 overflow-y-auto bg-background-tint">
+                <PerformanceContent />
+              </div>
+            )}
+          </div>
         </section>
 
-        {/* RIGHT: PERFORMANCE */}
-        <aside className="flex w-72 flex-shrink-0 flex-col overflow-hidden border-l border-border-soft bg-background-tint">
+        {/* RIGHT: PERFORMANCE — desktop only */}
+        <aside className="hidden w-72 flex-shrink-0 flex-col overflow-hidden border-l border-border-soft bg-background-tint md:flex">
           <div className="flex items-center justify-between border-b border-border-soft bg-white/40 px-5 py-3.5">
             <h2 className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-primary">
               PERFORMANS
             </h2>
           </div>
 
-          <div className="grid flex-shrink-0 grid-cols-2 gap-2.5 p-4">
-            <ScoreGauge
-              score={evalResult ? evalResult.analitik * 10 : 0}
-              label="ANALİTİK"
-              color="#4A6B52"
-            />
-            <ScoreGauge
-              score={evalResult ? evalResult.paydas * 10 : 0}
-              label="PAYDAŞ"
-              color="#8e4d31"
-            />
-            <ScoreGauge
-              score={evalResult ? evalResult.oncelik * 10 : 0}
-              label="ÖNCELİK"
-              color="#4A6B52"
-            />
-            <ScoreGauge
-              score={evalResult ? evalResult.iletisim * 10 : 0}
-              label="İLETİŞİM"
-              color="#4A6B52"
-            />
-          </div>
-
-          <div className="flex flex-1 flex-col overflow-hidden px-4 pb-4">
-            <p className="mb-3 font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">
-              CANLI GERİ BİLDİRİM
-            </p>
-            <div className="flex-1 space-y-2.5 overflow-y-auto">
-              {feedbackItems.map((f, i) => (
-                <div
-                  key={i}
-                  className={`rounded-lg border-l-4 bg-white/50 p-3 text-xs leading-relaxed ${
-                    f.type === "positive"
-                      ? "border-primary"
-                      : f.type === "warning"
-                        ? "border-secondary"
-                        : "border-border-soft"
-                  }`}
-                >
-                  <p
-                    className={`mb-1 font-bold ${f.type === "positive" ? "text-primary" : f.type === "warning" ? "text-secondary" : "text-on-surface-variant"}`}
-                  >
-                    {f.title}
-                  </p>
-                  <p className="text-on-surface-variant">{f.text}</p>
-                </div>
-              ))}
-            </div>
+          <div className="flex-1 overflow-y-auto">
+            <PerformanceContent />
           </div>
         </aside>
       </main>

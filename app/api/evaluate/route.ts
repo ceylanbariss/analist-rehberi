@@ -3,6 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { evaluateDeliverable } from "@/lib/ai/evaluator";
 import { evaluationCache, buildEvaluationCacheKey, devMockEvaluation } from "@/lib/ai/cache";
 
+interface ActionLogEntry {
+  type: string;
+  mailId: string;
+  timestamp: number;
+  payload: Record<string, unknown>;
+}
+
 interface EvaluateRequest {
   scenarioId: string;
   scenarioTitle: string;
@@ -12,6 +19,7 @@ interface EvaluateRequest {
   taskDescription: string;
   deliverable: string;
   expectedKeyPoints?: string[];
+  actionLog?: ActionLogEntry[];
 }
 
 export async function POST(req: NextRequest) {
@@ -31,6 +39,7 @@ export async function POST(req: NextRequest) {
     taskDescription,
     deliverable,
     expectedKeyPoints,
+    actionLog,
   } = body;
 
   if (!deliverable || !scenarioId) {
@@ -59,6 +68,7 @@ export async function POST(req: NextRequest) {
       taskDescription,
       deliverable,
       expectedKeyPoints,
+      actionLog,
     });
 
     evaluationCache.set(cacheKey, result);

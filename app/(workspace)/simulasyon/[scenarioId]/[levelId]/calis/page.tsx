@@ -6,6 +6,7 @@ import { getScenario, levels } from "@/lib/scenarios";
 import { allNPCs } from "@/lib/npcs";
 import { notFound } from "next/navigation";
 import type { EvaluationResult } from "@/lib/ai/evaluator";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -24,6 +25,32 @@ interface InboxItem {
   opening: string;
   time: string;
   isNew: boolean;
+}
+
+type ActionEntryType = "escalate" | "create_task" | "ask_coach";
+
+interface ActionEntry {
+  id: string;
+  type: ActionEntryType;
+  mailId: string;
+  timestamp: number;
+  payload: Record<string, unknown>;
+}
+
+interface CreatedTask {
+  id: string;
+  title: string;
+  description: string;
+  assignee: string;
+  mailId: string;
+  timestamp: number;
+}
+
+interface CoachMessage {
+  id: string;
+  question: string;
+  mailId: string;
+  timestamp: number;
 }
 
 // ── Score Gauge ────────────────────────────────────────────────────────────
@@ -172,6 +199,27 @@ function WorkspaceClient({
     },
   ]);
 
+  // ── Action tracking ────────────────────────────────────────────────
+  const [actionLog, setActionLog] = useState<ActionEntry[]>([]);
+  const [coachHakki, setCoachHakki] = useState(3);
+  const [createdTasks, setCreatedTasks] = useState<CreatedTask[]>([]);
+  const [escalatedMails, setEscalatedMails] = useState<
+    Record<number, { target: string; reason: string; timestamp: number }[]>
+  >({});
+  const [coachMessages, setCoachMessages] = useState<CoachMessage[]>([]);
+  const [toast, setToast] = useState<string | null>(null);
+  const [createdTasksOpen, setCreatedTasksOpen] = useState(true);
+
+  // ── Modal state ────────────────────────────────────────────────────
+  const [escaleModalIdx, setEscaleModalIdx] = useState<number | null>(null);
+  const [escaleTarget, setEscaleTarget] = useState("");
+  const [escaleReason, setEscaleReason] = useState("");
+  const [taskModalIdx, setTaskModalIdx] = useState<number | null>(null);
+  const [taskTitle, setTaskTitle] = useState("");
+  const [taskDescription, setTaskDescription] = useState("");
+  const [taskAssignee, setTaskAssignee] = useState("");
+  const coachSectionRef = useRef<HTMLDivElement>(null);
+
   // ── Timer ─────────────────────────────────────────────────────────
   useEffect(() => {
     const t = setInterval(() => setElapsed((s) => s + 1), 1000);
@@ -185,6 +233,13 @@ function WorkspaceClient({
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
+
+  // ── Toast auto-dismiss ────────────────────────────────────────────
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
 
   const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
   const ss = String(elapsed % 60).padStart(2, "0");
@@ -346,6 +401,7 @@ function WorkspaceClient({
           taskDescription: scenario.brief,
           deliverable,
           expectedKeyPoints: scenario.objectives,
+          actionLog,
         }),
       });
       const data = await res.json();
@@ -375,6 +431,124 @@ function WorkspaceClient({
     a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  }
+
+  // ── Action handlers ───────────────────────────────────────────────
+  const scenarioNPCs = scenario.npcIds.map((id) => allNPCs[id]).filter(Boolean);
+
+  function showToast(msg: string) {
+    setToast(msg);
+  }
+
+  function handleEskaleEt(idx: number) {
+    setEscaleModalIdx(idx);
+    setEscaleTarget("");
+    setEscaleReason("");
+  }
+
+  function handleEskaleSubmit() {
+    const idx = escaleModalIdx!;
+    const entry: ActionEntry = {
+      id: `${Date.now()}-${Math.random()}`,
+      type: "escalate",
+      mailId: inbox[idx].npcId,
+      timestamp: Date.now(),
+      payload: { target: escaleTarget, reason: escaleReason },
+    };
+    setActionLog((prev) => [...prev, entry]);
+    setEscalatedMails((prev) => ({
+      ...prev,
+      [idx]: [
+        ...(prev[idx] ?? []),
+        { target: escaleTarget, reason: escaleReason, timestamp: Date.now() },
+      ],
+    }));
+    setEscaleModalIdx(null);
+    showToast(`${escaleTarget}'e eskale edildi`);
+    addFeedback("info", "Eskale edildi", `${inbox[idx].name} konusu ${escaleTarget}'e iletildi.`);
+  }
+
+  function handleGorevOlustur(idx: number) {
+    setTaskModalIdx(idx);
+    setTaskTitle("");
+    setTaskDescription("");
+    setTaskAssignee("");
+  }
+
+  function handleTaskSubmit() {
+    const idx = taskModalIdx!;
+    const now = Date.now();
+    const task: CreatedTask = {
+      id: `${now}-${Math.random()}`,
+      title: taskTitle.trim(),
+      description: taskDescription.trim(),
+      assignee: taskAssignee,
+      mailId: inbox[idx].npcId,
+      timestamp: now,
+    };
+    const entry: ActionEntry = {
+      id: `${now}-${Math.random()}`,
+      type: "create_task",
+      mailId: inbox[idx].npcId,
+      timestamp: now,
+      payload: {
+        title: taskTitle.trim(),
+        description: taskDescription.trim(),
+        assignee: taskAssignee,
+      },
+    };
+    setCreatedTasks((prev) => [...prev, task]);
+    setActionLog((prev) => [...prev, entry]);
+    setTaskModalIdx(null);
+    showToast(`Görev oluşturuldu: ${taskTitle.trim()}`);
+    addFeedback(
+      "positive",
+      "Görev oluşturuldu",
+      `"${taskTitle.trim()}" görevi ${taskAssignee}'e atandı.`
+    );
+  }
+
+  function handleBilgiIste(idx: number) {
+    const firstName = inbox[idx].name.split(" ")[0];
+    const template = `Merhaba ${firstName},\n\nKonuyu netleştirmek için şu bilgilere ihtiyacım var:\n1. \n2. \n3. `;
+    const current = inputs[idx] ?? "";
+    if (current.trim()) {
+      if (window.confirm("Mevcut metin silinecek, devam edilsin mi?")) {
+        setInputs((prev) => ({ ...prev, [idx]: template }));
+      }
+    } else {
+      setInputs((prev) => ({ ...prev, [idx]: template }));
+    }
+  }
+
+  function handleCoachaSor(idx: number) {
+    if (coachHakki <= 0) return;
+    const msg = inbox[idx];
+    const preview = msg.opening.length > 80 ? msg.opening.slice(0, 80) + "…" : msg.opening;
+    const question = `${msg.name} şunu yazdı: "${preview}". Bu maile nasıl yaklaşmalıyım?`;
+    const now = Date.now();
+    const coachMsg: CoachMessage = {
+      id: `${now}-${Math.random()}`,
+      question,
+      mailId: msg.npcId,
+      timestamp: now,
+    };
+    const entry: ActionEntry = {
+      id: `${now}-${Math.random()}`,
+      type: "ask_coach",
+      mailId: msg.npcId,
+      timestamp: now,
+      payload: {},
+    };
+    setCoachMessages((prev) => [...prev, coachMsg]);
+    setCoachHakki((prev) => prev - 1);
+    setActionLog((prev) => [...prev, entry]);
+    addFeedback("info", "Coach'a soruldu", "Coach sorusu performans panelinde görüntüleniyor.");
+    if (isMobile) {
+      setMobileTab("gorev");
+      setCoachOpen(true);
+      setTimeout(() => coachSectionRef.current?.scrollIntoView({ behavior: "smooth" }), 150);
+    }
   }
 
   const docs = [
@@ -458,6 +632,41 @@ function WorkspaceClient({
             </div>
           ))}
         </div>
+      </div>
+
+      {/* Coach bölümü */}
+      <div ref={coachSectionRef} className="border-t border-border-soft px-4 pb-4 pt-3">
+        <div className="mb-3 flex items-center justify-between">
+          <p className="font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">
+            COACH
+          </p>
+          <span
+            className={`rounded-full px-2 py-0.5 font-sans text-[10px] font-bold ${
+              coachHakki > 0
+                ? "bg-primary/10 text-primary"
+                : "bg-border-soft text-on-surface-variant"
+            }`}
+          >
+            {coachHakki}/3 hak
+          </span>
+        </div>
+        {coachMessages.length === 0 ? (
+          <p className="font-sans text-xs italic text-on-surface-variant">
+            Henüz coach&apos;a soru sormadın. Mail&apos;den &quot;Coach&apos;a Sor&quot; butonunu
+            kullan.
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {coachMessages.map((cm) => (
+              <div key={cm.id} className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
+                <p className="mb-1 font-sans text-[10px] font-bold text-primary">Soru:</p>
+                <p className="font-sans text-xs leading-relaxed text-on-surface-variant">
+                  {cm.question}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
@@ -606,6 +815,18 @@ function WorkspaceClient({
                     <p className="mb-0.5 pl-1 text-xs font-semibold text-on-surface">
                       {msg.subject}
                     </p>
+                    {(escalatedMails[i] ?? []).length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1 pl-1">
+                        {(escalatedMails[i] ?? []).map((e, ei) => (
+                          <span
+                            key={ei}
+                            className="inline-flex items-center rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-semibold text-amber-700"
+                          >
+                            ↗ Eskale: {e.target.split(" ")[0]}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     {!(isOpen && !isMobile) && (
                       <p className="line-clamp-1 pl-1 text-[11px] text-on-surface-variant">
                         {msg.opening}
@@ -649,6 +870,36 @@ function WorkspaceClient({
                           </div>
                         )}
                         <div ref={chatBottomRef} />
+                      </div>
+
+                      {/* Quick action chips */}
+                      <div className="flex gap-1.5 overflow-x-auto border-t border-border-soft px-3 py-2">
+                        <button
+                          onClick={() => handleEskaleEt(i)}
+                          className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-2.5 py-1 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/5"
+                        >
+                          Eskale Et
+                        </button>
+                        <button
+                          onClick={() => handleGorevOlustur(i)}
+                          className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-2.5 py-1 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/5"
+                        >
+                          Görev Oluştur
+                        </button>
+                        <button
+                          onClick={() => handleBilgiIste(i)}
+                          className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-2.5 py-1 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/5"
+                        >
+                          Bilgi İste
+                        </button>
+                        <button
+                          onClick={() => handleCoachaSor(i)}
+                          disabled={coachHakki <= 0}
+                          title={coachHakki <= 0 ? "Coach hakkın bitti" : undefined}
+                          className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-2.5 py-1 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          Coach&apos;a Sor {coachHakki > 0 ? `(${coachHakki})` : ""}
+                        </button>
                       </div>
 
                       {/* Chat input */}
@@ -720,6 +971,18 @@ function WorkspaceClient({
                           </p>
                         </div>
                       </div>
+                      {(escalatedMails[activeMsg] ?? []).length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {(escalatedMails[activeMsg] ?? []).map((e, ei) => (
+                            <span
+                              key={ei}
+                              className="inline-flex items-center rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-700"
+                            >
+                              ↗ Eskale edildi: {e.target}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     {/* Chat thread */}
@@ -760,21 +1023,32 @@ function WorkspaceClient({
 
                     {/* Quick action chips */}
                     <div className="flex flex-shrink-0 gap-2 overflow-x-auto border-t border-border-soft px-4 py-2">
-                      {["Eskale Et", "Görev Oluştur", "Bilgi İste", "Coach'a Sor"].map((label) => (
-                        <button
-                          key={label}
-                          onClick={() =>
-                            addFeedback(
-                              "info",
-                              label,
-                              "Bu aksiyon simülasyon kapsamında kayıt altına alındı."
-                            )
-                          }
-                          className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
-                        >
-                          {label}
-                        </button>
-                      ))}
+                      <button
+                        onClick={() => handleEskaleEt(activeMsg)}
+                        className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
+                      >
+                        Eskale Et
+                      </button>
+                      <button
+                        onClick={() => handleGorevOlustur(activeMsg)}
+                        className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
+                      >
+                        Görev Oluştur
+                      </button>
+                      <button
+                        onClick={() => handleBilgiIste(activeMsg)}
+                        className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
+                      >
+                        Bilgi İste
+                      </button>
+                      <button
+                        onClick={() => handleCoachaSor(activeMsg)}
+                        disabled={coachHakki <= 0}
+                        title={coachHakki <= 0 ? "Coach hakkın bitti" : undefined}
+                        className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Coach&apos;a Sor {coachHakki > 0 ? `(${coachHakki})` : ""}
+                      </button>
                     </div>
 
                     {/* Reply input — sticky bottom */}
@@ -968,6 +1242,26 @@ function WorkspaceClient({
                             score: evalResult.iletisim * 10,
                             note: evalResult.iletisim_aciklama,
                           },
+                          ...(evalResult.aksiyon_dogrulugu !== undefined
+                            ? [
+                                {
+                                  key: "aksiyon_dogrulugu",
+                                  label: "Aksiyon Doğruluğu",
+                                  score: evalResult.aksiyon_dogrulugu * 10,
+                                  note: evalResult.aksiyon_dogrulugu_aciklama ?? "",
+                                },
+                              ]
+                            : []),
+                          ...(evalResult.aksiyon_disiplini !== undefined
+                            ? [
+                                {
+                                  key: "aksiyon_disiplini",
+                                  label: "Aksiyon Disiplini",
+                                  score: evalResult.aksiyon_disiplini * 10,
+                                  note: evalResult.aksiyon_disiplini_aciklama ?? "",
+                                },
+                              ]
+                            : []),
                         ].map((m) => (
                           <div
                             key={m.key}
@@ -1062,6 +1356,57 @@ function WorkspaceClient({
             </div>
           </div>
 
+          {/* Oluşturulan Görevler */}
+          <div className="flex-shrink-0 border-t border-border-soft bg-white/20">
+            <button
+              onClick={() => setCreatedTasksOpen((o) => !o)}
+              className="flex w-full items-center justify-between px-4 py-2.5 text-left md:px-8"
+            >
+              <span className="font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">
+                OLUŞTURDUĞUN GÖREVLER
+                {createdTasks.length > 0 && (
+                  <span className="ml-1.5 rounded-full bg-primary/10 px-1.5 py-0.5 text-[9px] text-primary">
+                    {createdTasks.length}
+                  </span>
+                )}
+              </span>
+              <span className="text-[10px] text-on-surface-variant">
+                {createdTasksOpen ? "▲" : "▼"}
+              </span>
+            </button>
+            {createdTasksOpen && (
+              <div className="max-h-36 overflow-y-auto px-4 pb-3 md:px-8">
+                {createdTasks.length === 0 ? (
+                  <p className="font-sans text-xs italic text-on-surface-variant">
+                    Henüz görev oluşturmadın.
+                  </p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {createdTasks.map((task) => (
+                      <div
+                        key={task.id}
+                        className="flex items-center justify-between rounded-lg border border-border-soft bg-white px-3 py-2"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-sans text-xs font-semibold text-on-surface">
+                            {task.title}
+                          </p>
+                          <p className="font-sans text-[10px] text-on-surface-variant">
+                            {task.assignee} •{" "}
+                            {new Date(task.timestamp).toLocaleTimeString("tr-TR", {
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
           {/* Action Bar */}
           <div className="flex flex-shrink-0 items-center justify-between border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md md:px-8 md:py-3.5">
             <span className="text-xs italic text-on-surface-variant">
@@ -1124,6 +1469,153 @@ function WorkspaceClient({
           © 2026 ANALİSTİN İŞ GÜNÜ • SIMULATION ACTIVE
         </p>
       </footer>
+
+      {/* ── ESKALE MODAL ───────────────────────────────────────────── */}
+      <Dialog
+        open={escaleModalIdx !== null}
+        onOpenChange={(open) => {
+          if (!open) setEscaleModalIdx(null);
+        }}
+      >
+        <DialogContent className="max-w-sm rounded-xl border-border-soft bg-background-warm">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-lg italic text-primary">Eskale Et</DialogTitle>
+          </DialogHeader>
+          {escaleModalIdx !== null && (
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1.5 block font-sans text-xs font-semibold text-on-surface-variant">
+                  Kime?
+                </label>
+                <select
+                  value={escaleTarget}
+                  onChange={(e) => setEscaleTarget(e.target.value)}
+                  className="w-full rounded-lg border border-border-soft bg-white px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                >
+                  <option value="">Seçin…</option>
+                  {scenarioNPCs
+                    .filter((npc) => npc.id !== inbox[escaleModalIdx].npcId)
+                    .map((npc) => (
+                      <option key={npc.id} value={npc.name}>
+                        {npc.name} — {npc.role}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1.5 block font-sans text-xs font-semibold text-on-surface-variant">
+                  Gerekçe{" "}
+                  <span className="font-normal text-on-surface-variant/60">
+                    (min 30, max 300 karakter)
+                  </span>
+                </label>
+                <textarea
+                  value={escaleReason}
+                  onChange={(e) => setEscaleReason(e.target.value.slice(0, 300))}
+                  rows={3}
+                  placeholder="Neden eskale ediyorsunuz?"
+                  className="w-full resize-none rounded-lg border border-border-soft bg-white px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                />
+                <p className="mt-1 text-right font-sans text-[10px] text-on-surface-variant">
+                  {escaleReason.length}/300
+                </p>
+              </div>
+              <button
+                onClick={handleEskaleSubmit}
+                disabled={!escaleTarget || escaleReason.trim().length < 30}
+                className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Eskale Et
+              </button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* ── GÖREV OLUŞTUR MODAL ────────────────────────────────────── */}
+      <Dialog
+        open={taskModalIdx !== null}
+        onOpenChange={(open) => {
+          if (!open) setTaskModalIdx(null);
+        }}
+      >
+        <DialogContent className="max-w-sm rounded-xl border-border-soft bg-background-warm">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-lg italic text-primary">
+              Görev Oluştur
+            </DialogTitle>
+          </DialogHeader>
+          {taskModalIdx !== null && (
+            <div className="space-y-4">
+              <div>
+                <label className="mb-1.5 block font-sans text-xs font-semibold text-on-surface-variant">
+                  Görev Başlığı{" "}
+                  <span className="font-normal text-on-surface-variant/60">(max 80 karakter)</span>
+                </label>
+                <input
+                  type="text"
+                  value={taskTitle}
+                  onChange={(e) => setTaskTitle(e.target.value.slice(0, 80))}
+                  placeholder="Görev ne hakkında?"
+                  className="w-full rounded-lg border border-border-soft bg-white px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                />
+                <p className="mt-1 text-right font-sans text-[10px] text-on-surface-variant">
+                  {taskTitle.length}/80
+                </p>
+              </div>
+              <div>
+                <label className="mb-1.5 block font-sans text-xs font-semibold text-on-surface-variant">
+                  Açıklama{" "}
+                  <span className="font-normal text-on-surface-variant/60">
+                    (opsiyonel, max 300)
+                  </span>
+                </label>
+                <textarea
+                  value={taskDescription}
+                  onChange={(e) => setTaskDescription(e.target.value.slice(0, 300))}
+                  rows={3}
+                  placeholder="Detaylar…"
+                  className="w-full resize-none rounded-lg border border-border-soft bg-white px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                />
+                <p className="mt-1 text-right font-sans text-[10px] text-on-surface-variant">
+                  {taskDescription.length}/300
+                </p>
+              </div>
+              <div>
+                <label className="mb-1.5 block font-sans text-xs font-semibold text-on-surface-variant">
+                  Atanan
+                </label>
+                <select
+                  value={taskAssignee}
+                  onChange={(e) => setTaskAssignee(e.target.value)}
+                  className="w-full rounded-lg border border-border-soft bg-white px-3 py-2 text-sm text-on-surface outline-none focus:ring-1 focus:ring-primary"
+                >
+                  <option value="">Seçin…</option>
+                  {scenarioNPCs.map((npc) => (
+                    <option key={npc.id} value={npc.name}>
+                      {npc.name} — {npc.role}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button
+                onClick={handleTaskSubmit}
+                disabled={!taskTitle.trim() || !taskAssignee}
+                className="w-full rounded-lg bg-primary py-2.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Oluştur
+              </button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* ── TOAST ─────────────────────────────────────────────────── */}
+      {toast && (
+        <div className="fixed bottom-12 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full bg-primary px-5 py-2.5 font-sans text-sm font-semibold text-white shadow-lg">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

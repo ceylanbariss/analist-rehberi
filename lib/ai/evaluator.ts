@@ -25,6 +25,10 @@ export interface EvaluationResult {
   oncelik_aciklama: string;
   iletisim: number;
   iletisim_aciklama: string;
+  aksiyon_dogrulugu?: number;
+  aksiyon_dogrulugu_aciklama?: string;
+  aksiyon_disiplini?: number;
+  aksiyon_disiplini_aciklama?: string;
   genel_yorum: string;
   guclu_yonler: string[];
   gelistirilecek_yonler: string[];
@@ -70,6 +74,14 @@ function validateEvaluationResult(data: unknown): EvaluationResult {
     oncelik_aciklama: String(d.oncelik_aciklama || ""),
     iletisim: clamp(d.iletisim),
     iletisim_aciklama: String(d.iletisim_aciklama || ""),
+    ...(d.aksiyon_dogrulugu !== undefined && {
+      aksiyon_dogrulugu: clamp(d.aksiyon_dogrulugu),
+      aksiyon_dogrulugu_aciklama: String(d.aksiyon_dogrulugu_aciklama || ""),
+    }),
+    ...(d.aksiyon_disiplini !== undefined && {
+      aksiyon_disiplini: clamp(d.aksiyon_disiplini),
+      aksiyon_disiplini_aciklama: String(d.aksiyon_disiplini_aciklama || ""),
+    }),
     genel_yorum: String(d.genel_yorum || ""),
     guclu_yonler: Array.isArray(d.guclu_yonler) ? d.guclu_yonler.map(String) : [],
     gelistirilecek_yonler: Array.isArray(d.gelistirilecek_yonler)

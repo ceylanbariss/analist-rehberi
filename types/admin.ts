@@ -2,6 +2,300 @@ import { Timestamp } from "firebase/firestore";
 
 export type AdminRole = "member" | "admin" | "super_admin";
 
+// ── Artefact Types ─────────────────────────────────────────────────────────
+
+export type ArtefactType =
+  | "jira"
+  | "incident"
+  | "meeting"
+  | "email"
+  | "uat"
+  | "requirement"
+  | "bug";
+
+export interface ArtefactComment {
+  author: string;
+  role?: string;
+  date: string;
+  text: string;
+}
+
+export interface ArtefactTimelineEvent {
+  time: string;
+  event: string;
+}
+
+export interface ArtefactActionItem {
+  item: string;
+  owner: string;
+  due: string;
+  done: boolean;
+}
+
+export interface ArtefactAttendee {
+  name: string;
+  role: string;
+  present: boolean;
+  note?: string;
+}
+
+export interface ArtefactTestCase {
+  id: string;
+  description: string;
+  expected: string;
+  actual: string;
+  status: "Pass" | "Fail";
+}
+
+export interface ArtefactReply {
+  from: string;
+  date: string;
+  body: string;
+}
+
+export interface JiraArtefact {
+  id: string;
+  type: "jira";
+  title: string;
+  metadata: {
+    jiraId: string;
+    status: string;
+    priority: string;
+    reporter: string;
+    assignee: string;
+    sprint?: string;
+    storyPoints?: number;
+    labels?: string[];
+    created: string;
+    updated: string;
+  };
+  content: {
+    description: string;
+    acceptanceCriteria: string[];
+    comments?: ArtefactComment[];
+  };
+}
+
+export interface IncidentArtefact {
+  id: string;
+  type: "incident";
+  title: string;
+  metadata: {
+    incidentId: string;
+    severity: string;
+    status: string;
+    reportedBy: string;
+    affectedUsers?: string;
+    startTime: string;
+    resolvedTime?: string;
+    duration?: string;
+  };
+  content: {
+    summary: string;
+    timeline: ArtefactTimelineEvent[];
+    impact: string;
+    rootCause: string;
+    preventionMeasures: string[];
+  };
+}
+
+export interface MeetingArtefact {
+  id: string;
+  type: "meeting";
+  title: string;
+  metadata: {
+    date: string;
+    location?: string;
+    organizer: string;
+    facilitator?: string;
+  };
+  content: {
+    attendees: ArtefactAttendee[];
+    agenda: string[];
+    notes: string;
+    actionItems: ArtefactActionItem[];
+  };
+}
+
+export interface EmailArtefact {
+  id: string;
+  type: "email";
+  title: string;
+  metadata: {
+    from: string;
+    to: string;
+    subject: string;
+    date: string;
+  };
+  content: {
+    body: string;
+    replies?: ArtefactReply[];
+  };
+}
+
+export interface UATArtefact {
+  id: string;
+  type: "uat";
+  title: string;
+  metadata: {
+    testId: string;
+    version: string;
+    tester: string;
+    date: string;
+    environment: string;
+    status: string;
+  };
+  content: {
+    testCases: ArtefactTestCase[];
+    overallVerdict: "Approved" | "Rejected";
+    comments?: string;
+  };
+}
+
+export interface RequirementArtefact {
+  id: string;
+  type: "requirement";
+  title: string;
+  metadata: {
+    reqId: string;
+    author: string;
+    date: string;
+    status: string;
+  };
+  content: {
+    description: string;
+    acceptanceCriteria: string[];
+    dependencies?: string[];
+  };
+}
+
+export interface BugArtefact {
+  id: string;
+  type: "bug";
+  title: string;
+  metadata: {
+    bugId: string;
+    severity: string;
+    status: string;
+    reporter: string;
+    assignee?: string;
+    date: string;
+    environment: string;
+  };
+  content: {
+    stepsToReproduce: string[];
+    expected: string;
+    actual: string;
+    additionalInfo?: string;
+  };
+}
+
+export type Artefact =
+  | JiraArtefact
+  | IncidentArtefact
+  | MeetingArtefact
+  | EmailArtefact
+  | UATArtefact
+  | RequirementArtefact
+  | BugArtefact;
+
+export function createEmptyArtefact(type: ArtefactType): Artefact {
+  const id = crypto.randomUUID();
+  switch (type) {
+    case "jira":
+      return {
+        id,
+        type,
+        title: "",
+        metadata: {
+          jiraId: "",
+          status: "To Do",
+          priority: "Medium",
+          reporter: "",
+          assignee: "",
+          sprint: "",
+          storyPoints: 0,
+          labels: [],
+          created: "",
+          updated: "",
+        },
+        content: { description: "", acceptanceCriteria: [], comments: [] },
+      };
+    case "incident":
+      return {
+        id,
+        type,
+        title: "",
+        metadata: {
+          incidentId: "",
+          severity: "P2 — Yüksek",
+          status: "Açık",
+          reportedBy: "",
+          affectedUsers: "",
+          startTime: "",
+          resolvedTime: "",
+          duration: "",
+        },
+        content: { summary: "", timeline: [], impact: "", rootCause: "", preventionMeasures: [] },
+      };
+    case "meeting":
+      return {
+        id,
+        type,
+        title: "",
+        metadata: { date: "", location: "", organizer: "", facilitator: "" },
+        content: { attendees: [], agenda: [], notes: "", actionItems: [] },
+      };
+    case "email":
+      return {
+        id,
+        type,
+        title: "",
+        metadata: { from: "", to: "", subject: "", date: "" },
+        content: { body: "", replies: [] },
+      };
+    case "uat":
+      return {
+        id,
+        type,
+        title: "",
+        metadata: {
+          testId: "",
+          version: "",
+          tester: "",
+          date: "",
+          environment: "",
+          status: "In Review",
+        },
+        content: { testCases: [], overallVerdict: "Rejected", comments: "" },
+      };
+    case "requirement":
+      return {
+        id,
+        type,
+        title: "",
+        metadata: { reqId: "", author: "", date: "", status: "Draft" },
+        content: { description: "", acceptanceCriteria: [], dependencies: [] },
+      };
+    case "bug":
+      return {
+        id,
+        type,
+        title: "",
+        metadata: {
+          bugId: "",
+          severity: "Medium",
+          status: "Open",
+          reporter: "",
+          assignee: "",
+          date: "",
+          environment: "",
+        },
+        content: { stepsToReproduce: [], expected: "", actual: "", additionalInfo: "" },
+      };
+  }
+}
+
 export type ScenarioStatus = "draft" | "review" | "published" | "archived";
 
 export type ScenarioDifficulty = "kolay" | "orta" | "zor";
@@ -85,6 +379,7 @@ export interface LevelContent {
   blocks: TimelineBlock[];
   deliverable: Deliverable;
   pressureEvent: PressureEvent;
+  documents?: Artefact[];
 }
 
 export interface ScenarioNPC {
@@ -194,6 +489,7 @@ export function createEmptyLevelContent(): LevelContent {
       timeLimit: 0,
       options: [],
     },
+    documents: [],
   };
 }
 

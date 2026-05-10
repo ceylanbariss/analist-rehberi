@@ -21,6 +21,7 @@ const NAV: NavItem[] = [
       { id: "seviye-stajyer", label: "Timeline" },
       { id: "seviye-stajyer", label: "Deliverable" },
       { id: "seviye-stajyer", label: "Pressure Event" },
+      { id: "seviye-stajyer", label: "Dokümanlar" },
     ],
   },
   {
@@ -32,6 +33,7 @@ const NAV: NavItem[] = [
       { id: "seviye-mid", label: "Timeline" },
       { id: "seviye-mid", label: "Deliverable" },
       { id: "seviye-mid", label: "Pressure Event" },
+      { id: "seviye-mid", label: "Dokümanlar" },
     ],
   },
   {
@@ -43,6 +45,7 @@ const NAV: NavItem[] = [
       { id: "seviye-senior", label: "Timeline" },
       { id: "seviye-senior", label: "Deliverable" },
       { id: "seviye-senior", label: "Pressure Event" },
+      { id: "seviye-senior", label: "Dokümanlar" },
     ],
   },
   { id: "ai-ayarlari", label: "AI Ayarları", emoji: "🤖" },

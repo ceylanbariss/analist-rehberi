@@ -1,5 +1,6 @@
 "use client";
 
+import { ArtefactSection } from "@/components/admin/scenarios/editor/ArtefactSection";
 import { DeliverableEditor } from "@/components/admin/scenarios/editor/DeliverableEditor";
 import { PressureEventEditor } from "@/components/admin/scenarios/editor/PressureEventEditor";
 import { TimelineBlockList } from "@/components/admin/scenarios/editor/TimelineBlockList";
@@ -91,6 +92,14 @@ export function LevelEditor({ levelKey, content, npcs, onChange }: Props) {
             event={content.pressureEvent}
             npcs={npcs}
             onChange={(pressureEvent) => update({ pressureEvent })}
+          />
+        </div>
+
+        {/* Documents / Artefacts */}
+        <div>
+          <ArtefactSection
+            documents={content.documents ?? []}
+            onChange={(documents) => update({ documents })}
           />
         </div>
       </div>

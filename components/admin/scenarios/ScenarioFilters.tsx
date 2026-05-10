@@ -16,7 +16,7 @@ const statuses: { value: StatusFilter; label: string }[] = [
   { value: "all", label: "Tümü" },
   { value: "draft", label: "Taslak" },
   { value: "review", label: "İnceleniyor" },
-  { value: "published", label: "Yayında" },
+  { value: "published", label: "Yayınlandı" },
   { value: "archived", label: "Arşiv" },
 ];
 

@@ -25,7 +25,7 @@ export function PreviewSection({ scenario, saving, onSave, onPublish, onStatusCh
       ? [
           { value: "draft", label: "Taslak" },
           { value: "review", label: "İnceleniyor" },
-          { value: "published", label: "Yayında" },
+          { value: "published", label: "Yayınlandı" },
           { value: "archived", label: "Arşiv" },
         ]
       : [

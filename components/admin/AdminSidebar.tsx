@@ -44,7 +44,9 @@ export function AdminSidebar() {
     <div className="flex h-full w-64 flex-col border-r border-[#E8E2D4] bg-white">
       {/* Logo */}
       <div className="flex items-center gap-2 border-b border-[#E8E2D4] px-6 py-5">
-        <span className="font-newsreader text-lg font-semibold text-[#32533B]">AnalistAkademi</span>
+        <span className="font-newsreader text-lg font-semibold text-[#32533B]">
+          Analist Rehberi
+        </span>
         <span className="rounded bg-[#C77B5C] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
           Admin
         </span>

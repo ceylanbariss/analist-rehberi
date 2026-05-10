@@ -21,8 +21,8 @@ const siteUrl = "https://analistinisgunu.com";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Analistin İş Günü | İş Analisti Simülasyon Platformu",
-    template: "%s | Analistin İş Günü",
+    default: "Analist Rehberi | İş Analisti Simülasyon Platformu",
+    template: "%s | Analist Rehberi",
   },
   description:
     "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa. AI destekli simülasyon platformu.",

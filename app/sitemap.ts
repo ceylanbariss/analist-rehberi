@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
-import { scenarios, levels } from "@/lib/scenarios";
+import { getPublishedScenarios } from "@/lib/scenarios/firestore";
 
 const siteUrl = "https://analistinisgunu.com";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+const LEVEL_IDS = ["stajyer", "mid-level", "senior"];
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: siteUrl,
@@ -25,20 +27,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  const scenarioPages: MetadataRoute.Sitemap = scenarios.flatMap((scenario) => [
-    {
-      url: `${siteUrl}/simulasyon/${scenario.id}/seviye`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
-    ...levels.map((level) => ({
-      url: `${siteUrl}/simulasyon/${scenario.id}/${level.id}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: 0.6,
-    })),
-  ]);
+  let scenarioPages: MetadataRoute.Sitemap = [];
+  try {
+    const scenarios = await getPublishedScenarios();
+    scenarioPages = scenarios.flatMap((scenario) => [
+      {
+        url: `${siteUrl}/simulasyon/${scenario.slug}/seviye`,
+        lastModified: new Date(scenario.createdAtMs),
+        changeFrequency: "monthly" as const,
+        priority: 0.7,
+      },
+      ...LEVEL_IDS.map((levelId) => ({
+        url: `${siteUrl}/simulasyon/${scenario.slug}/${levelId}`,
+        lastModified: new Date(scenario.createdAtMs),
+        changeFrequency: "monthly" as const,
+        priority: 0.6,
+      })),
+    ]);
+  } catch {
+    // Silently skip dynamic pages if Firestore is unavailable
+  }
 
   return [...staticPages, ...scenarioPages];
 }

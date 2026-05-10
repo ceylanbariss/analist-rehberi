@@ -1,0 +1,744 @@
+"use client";
+
+import { useAdminAuth } from "@/components/admin/AdminGuard";
+import { checkSlugConflicts, importScenarios } from "@/lib/scenarios/import-utils";
+import {
+  parseJSONInput,
+  validateScenarioData,
+  type BatchValidationResult,
+  type ImportItemResult,
+  type ScenarioValidationResult,
+} from "@/lib/scenarios/import-schema";
+import { slugify } from "@/types/admin";
+import {
+  AlertCircle,
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Copy,
+  Download,
+  FileJson,
+  Upload,
+  X,
+} from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+
+const COPY_PROMPT = `Analist Rehberi platformu için gerçekçi bir iş analisti simülasyon senaryosu üret. Daha önce ürettiğin senaryolardan farklı bir sektör ve problem tipi seç.
+
+Aşağıdaki JSON formatına birebir uy. Sadece geçerli JSON döndür, açıklama veya markdown ekleme.
+
+SEKTÖR HAVUZU (her seferinde farklı birini seç):
+Fintech, E-ticaret, Sağlık Tech, SaaS/B2B, Lojistik, Sigorta, Eğitim Tech, Üretim/ERP, Perakende, Telecom, Gayrimenkul Tech, HR Tech
+
+PROBLEM TİPİ HAVUZU (her seferinde farklı):
+Kriz yönetimi, Paydaş çatışması, Gereksinim analizi, Süreç optimizasyonu, Veri tutarsızlığı, Müşteri kaybı riski, Entegrasyon sorunu, Launch kararı, Önceliklendirme, Değişim yönetimi
+
+ZORUNLU KURALLAR:
+- slug: küçük harf + tire, Türkçe karakter yok (örn: fintech-kriz)
+- status: her zaman "draft"
+- difficulty: "kolay" | "orta" | "zor"
+- evaluationCriteria weight toplamı kesinlikle 100 olmalı
+- Tüm metinler Türkçe
+- triggerAt: her seviyede 10 ile 90 arasında tam sayı olmalı (örn: 40, 50, 60) — 8, 9, 100 gibi değerler geçersizdir
+- Her seviyede min 4 TimelineBlock
+- stajyer deliverable: multiple_choice (4 seçenek, 1 doğru)
+- mid deliverable: short_text
+- senior deliverable: rich_text
+
+JSON FORMAT:
+{
+  "slug": "string",
+  "title": "string",
+  "sector": "string",
+  "description": "string (max 300 karakter)",
+  "difficulty": "kolay" | "orta" | "zor",
+  "thumbnailColor": "#hex",
+  "status": "draft",
+  "company": {
+    "name": "string",
+    "size": "string",
+    "description": "string"
+  },
+  "estimatedDuration": {
+    "stajyer": number,
+    "mid": number,
+    "senior": number
+  },
+  "npcs": [
+    {
+      "id": "string",
+      "name": "string",
+      "role": "string",
+      "avatar": { "initials": "string (max 2)", "color": "#hex" },
+      "personality": "string",
+      "tone": "string",
+      "typicalPhrases": ["string", "string", "string"],
+      "systemPrompt": "string"
+    }
+  ],
+  "levels": {
+    "stajyer": {
+      "briefing": "string",
+      "objective": "string",
+      "blocks": [
+        {
+          "type": "email" | "system_alert" | "meeting_request" | "document" | "task" | "slack_message",
+          "order": number,
+          "triggerDelay": number,
+          "content": {
+            "body": "string",
+            "npcId": "string",
+            "subject": "string",
+            "priority": "low" | "medium" | "high" | "urgent",
+            "requiresResponse": boolean,
+            "responsePrompt": "string",
+            "alertLevel": "info" | "warning" | "critical",
+            "documentType": "string",
+            "meetingTopic": "string",
+            "proposedTime": "string"
+          }
+        }
+      ],
+      "deliverable": {
+        "type": "multiple_choice",
+        "title": "string",
+        "description": "string",
+        "options": [
+          { "label": "A", "text": "string", "correct": boolean },
+          { "label": "B", "text": "string", "correct": boolean },
+          { "label": "C", "text": "string", "correct": boolean },
+          { "label": "D", "text": "string", "correct": boolean }
+        ]
+      },
+      "pressureEvent": {
+        "triggerAt": number,
+        "title": "string",
+        "description": "string",
+        "npcId": "string",
+        "timeLimit": 0,
+        "options": [
+          { "label": "string", "action": "string" },
+          { "label": "string", "action": "string" },
+          { "label": "string", "action": "string" }
+        ]
+      },
+      "documents": []
+    },
+    "mid": {
+      "briefing": "string",
+      "objective": "string",
+      "blocks": [...],
+      "deliverable": {
+        "type": "short_text",
+        "title": "string",
+        "description": "string",
+        "wordLimit": { "min": 80, "max": 250 }
+      },
+      "pressureEvent": { ... },
+      "documents": []
+    },
+    "senior": {
+      "briefing": "string",
+      "objective": "string",
+      "blocks": [...],
+      "deliverable": {
+        "type": "rich_text",
+        "title": "string",
+        "description": "string",
+        "wordLimit": { "min": 150, "max": 500 },
+        "template": ""
+      },
+      "pressureEvent": { ... },
+      "documents": []
+    }
+  },
+  "aiConfig": {
+    "evaluationPrompt": "string",
+    "evaluationCriteria": [
+      { "id": "c1", "name": "string", "description": "string", "weight": number, "maxScore": 10 },
+      { "id": "c2", "name": "string", "description": "string", "weight": number, "maxScore": 10 },
+      { "id": "c3", "name": "string", "description": "string", "weight": number, "maxScore": 10 },
+      { "id": "c4", "name": "string", "description": "string", "weight": number, "maxScore": 10 }
+    ]
+  }
+}`;
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  onImported: () => void;
+}
+
+type ModalStep = "input" | "preview" | "result";
+
+// ── Scenario preview card ─────────────────────────────────────────────────
+
+function ScenarioPreviewCard({ result }: { result: ScenarioValidationResult }) {
+  const [expanded, setExpanded] = useState(false);
+  const errors = result.issues.filter((i) => i.severity === "error");
+  const warnings = result.issues.filter((i) => i.severity === "warning");
+  const p = result.parsed;
+
+  const levelOk = (key: "stajyer" | "mid" | "senior") => {
+    if (!p) return false;
+    const l = p.levels[key];
+    return !!(l.briefing && l.objective && l.blocks.length > 0);
+  };
+
+  return (
+    <div
+      className={`rounded-xl border p-4 ${
+        result.canImport ? "border-[#E8E2D4] bg-white" : "border-red-200 bg-red-50"
+      }`}
+    >
+      {/* Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2">
+          {result.canImport ? (
+            <CheckCircle2 size={16} className="shrink-0 text-[#32533B]" />
+          ) : (
+            <AlertCircle size={16} className="shrink-0 text-red-500" />
+          )}
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-[#1A1A1A]">
+              {result.rawTitle ?? `Senaryo ${result.index + 1}`}
+            </p>
+            {result.rawSlug && <p className="text-xs text-[#767676]">{result.rawSlug}</p>}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="shrink-0 text-[#767676] hover:text-[#1A1A1A]"
+        >
+          {expanded ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+        </button>
+      </div>
+
+      {/* Summary row */}
+      {p && (
+        <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#767676]">
+          <span>{p.sector}</span>
+          <span>•</span>
+          <span className="capitalize">{p.difficulty}</span>
+          <span>•</span>
+          <span>{p.npcs.length} NPC</span>
+          <span>•</span>
+          <span>
+            Seviyeler:{" "}
+            {(["stajyer", "mid", "senior"] as const).map((k) => (
+              <span key={k} className={levelOk(k) ? "text-[#32533B]" : "text-[#C77B5C]"}>
+                {k}
+                {k !== "senior" ? " " : ""}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
+
+      {/* Issues */}
+      {result.issues.length > 0 && (
+        <div className="mt-2 space-y-0.5">
+          {/* Always show errors; show warnings only if expanded or no errors */}
+          {[...errors, ...(expanded || errors.length === 0 ? warnings : [])].map((issue, i) => (
+            <div key={i} className="flex items-start gap-1.5 text-xs">
+              {issue.severity === "error" ? (
+                <AlertCircle size={12} className="mt-0.5 shrink-0 text-red-500" />
+              ) : (
+                <AlertTriangle size={12} className="mt-0.5 shrink-0 text-amber-500" />
+              )}
+              <span className={issue.severity === "error" ? "text-red-700" : "text-amber-700"}>
+                {issue.path && (
+                  <code className="mr-1 rounded bg-black/5 px-1 font-mono">{issue.path}</code>
+                )}
+                {issue.message}
+              </span>
+            </div>
+          ))}
+          {!expanded && warnings.length > 0 && errors.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="text-xs text-[#767676] underline"
+            >
+              +{warnings.length} uyarı göster
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Import result row ─────────────────────────────────────────────────────
+
+function ImportResultRow({ item }: { item: ImportItemResult }) {
+  const icons = {
+    success: <CheckCircle2 size={14} className="text-[#32533B]" />,
+    overwritten: <AlertTriangle size={14} className="text-amber-500" />,
+    error: <AlertCircle size={14} className="text-red-500" />,
+  };
+  const labels = {
+    success: "eklendi",
+    overwritten: "üzerine yazıldı",
+    error: "hata",
+  };
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      {icons[item.status]}
+      <span className="font-mono text-xs text-[#767676]">{item.slug}</span>
+      <span className="text-[#1A1A1A]">{item.title}</span>
+      <span
+        className={`ml-auto text-xs ${
+          item.status === "error"
+            ? "text-red-600"
+            : item.status === "overwritten"
+              ? "text-amber-600"
+              : "text-[#32533B]"
+        }`}
+      >
+        {item.status === "error" ? item.message : labels[item.status]}
+      </span>
+    </div>
+  );
+}
+
+// ── Overwrite confirmation dialog ─────────────────────────────────────────
+
+function OverwriteDialog({
+  conflicts,
+  onConfirm,
+  onCancel,
+}: {
+  conflicts: string[];
+  onConfirm: (selected: Set<string>) => void;
+  onCancel: () => void;
+}) {
+  const [selected, setSelected] = useState<Set<string>>(new Set(conflicts));
+  const toggle = (slug: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(slug)) next.delete(slug);
+      else next.add(slug);
+      return next;
+    });
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+        <p className="text-sm font-medium text-amber-800">
+          Slug çakışması — aşağıdaki senaryolar zaten mevcut.
+        </p>
+        <p className="mt-1 text-xs text-amber-700">
+          Üzerine yazılacak senaryoları seçin, seçmediğiniz senaryolar atlanır.
+        </p>
+      </div>
+      <div className="space-y-2">
+        {conflicts.map((slug) => (
+          <label key={slug} className="flex cursor-pointer items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={selected.has(slug)}
+              onChange={() => toggle(slug)}
+              className="accent-[#C77B5C]"
+            />
+            <span className="font-mono text-xs">{slug}</span>
+            <span className="text-[#767676]">üzerine yaz</span>
+          </label>
+        ))}
+      </div>
+      <div className="flex justify-end gap-3">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-lg border border-[#E8E2D4] px-4 py-2 text-sm text-[#767676] hover:bg-[#F9F6F0]"
+        >
+          İptal
+        </button>
+        <button
+          type="button"
+          onClick={() => onConfirm(selected)}
+          className="rounded-lg bg-[#C77B5C] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+        >
+          Devam et
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── Main modal ────────────────────────────────────────────────────────────
+
+export function ImportScenarioModal({ open, onClose, onImported }: Props) {
+  const { user } = useAdminAuth();
+  const [tab, setTab] = useState<"file" | "paste">("file");
+  const [jsonText, setJsonText] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [validation, setValidation] = useState<BatchValidationResult | null>(null);
+  const [step, setStep] = useState<ModalStep>("input");
+  const [conflicts, setConflicts] = useState<string[] | null>(null);
+  const [conflictMap, setConflictMap] = useState<Map<string, string>>(new Map());
+  const [importing, setImporting] = useState(false);
+  const [results, setResults] = useState<ImportItemResult[] | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyToast, setCopyToast] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCopyPrompt = async () => {
+    await navigator.clipboard.writeText(COPY_PROMPT);
+    setCopied(true);
+    setCopyToast(true);
+    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopyToast(false), 3000);
+  };
+
+  const reset = () => {
+    setTab("file");
+    setJsonText("");
+    setFileName(null);
+    setIsDragging(false);
+    setParseError(null);
+    setValidation(null);
+    setStep("input");
+    setConflicts(null);
+    setConflictMap(new Map());
+    setImporting(false);
+    setResults(null);
+  };
+
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
+
+  const loadFile = useCallback((file: File) => {
+    if (!file.name.endsWith(".json")) {
+      setParseError("Yalnızca .json dosyaları desteklenir.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setJsonText((e.target?.result as string) ?? "");
+      setFileName(file.name);
+      setParseError(null);
+      setValidation(null);
+      setStep("input");
+    };
+    reader.readAsText(file);
+  }, []);
+
+  const handleDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setIsDragging(false);
+      const file = e.dataTransfer.files[0];
+      if (file) loadFile(file);
+    },
+    [loadFile]
+  );
+
+  const handlePreview = () => {
+    setParseError(null);
+    const { items, error } = parseJSONInput(jsonText.trim());
+    if (error) {
+      setParseError(error);
+      return;
+    }
+    const result = validateScenarioData(items!);
+    setValidation(result);
+    setStep("preview");
+  };
+
+  const startImport = async (overwriteDecisions: Map<string, string>) => {
+    if (!validation) return;
+    setImporting(true);
+
+    const importable = validation.scenarios
+      .filter((s) => s.canImport && s.parsed)
+      .map((s) => s.parsed!);
+
+    // Build the effective overwrite map: only slugs the user confirmed
+    const effectiveOverwriteMap = new Map<string, string>(Array.from(overwriteDecisions.entries()));
+
+    const items = await importScenarios(importable, user?.uid ?? "", effectiveOverwriteMap);
+    setResults(items);
+    setStep("result");
+    setImporting(false);
+    onImported();
+  };
+
+  const handleImport = async () => {
+    if (!validation) return;
+    const importable = validation.scenarios
+      .filter((s) => s.canImport && s.parsed)
+      .map((s) => s.parsed!);
+
+    const slugs = importable.map((p) => p.slug?.trim() || slugify(p.title));
+    const cMap = await checkSlugConflicts(slugs);
+
+    if (cMap.size > 0) {
+      setConflictMap(cMap);
+      setConflicts(Array.from(cMap.keys()));
+    } else {
+      await startImport(new Map());
+    }
+  };
+
+  const handleOverwriteConfirm = async (selected: Set<string>) => {
+    // Only pass the conflicts the user confirmed
+    const decisions = new Map<string, string>();
+    Array.from(selected).forEach((slug) => {
+      const id = conflictMap.get(slug);
+      if (id) decisions.set(slug, id);
+    });
+    setConflicts(null);
+    await startImport(decisions);
+  };
+
+  if (!open) return null;
+
+  const importableCount = validation?.scenarios.filter((s) => s.canImport).length ?? 0;
+  const canImport = importableCount > 0 && !importing;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl bg-white shadow-2xl">
+        {/* Header */}
+        <div className="relative flex shrink-0 items-center justify-between border-b border-[#E8E2D4] px-6 py-4">
+          <div>
+            <h2 className="font-newsreader text-lg font-semibold text-[#1A1A1A]">JSON İçe Aktar</h2>
+            <p className="text-xs text-[#767676]">
+              Tek senaryo veya dizi — her ikisi de desteklenir
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleCopyPrompt}
+              className="flex items-center gap-1.5 rounded-lg border border-[#E8E2D4] px-3 py-1.5 text-xs text-[#767676] hover:bg-[#F9F6F0]"
+            >
+              {copied ? <Check size={13} className="text-[#32533B]" /> : <Copy size={13} />}
+              Prompt Kopyala
+            </button>
+            <a
+              href="/scenario-template.json"
+              download="scenario-template.json"
+              className="flex items-center gap-1.5 rounded-lg border border-[#E8E2D4] px-3 py-1.5 text-xs text-[#767676] hover:bg-[#F9F6F0]"
+            >
+              <Download size={13} />
+              Örnek Şablon
+            </a>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-lg p-1.5 text-[#767676] hover:bg-[#F2EEE6]"
+            >
+              <X size={18} />
+            </button>
+          </div>
+          {copyToast && (
+            <div className="absolute right-0 top-full z-10 mt-2 whitespace-nowrap rounded-lg bg-[#1A1A1A] px-4 py-2 text-xs text-white shadow-lg">
+              Prompt kopyalandı! ChatGPT veya Claude&apos;a yapıştırabilirsiniz.
+            </div>
+          )}
+        </div>
+
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          {/* Overwrite confirmation overlay */}
+          {conflicts && (
+            <OverwriteDialog
+              conflicts={conflicts}
+              onConfirm={handleOverwriteConfirm}
+              onCancel={() => setConflicts(null)}
+            />
+          )}
+
+          {/* Input step */}
+          {!conflicts && step === "input" && (
+            <div className="space-y-4">
+              {/* Tabs */}
+              <div className="flex gap-1 rounded-xl bg-[#F2EEE6] p-1">
+                {(["file", "paste"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTab(t)}
+                    className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-sm font-medium transition-colors ${
+                      tab === t
+                        ? "bg-white text-[#1A1A1A] shadow-sm"
+                        : "text-[#767676] hover:text-[#1A1A1A]"
+                    }`}
+                  >
+                    {t === "file" ? <Upload size={14} /> : <FileJson size={14} />}
+                    {t === "file" ? "Dosyadan Yükle" : "Yapıştır"}
+                  </button>
+                ))}
+              </div>
+
+              {tab === "file" ? (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={handleDrop}
+                  onClick={() => fileInputRef.current?.click()}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed py-12 transition-colors ${
+                    isDragging
+                      ? "border-[#32533B] bg-[#F0F5F1]"
+                      : "border-[#E8E2D4] bg-[#F9F6F0] hover:border-[#32533B]"
+                  }`}
+                >
+                  <FileJson
+                    size={32}
+                    className={isDragging ? "text-[#32533B]" : "text-[#A0A0A0]"}
+                  />
+                  {fileName ? (
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-[#32533B]">{fileName}</p>
+                      <p className="mt-0.5 text-xs text-[#767676]">Farklı dosya için tıklayın</p>
+                    </div>
+                  ) : (
+                    <div className="text-center">
+                      <p className="text-sm font-medium text-[#1A1A1A]">
+                        Dosyayı sürükleyin veya tıklayın
+                      </p>
+                      <p className="mt-0.5 text-xs text-[#767676]">Yalnızca .json</p>
+                    </div>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) loadFile(file);
+                    }}
+                  />
+                </div>
+              ) : (
+                <textarea
+                  value={jsonText}
+                  onChange={(e) => {
+                    setJsonText(e.target.value);
+                    setParseError(null);
+                    setValidation(null);
+                  }}
+                  placeholder={`{\n  "title": "Senaryo Başlığı",\n  "sector": "Teknoloji",\n  "difficulty": "orta",\n  ...\n}`}
+                  rows={14}
+                  spellCheck={false}
+                  className="w-full resize-none rounded-xl border border-[#E8E2D4] bg-[#F9F6F0] px-4 py-3 font-mono text-xs text-[#1A1A1A] outline-none focus:border-[#32533B]"
+                />
+              )}
+
+              {parseError && (
+                <div className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                  <AlertCircle size={14} className="mt-0.5 shrink-0 text-red-500" />
+                  <p className="text-xs text-red-700">{parseError}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Preview step */}
+          {!conflicts && step === "preview" && validation && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-[#1A1A1A]">
+                  {validation.scenarios.length} senaryo bulundu —{" "}
+                  <span className="text-[#32533B]">{importableCount} içe aktarılabilir</span>
+                  {validation.hasErrors && (
+                    <span className="ml-1 text-red-600">
+                      , {validation.scenarios.length - importableCount} hatalı
+                    </span>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setStep("input")}
+                  className="text-xs text-[#767676] underline"
+                >
+                  Geri dön
+                </button>
+              </div>
+              <div className="space-y-2">
+                {validation.scenarios.map((s) => (
+                  <ScenarioPreviewCard key={s.index} result={s} />
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Result step */}
+          {!conflicts && step === "result" && results && (
+            <div className="space-y-3">
+              <p className="text-sm font-medium text-[#1A1A1A]">İçe aktarma tamamlandı</p>
+              <div className="divide-y divide-[#F2EEE6] rounded-xl border border-[#E8E2D4] bg-white">
+                {results.map((r, i) => (
+                  <div key={i} className="px-4 py-3">
+                    <ImportResultRow item={r} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Footer */}
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-[#E8E2D4] px-6 py-4">
+          {step === "result" ? (
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-lg bg-[#32533B] px-5 py-2 text-sm font-medium text-white hover:opacity-90"
+            >
+              Kapat
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={handleClose}
+                className="rounded-lg border border-[#E8E2D4] px-4 py-2 text-sm text-[#767676] hover:bg-[#F9F6F0]"
+              >
+                İptal
+              </button>
+
+              {step === "input" && (
+                <button
+                  type="button"
+                  onClick={handlePreview}
+                  disabled={!jsonText.trim()}
+                  className="rounded-lg bg-[#32533B] px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
+                >
+                  Önizle
+                </button>
+              )}
+
+              {step === "preview" && (
+                <button
+                  type="button"
+                  onClick={handleImport}
+                  disabled={!canImport}
+                  className="flex items-center gap-2 rounded-lg bg-[#C77B5C] px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
+                >
+                  {importing && (
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border border-white border-t-transparent" />
+                  )}
+                  İçe Aktar ({importableCount})
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

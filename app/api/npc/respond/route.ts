@@ -6,6 +6,7 @@ import { allNPCs } from "@/lib/npcs";
 
 interface NPCRespondRequest {
   npcId: string;
+  npcSystemPrompt?: string;
   scenarioId: string;
   scenarioTitle: string;
   scenarioContext: string;
@@ -27,6 +28,7 @@ export async function POST(req: NextRequest) {
 
   const {
     npcId,
+    npcSystemPrompt,
     scenarioId,
     scenarioTitle,
     scenarioContext,
@@ -42,7 +44,20 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "npcId and userMessage are required" }, { status: 400 });
   }
 
-  const npc = allNPCs[npcId];
+  const npc =
+    allNPCs[npcId] ??
+    (npcSystemPrompt
+      ? {
+          id: npcId,
+          name: npcId,
+          role: "",
+          avatar: "",
+          personality: "",
+          tone: "",
+          typical_phrases: [] as string[],
+          system_prompt: npcSystemPrompt,
+        }
+      : null);
   if (!npc) {
     return NextResponse.json({ error: `Unknown NPC: ${npcId}` }, { status: 400 });
   }

@@ -4,8 +4,9 @@ import { ScenarioFilters } from "@/components/admin/scenarios/ScenarioFilters";
 import { ScenarioTable } from "@/components/admin/scenarios/ScenarioTable";
 import { db } from "@/lib/firebase";
 import type { AdminScenario, ScenarioStatus } from "@/types/admin";
+import { ImportScenarioModal } from "@/components/admin/scenarios/ImportScenarioModal";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
-import { Plus } from "lucide-react";
+import { FileJson, Plus } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -19,6 +20,7 @@ export default function SenaryolarPage() {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
+  const [importOpen, setImportOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -71,6 +73,14 @@ export default function SenaryolarPage() {
               setPage(1);
             }}
           />
+          <button
+            type="button"
+            onClick={() => setImportOpen(true)}
+            className="flex items-center gap-2 rounded-lg border border-[#E8E2D4] bg-white px-4 py-2.5 text-sm font-medium text-[#1A1A1A] hover:bg-[#F9F6F0]"
+          >
+            <FileJson size={15} />
+            JSON İçe Aktar
+          </button>
           <Link
             href="/admin/senaryolar/yeni"
             className="flex items-center gap-2 rounded-lg bg-[#C77B5C] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
@@ -87,6 +97,12 @@ export default function SenaryolarPage() {
       ) : (
         <ScenarioTable scenarios={paginated} onRefresh={load} />
       )}
+
+      <ImportScenarioModal
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onImported={load}
+      />
 
       {/* Pagination */}
       {totalPages > 1 && (

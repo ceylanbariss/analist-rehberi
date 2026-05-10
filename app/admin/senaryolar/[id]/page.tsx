@@ -2,12 +2,14 @@
 
 import { ScenarioEditor } from "@/components/admin/scenarios/editor/ScenarioEditor";
 import { db } from "@/lib/firebase";
+import { exportScenarioToJSON, downloadJSON } from "@/lib/scenarios/import-utils";
 import type { AdminScenario } from "@/types/admin";
 import { doc, getDoc } from "firebase/firestore";
-import { use, useEffect, useState } from "react";
+import { Download } from "lucide-react";
+import { useEffect, useState } from "react";
 
-export default function EditSenaryoPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = use(params);
+export default function EditSenaryoPage({ params }: { params: { id: string } }) {
+  const { id } = params;
   const [scenario, setScenario] = useState<AdminScenario | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -42,5 +44,27 @@ export default function EditSenaryoPage({ params }: { params: Promise<{ id: stri
     );
   }
 
-  return <ScenarioEditor initialScenario={scenario!} />;
+  function handleExport() {
+    if (!scenario) return;
+    const json = exportScenarioToJSON(scenario);
+    const slug = scenario.slug || scenario.id;
+    downloadJSON(json, `${slug}.json`);
+  }
+
+  return (
+    <div className="space-y-0">
+      {/* Export button — shown above the editor */}
+      <div className="flex justify-end pb-2">
+        <button
+          type="button"
+          onClick={handleExport}
+          className="flex items-center gap-1.5 rounded-lg border border-[#E8E2D4] bg-white px-3 py-1.5 text-xs font-medium text-[#767676] hover:bg-[#F9F6F0] hover:text-[#1A1A1A]"
+        >
+          <Download size={13} />
+          JSON Olarak İndir
+        </button>
+      </div>
+      <ScenarioEditor initialScenario={scenario!} />
+    </div>
+  );
 }

@@ -43,7 +43,7 @@ function GirisForm() {
           href="/"
           className="font-serif text-2xl font-black italic tracking-tight text-primary"
         >
-          Analistin İş Günü
+          Analist Rehberi
         </Link>
         <p className="mt-1 text-sm text-on-surface-variant">Hesabına giriş yap</p>
       </div>

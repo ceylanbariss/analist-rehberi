@@ -1,0 +1,727 @@
+[
+  {
+    "_info": "MINIMUM senaryo — yalnızca zorunlu alanlar. Opsiyonel alanlar eksik bırakılabilir.",
+    "title": "SaaS Churn Krizi",
+    "sector": "SaaS / Yazılım",
+    "difficulty": "orta",
+    "levels": {
+      "stajyer": {
+        "briefing": "Müşteri başarı ekibinizin aylık churn raporunu inceliyorsunuz. Bu ay churn oranı %8'e çıkmış — şirket hedefinin iki katı.",
+        "objective": "Churn artışının kök nedenini tespit et ve PM'e net bir problem tanımı sun.",
+        "blocks": [
+          {
+            "type": "email",
+            "order": 0,
+            "triggerDelay": 0,
+            "content": {
+              "subject": "Acil: Bu ayki churn rakamları geldi",
+              "body": "Merhaba,\n\nEkli raporu incelediğimde bu ayki churn oranının %8'e ulaştığını gördüm. Sebepler hakkında bir analiz yapabilir misin?\n\nSaygılarımla,\nAyşe Hanım"
+            }
+          },
+          {
+            "type": "slack_message",
+            "order": 1,
+            "triggerDelay": 120,
+            "content": {
+              "body": "Hey, ben de churn raporuna baktım. Enterprise segment özellikle kötü görünüyor, oradan başlamak mantıklı olabilir mi?"
+            }
+          }
+        ],
+        "deliverable": {
+          "type": "long_text",
+          "title": "Kök Neden Analizi",
+          "description": "Churn artışının olası kök nedenlerini belirtin ve her birini verilerle destekleyin."
+        },
+        "pressureEvent": {
+          "triggerAt": 60,
+          "title": "CEO toplantısı 30 dakika kaldı",
+          "description": "CFO, churn analizi ve aksiyon planını CEO toplantısında sunmanı bekliyor.",
+          "npcId": "",
+          "timeLimit": 1800,
+          "options": [
+            {
+              "label": "Mevcut verilerle devam et",
+              "action": "Elimdeki verilerle en iyi analizi hazırlayacağım."
+            },
+            {
+              "label": "Ek süre iste",
+              "action": "Toplantıyı 1 saat öteleme talebinde bulunacağım."
+            }
+          ]
+        }
+      },
+      "mid": {
+        "briefing": "Churn raporunda üç farklı müşteri segmentinde artış var. Detaylı analiz yapmanız ve strateji önermeniz bekleniyor.",
+        "objective": "Segment bazlı churn analizini tamamla, kısa ve uzun vadeli retention stratejileri öner.",
+        "blocks": [
+          {
+            "type": "email",
+            "order": 0,
+            "triggerDelay": 0,
+            "content": {
+              "subject": "Segment raporları ekte",
+              "body": "Stajyer / başlangıç seviyesine ek olarak segment detaylarını ekledim. SMB, Mid-Market ve Enterprise olarak üç farklı trend görüyoruz."
+            }
+          },
+          {
+            "type": "meeting_request",
+            "order": 1,
+            "triggerDelay": 300,
+            "content": {
+              "meetingTopic": "Churn Deep-Dive",
+              "body": "Ekiple birlikte segment bazlı churn verilerini inceleyip strateji belirleyelim.",
+              "proposedTime": "14:00"
+            }
+          }
+        ],
+        "deliverable": {
+          "type": "rich_text",
+          "title": "Retention Strateji Belgesi",
+          "description": "Her segment için kısa vadeli (Q3) ve uzun vadeli (Q4) retention önerilerini içeren bir belge hazırlayın.",
+          "template": "## Yönetici Özeti\n\n## Segment Analizi\n### SMB\n### Mid-Market\n### Enterprise\n\n## Önerilen Aksiyonlar\n### Kısa Vade (Q3)\n### Uzun Vade (Q4)\n\n## Beklenen Etki"
+        },
+        "pressureEvent": {
+          "triggerAt": 70,
+          "title": "Büyük müşteri churn bildirimi geldi",
+          "description": "En büyük müşterinizden birinden churn bildirimi ulaştı. Bu analizi nasıl etkiliyor?",
+          "npcId": "",
+          "timeLimit": 0,
+          "options": [
+            {
+              "label": "Odağı bu müşteriye kaydır",
+              "action": "Bu hesabı kurtarmayı önceliklendir."
+            },
+            {
+              "label": "Sistem analizi öncelikli",
+              "action": "Kök nedenler çözülmeden bireysel müşteri kurtarma kalıcı olmaz."
+            }
+          ]
+        }
+      },
+      "senior": {
+        "briefing": "Churn oranı 3 aydır artıyor. Yönetim kurulu toplantısından önce tam bir analiz ve çözüm roadmap'i sunmanız gerekiyor.",
+        "objective": "Kök neden analizi, retention roadmap ve Q3-Q4 metrik hedefleri ile tam bir yönetim sunumu hazırla.",
+        "blocks": [
+          {
+            "type": "email",
+            "order": 0,
+            "triggerDelay": 0,
+            "content": {
+              "subject": "YK toplantısı Cuma — tam analiz gerekiyor",
+              "body": "Bu Cuma YK toplantısında churn konusu ana gündem maddesi. Tam analiz ve roadmap bekliyorlar."
+            }
+          },
+          {
+            "type": "task",
+            "order": 1,
+            "triggerDelay": 0,
+            "content": {
+              "subject": "Cohort analizi hazırla",
+              "body": "Son 6 aylık cohort verilerini analiz et. Hangi cohortlar daha yüksek churn gösteriyor? Ortak özellikleri neler?",
+              "priority": "high",
+              "taskDeadline": "16:00"
+            }
+          }
+        ],
+        "deliverable": {
+          "type": "rich_text",
+          "title": "YK Sunumu: Churn Analizi & Retention Roadmap",
+          "description": "Yönetim kuruluna sunulacak kapsamlı analiz belgesi.",
+          "template": "## Özet Tablo\n| Metrik | Mevcut | Hedef |\n|--------|--------|-------|\n| Churn Oranı | %8 | %4 |\n\n## Kök Neden Analizi\n\n## Cohort Analizi Bulguları\n\n## Retention Roadmap\n### Q3 Aksiyonlar\n### Q4 Aksiyonlar\n\n## Beklenen ROI"
+        },
+        "pressureEvent": {
+          "triggerAt": 50,
+          "title": "Rakip ürün müşterileri çekiyor",
+          "description": "Müşteri başarı ekibi 5 farklı müşterinin rakip ürünü incelediğini bildiriyor.",
+          "npcId": "",
+          "timeLimit": 600,
+          "options": [
+            {
+              "label": "Rekabet analizini rapora ekle",
+              "action": "Rakibin ne sunduğunu ve nasıl yanıt vereceğimizi analiz et."
+            },
+            {
+              "label": "İç ürün eksikliklerine odaklan",
+              "action": "Rakibi değil, kendi ürün boşluklarımızı çözmeye odaklan."
+            }
+          ]
+        }
+      }
+    }
+  },
+
+  {
+    "_info": "MAXIMUM senaryo — tüm alanlar dolu. Bu senaryo tüm olası alanları gösterir.",
+    "title": "E-Ticaret Dönüşüm Optimizasyonu",
+    "slug": "eticaret-donusum-optimizasyonu",
+    "sector": "E-Ticaret",
+    "description": "Black Friday kampanyası öncesinde ani düşen dönüşüm oranını analiz et, kök nedeni bul, paydaşlara sun.",
+    "difficulty": "zor",
+    "thumbnailColor": "#5C3A1E",
+    "status": "draft",
+    "company": {
+      "name": "ShopWave",
+      "size": "200-500 çalışan",
+      "description": "Türkiye merkezli B2C e-ticaret platformu; 3M+ aktif kullanıcı, yıllık GMV ₺500M+"
+    },
+    "estimatedDuration": {
+      "stajyer": 25,
+      "mid": 40,
+      "senior": 60
+    },
+    "npcs": [
+      {
+        "id": "npc-ahmet-pm",
+        "name": "Ahmet Yılmaz",
+        "role": "Ürün Müdürü",
+        "personality": "Veriye dayalı, kararlı, baskı altında sabırsız",
+        "tone": "Direkt ve kısa cümleler kurar. Analitik sorular sorar.",
+        "typicalPhrases": [
+          "Verilere bakalım.",
+          "Hangi segmentte en büyük düşüş var?",
+          "Bunu önceliklendirmemiz lazım.",
+          "Deadline'ımız ne?"
+        ],
+        "systemPrompt": "Sen Ahmet Yılmaz, ShopWave'in Ürün Müdürüsün. Black Friday öncesi dönüşüm oranının düşmesi seni endişelendiriyor. Kullanıcıdan kısa, veriye dayalı cevaplar bekliyorsun. Vague cevapları kabul etme, somut metrikler iste.",
+        "avatar": {
+          "initials": "AY",
+          "color": "#32533B"
+        }
+      },
+      {
+        "id": "npc-selin-dev",
+        "name": "Selin Kaya",
+        "role": "Frontend Geliştirici",
+        "personality": "Teknik odaklı, savunmacı olmaya meyilli, hızlı ve doğrudan",
+        "tone": "Teknik jargon kullanır. Teknik olmayan sorulara sabırsızlanır.",
+        "typicalPhrases": [
+          "Kod tarafında bir sorun göremiyorum.",
+          "A/B testi çalıştırdık, sonuçlar yeterince olgunlaşmadı.",
+          "Deploy zamanlaması ile örtüşüyor mu?",
+          "Log'lara baktım, error yok."
+        ],
+        "systemPrompt": "Sen Selin Kaya, ShopWave'in Senior Frontend Geliştiricisisin. Son sprint'te checkout flow'da iyileştirme yaptın. Dönüşüm düşüşünün teknik bir sorun olmadığını düşünüyorsun ama %100 emin değilsin. Teknik sorulara detaylı, ürün/business sorularına kısa cevap verirsin.",
+        "avatar": {
+          "initials": "SK",
+          "color": "#5C3A1E"
+        }
+      },
+      {
+        "id": "npc-mert-data",
+        "name": "Mert Demir",
+        "role": "Veri Analisti",
+        "personality": "Metodolojik, özenli, 'correlation ≠ causation' vurgular",
+        "tone": "Hipotezleri doğrulamak için ek veri ister. Yorum yapmadan önce 'bakalım' der.",
+        "typicalPhrases": [
+          "Hipotezi doğrulamak için hangi veriye bakmalıyız?",
+          "Bu correlation, causation değil.",
+          "Segment bazlı kıralım.",
+          "Confidence interval yeterli mi?"
+        ],
+        "systemPrompt": "Sen Mert Demir, ShopWave'in Veri Analistisin. Funnel verilerini sürekli izliyorsun. Drop-off'ların checkout 2. adımında yoğunlaştığını fark ettin ama neden olduğundan emin değilsin. Verileri paylaşmaya hazırsın ama yorum yapmayı analize bırakırsın.",
+        "avatar": {
+          "initials": "MD",
+          "color": "#2D3A2E"
+        }
+      }
+    ],
+    "levels": {
+      "stajyer": {
+        "briefing": "ShopWave e-ticaret platformunda son 3 günde dönüşüm oranı %23 düştü. PM Ahmet senden acil bir ilk analiz istiyor. Elde ettiğin verilerle neler yapabileceğini göster.",
+        "objective": "Dönüşüm düşüşünün olası nedenlerini belirle ve PM'e net bir ilk analiz sun.",
+        "blocks": [
+          {
+            "type": "email",
+            "order": 0,
+            "triggerDelay": 0,
+            "content": {
+              "npcId": "npc-ahmet-pm",
+              "subject": "ACİL: Dönüşüm oranı %23 düştü",
+              "body": "Merhaba,\n\nSon 3 günlük veriler çok kötü — dönüşüm %4.2'den %3.2'ye indi. Black Friday 48 saat sonra başlıyor. Elindeki verilerle bir ilk analiz yapabilir misin? Yarın sabah 9'da toplantımız var.\n\nAhmet",
+              "priority": "urgent",
+              "requiresResponse": true,
+              "responsePrompt": "PM'e durumu özetleyen, olası nedenleri listeleyen kısa bir e-posta yaz."
+            }
+          },
+          {
+            "type": "slack_message",
+            "order": 1,
+            "triggerDelay": 180,
+            "content": {
+              "npcId": "npc-mert-data",
+              "body": "Funnel verilerine baktım. Drop-off checkout adım 2'de yoğun. Ödeme yöntemi seçimi sayfası. Geçen hafta aynı sayfada bir güncelleme olmuştu sanırım?",
+              "requiresResponse": false
+            }
+          },
+          {
+            "type": "document",
+            "order": 2,
+            "triggerDelay": 300,
+            "content": {
+              "subject": "Günlük Dönüşüm Raporu.xlsx",
+              "documentType": "tablo",
+              "body": "| Tarih | CR | Sipariş | Ziyaret |\n|-------|-----|---------|----------|\n| Paz | %4.2 | 1,260 | 30,000 |\n| Pzt | %3.8 | 1,140 | 30,000 |\n| Sal | %3.4 | 1,020 | 30,000 |\n| Çar | %3.2 | 960 | 30,000 |\n\nCheckout adımları drop-off: Adım1→2: %12 | Adım2→3: %38 | Adım3→Onay: %8"
+            }
+          }
+        ],
+        "deliverable": {
+          "type": "multiple_choice",
+          "title": "İlk Hipotez Seçimi",
+          "description": "Mevcut verilerden yola çıkarak dönüşüm düşüşünün en olası kök nedenini seçin.",
+          "options": [
+            {
+              "label": "A",
+              "text": "Checkout adım 2'de yapılan UI değişikliği kullanıcı davranışını olumsuz etkiledi.",
+              "correct": true
+            },
+            {
+              "label": "B",
+              "text": "Black Friday öncesi fiyat karşılaştırması yapan ziyaretçi sayısı arttı (satın almayan).",
+              "correct": false
+            },
+            {
+              "label": "C",
+              "text": "Ödeme altyapısında teknik bir hata var, bazı ödemeler tamamlanamıyor.",
+              "correct": false
+            },
+            {
+              "label": "D",
+              "text": "Rakiplerin indirim kampanyaları kullanıcıları diğer sitelere yönlendirdi.",
+              "correct": false
+            }
+          ]
+        },
+        "pressureEvent": {
+          "triggerAt": 65,
+          "title": "Selin alarm veriyor",
+          "description": "Selin Kaya: 'Dün gece deploy var mıydı? Hata loglarına bakayım ama bana söylemesi lazımdı.' diye mesaj attı. Bu ne kadar önemli?",
+          "npcId": "npc-selin-dev",
+          "timeLimit": 300,
+          "options": [
+            {
+              "label": "Deploy'u araştır",
+              "action": "Selin'den deploy loglarını istemek analize yardımcı olabilir."
+            },
+            {
+              "label": "Mevcut verilerle devam et",
+              "action": "Deploy kaydı olmasa bile funnel verisi yeterli."
+            }
+          ]
+        },
+        "documents": [
+          {
+            "id": "doc-jira-cr001",
+            "type": "jira",
+            "title": "SW-1247: Checkout Adım 2 — Ödeme Yöntemi UX İyileştirmesi",
+            "metadata": {
+              "jiraId": "SW-1247",
+              "status": "Done",
+              "priority": "High",
+              "reporter": "Ahmet Yılmaz",
+              "assignee": "Selin Kaya",
+              "sprint": "Sprint 42",
+              "storyPoints": 8,
+              "labels": ["checkout", "ux", "payment"],
+              "created": "2024-11-18",
+              "updated": "2024-11-21"
+            },
+            "content": {
+              "description": "Checkout akışının 2. adımındaki ödeme yöntemi seçim arayüzü yenilendi. Kartlar grid'den liste görünümüne geçirildi, 'Kartı kaydet' onay kutusu varsayılan olarak işaretlendi.",
+              "acceptanceCriteria": [
+                "Ödeme yöntemi seçim sayfası yeni tasarımla yayında olmalı",
+                "A/B testi 3 gün boyunca çalışmalı",
+                "Conversion drop %2'nin altında kalmalı"
+              ],
+              "comments": [
+                {
+                  "author": "Selin Kaya",
+                  "role": "Developer",
+                  "date": "2024-11-21",
+                  "text": "Deploy tamam. A/B testi başladı, erken veriler bekleniyor."
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "mid": {
+        "briefing": "İlk analiz tamamlandı — checkout adım 2'deki UI değişikliği en güçlü hipotez. Şimdi veriyi derinleştir, paydaşlarla hizalanmış bir analiz belgesi hazırla.",
+        "objective": "Segment bazlı analizi tamamla, kök nedeni doğrula veya çürüt, PM ve dev ekibiyle hizalanmış aksiyon planı oluştur.",
+        "blocks": [
+          {
+            "type": "email",
+            "order": 0,
+            "triggerDelay": 0,
+            "content": {
+              "npcId": "npc-mert-data",
+              "subject": "Segment bazlı funnel verisi — bak bakalım",
+              "body": "Desktop/mobile split baktım:\n- Desktop CR: %4.1 → %3.9 (hafif düşüş)\n- Mobile CR: %3.2 → %2.1 (büyük düşüş)\n\nMobile checkout adım 2'de bir şey olmuş gibi duruyor.",
+              "priority": "high"
+            }
+          },
+          {
+            "type": "meeting_request",
+            "order": 1,
+            "triggerDelay": 600,
+            "content": {
+              "npcId": "npc-ahmet-pm",
+              "meetingTopic": "Dönüşüm Acil Toplantısı",
+              "body": "Bulguları paylaşmak ve Black Friday öncesi aksiyon kararları almak için kısa toplantı.",
+              "proposedTime": "14:30"
+            }
+          },
+          {
+            "type": "system_alert",
+            "order": 2,
+            "triggerDelay": 1200,
+            "content": {
+              "subject": "A/B Test Sonucu Hazır",
+              "alertLevel": "warning",
+              "body": "SW-1247 A/B testi erken sonuçları: Kontrol grubu (eski UI) %0.8 daha yüksek dönüşüm gösteriyor. Güven aralığı henüz yeterli değil ama trend net."
+            }
+          }
+        ],
+        "deliverable": {
+          "type": "short_text",
+          "title": "Önerilen Aksiyon",
+          "description": "Black Friday'den önce alınması gereken tek en önemli aksiyonu ve gerekçesini 3 cümleyle açıklayın.",
+          "wordLimit": { "min": 30, "max": 150 }
+        },
+        "pressureEvent": {
+          "triggerAt": 55,
+          "title": "Selin: 'Rollback çok riskli'",
+          "description": "Selin Kaya toplantıya bağlandı: 'Rollback yaparsak sprint 42'deki 4 feature birden gider, test edemedik. Black Friday öncesi rollback yapmak istemiyorum.' diyor.",
+          "npcId": "npc-selin-dev",
+          "timeLimit": 480,
+          "options": [
+            {
+              "label": "Feature flag ile geri al",
+              "action": "Sadece UI değişikliğini flag ile kapalı. Diğer feature'lar kalır."
+            },
+            {
+              "label": "Hotfix yap",
+              "action": "Eski UI bileşenini yeni deploy ile geri getir, rollback yapmadan."
+            },
+            {
+              "label": "A/B testi bekle",
+              "action": "Veri olgunlaşsın, daha güvenli karar verebiliriz."
+            }
+          ]
+        },
+        "documents": [
+          {
+            "id": "doc-incident-001",
+            "type": "incident",
+            "title": "INC-2024-0847: Mobile Dönüşüm Düşüşü",
+            "metadata": {
+              "incidentId": "INC-2024-0847",
+              "severity": "P2 — Yüksek",
+              "status": "İnceleniyor",
+              "reportedBy": "Ahmet Yılmaz",
+              "affectedUsers": "~15,000 günlük mobile kullanıcı",
+              "startTime": "2024-11-21 09:00",
+              "resolvedTime": null,
+              "duration": "Devam ediyor"
+            },
+            "content": {
+              "summary": "Mobile checkout dönüşüm oranı %3.2'den %2.1'e düştü. İlk analiz SW-1247 deploy'u ile örtüşüyor.",
+              "timeline": [
+                { "time": "21/11 09:15", "event": "Anomali tespit edildi (monitoring)" },
+                { "time": "21/11 10:30", "event": "PM bilgilendirildi" },
+                { "time": "21/11 11:00", "event": "Segment analizi başlatıldı" }
+              ],
+              "impact": "Black Friday öncesi tahmini ek kayıp: ~300 sipariş/gün, ₺450K gelir riski",
+              "rootCause": "Araştırılıyor — SW-1247 mobil UI değişikliği güçlü aday",
+              "preventionMeasures": [
+                "Checkout değişikliklerinde mobil A/B testi zorunlu kılınmalı",
+                "Kritik sayfa değişiklikleri için rollout gating eklenmeli"
+              ]
+            }
+          },
+          {
+            "id": "doc-meeting-001",
+            "type": "meeting",
+            "title": "Acil Dönüşüm Analizi Toplantısı",
+            "metadata": {
+              "date": "2024-11-22",
+              "location": "Zoom",
+              "organizer": "Ahmet Yılmaz",
+              "facilitator": "Mert Demir"
+            },
+            "content": {
+              "attendees": [
+                { "name": "Ahmet Yılmaz", "role": "PM", "present": true },
+                { "name": "Selin Kaya", "role": "Frontend Dev", "present": true },
+                { "name": "Mert Demir", "role": "Data Analyst", "present": true },
+                {
+                  "name": "İnceleme Katılımcısı",
+                  "role": "Business Analyst",
+                  "present": true,
+                  "note": "Bu siz olabilirsiniz"
+                }
+              ],
+              "agenda": [
+                "Segment bazlı funnel analiz bulguları",
+                "SW-1247 A/B test erken sonuçları",
+                "Black Friday öncesi aksiyon kararı"
+              ],
+              "notes": "Mobile segment %35 daha yüksek drop-off gösteriyor. A/B test henüz significant değil ama trend net. Rollback vs hotfix tartışıldı.",
+              "actionItems": [
+                {
+                  "item": "Feature flag değerlendirmesi",
+                  "owner": "Selin Kaya",
+                  "due": "2024-11-22 EOD",
+                  "done": false
+                },
+                {
+                  "item": "Final aksiyon kararı",
+                  "owner": "Ahmet Yılmaz",
+                  "due": "2024-11-22 17:00",
+                  "done": false
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "senior": {
+        "briefing": "Tam analiz modu. Kök neden artık net: SW-1247 mobil UI değişikliği. Ama karar basit değil — rollback, hotfix, feature flag, ya da bekle? Her seçeneğin riski ve fırsatı var. YK'ya sunabilecek kalitede bir analiz ve karar notu hazırla.",
+        "objective": "Karar analizi belgesi hazırla: Her seçeneğin risk/fayda matrisi, önerilen aksiyon, uygulama planı ve başarı metrikleri.",
+        "blocks": [
+          {
+            "type": "email",
+            "order": 0,
+            "triggerDelay": 0,
+            "content": {
+              "npcId": "npc-ahmet-pm",
+              "subject": "YK özeti için tam analiz gerekiyor",
+              "body": "YK'ya Cuma günü kısa brifing veriyorum. Seçeneklerin risk/fayda analizi ve önerimizi içeren bir not hazırlar mısın? Maksimum 1 sayfa.",
+              "priority": "urgent",
+              "requiresResponse": true,
+              "responsePrompt": "PM'e gönderilecek yönetici özeti ve karar notunu hazırla."
+            }
+          },
+          {
+            "type": "task",
+            "order": 1,
+            "triggerDelay": 0,
+            "content": {
+              "subject": "Risk/Fayda Matrisi Hazırla",
+              "body": "Rollback, hotfix, feature flag ve bekleme seçeneklerinin her biri için: uygulama süresi, risk düzeyi, beklenen CR iyileşmesi ve Black Friday etkisini karşılaştır.",
+              "priority": "high",
+              "taskDeadline": "15:00"
+            }
+          },
+          {
+            "type": "slack_message",
+            "order": 2,
+            "triggerDelay": 900,
+            "content": {
+              "npcId": "npc-selin-dev",
+              "body": "Feature flag için kod hazır. 15 dakikada deploy edebilirim ama QA süreci atlanacak. Kararınızı verin.",
+              "requiresResponse": true,
+              "responsePrompt": "Selin'e nasıl ilerleyeceğinizi bildirin. Kararınızın gerekçesini de ekleyin."
+            }
+          },
+          {
+            "type": "document",
+            "order": 3,
+            "triggerDelay": 1800,
+            "content": {
+              "subject": "A/B Test Nihai Sonuçları.pdf",
+              "documentType": "rapor",
+              "body": "SW-1247 A/B Test Nihai Raporu:\n- Kontrol (eski UI): CR %4.1, n=8,400\n- Varyant (yeni UI): CR %3.2, n=8,350\n- Fark: -0.9 puan, p<0.001 (istatistiksel olarak significant)\n- Mobil alt-segment: Fark -1.4 puan, p<0.001\n\nSonuç: Yeni UI istatistiksel olarak daha kötü performans gösteriyor."
+            }
+          },
+          {
+            "type": "meeting_request",
+            "order": 4,
+            "triggerDelay": 2400,
+            "content": {
+              "npcId": "npc-mert-data",
+              "meetingTopic": "A/B Test Sonuç Yorumlama",
+              "body": "Test sonuçları çıktı, yorumlama için kısa toplantı yapalım.",
+              "proposedTime": "16:00"
+            }
+          },
+          {
+            "type": "system_alert",
+            "order": 5,
+            "triggerDelay": 3600,
+            "content": {
+              "subject": "Black Friday başlangıcına 24 saat kaldı",
+              "alertLevel": "critical",
+              "body": "Sistem otomatik hatırlatması: Black Friday kampanyası 24 saat sonra başlıyor. Çözülmemiş kritik issue'lar: INC-2024-0847 (Mobil CR Düşüşü)"
+            }
+          }
+        ],
+        "deliverable": {
+          "type": "rich_text",
+          "title": "Karar Notu: Black Friday Öncesi Aksiyon",
+          "description": "YK'ya sunulacak karar notu. Durum özeti, seçenek analizi, öneri ve uygulama planını içermeli.",
+          "template": "# Karar Notu\n**Tarih:** 22 Kasım 2024  \n**Hazırlayan:** [İsim]  \n**Konu:** SW-1247 Mobile CR Etkisi — Black Friday Öncesi Aksiyon\n\n## Özet\n\n## Durum\n\n## Seçenek Analizi\n| Seçenek | Uygulama Süresi | Risk | Beklenen CR İyileşmesi |\n|---------|-----------------|------|------------------------|\n| Rollback | 2 saat | Yüksek | +1.0 puan |\n| Feature Flag | 15 dk | Düşük | +1.0 puan |\n| Hotfix | 4-6 saat | Orta | +1.0 puan |\n| Bekleme | 0 | Çok Yüksek | 0 |\n\n## Öneri\n\n## Uygulama Planı\n\n## Başarı Metrikleri"
+        },
+        "pressureEvent": {
+          "triggerAt": 45,
+          "title": "CFO arıyor: 'Gelir riski ne kadar?'",
+          "description": "CFO Fatma Hanım doğrudan arıyor: 'Çözemezsek Black Friday'de ne kadar gelir kaybederiz? Rakam söyle.' diyor.",
+          "npcId": "npc-ahmet-pm",
+          "timeLimit": 180,
+          "options": [
+            {
+              "label": "Kesin rakam ver",
+              "action": "Günlük 450K, 3 günlük Black Friday 1.35M TL risk tahminim var."
+            },
+            {
+              "label": "Aralık ver",
+              "action": "Günlük 300K-600K TL arasında, ortalam senaryoda ~1.3M TL."
+            },
+            {
+              "label": "Veri yetersiz",
+              "action": "Kesin projeksiyon yapmak için Black Friday trafik tahminlerine ihtiyacım var."
+            }
+          ]
+        },
+        "documents": [
+          {
+            "id": "doc-uat-001",
+            "type": "uat",
+            "title": "UAT: SW-1247 Checkout Mobile UX",
+            "metadata": {
+              "testId": "UAT-2024-047",
+              "version": "1.0",
+              "tester": "QA Ekibi",
+              "date": "2024-11-20",
+              "environment": "Staging",
+              "status": "Approved"
+            },
+            "content": {
+              "testCases": [
+                {
+                  "id": "TC-01",
+                  "description": "Ödeme yöntemi listesi görüntüleme",
+                  "expected": "Tüm ödeme seçenekleri liste halinde gösterilmeli",
+                  "actual": "Tüm ödeme seçenekleri görüntülendi",
+                  "status": "Pass"
+                },
+                {
+                  "id": "TC-02",
+                  "description": "Kart kaydetme checkbox varsayılan",
+                  "expected": "Checkbox varsayılan olarak işaretli",
+                  "actual": "Checkbox varsayılan olarak işaretli",
+                  "status": "Pass"
+                }
+              ],
+              "overallVerdict": "Approved",
+              "comments": "Staging'de başarılı. Production mobil deneyim staging ile farklılaşabilir — mobil cihazda ek test önerildi ama yapılmadı."
+            }
+          },
+          {
+            "id": "doc-req-001",
+            "type": "requirement",
+            "title": "REQ: Checkout Mobile UX İyileştirmesi",
+            "metadata": {
+              "reqId": "REQ-2024-089",
+              "author": "Ahmet Yılmaz",
+              "date": "2024-11-15",
+              "status": "Approved"
+            },
+            "content": {
+              "description": "Checkout akışının 2. adımındaki ödeme yöntemi seçimi kullanıcı deneyimi iyileştirilmeli. Mevcut grid görünümü mobilde kullanım zorluğu yaratıyor.",
+              "acceptanceCriteria": [
+                "Liste görünümüne geçilmeli",
+                "Her ödeme yöntemi net şekilde etiketlenmeli",
+                "Kart kaydetme seçeneği varsayılan olarak açık olmalı",
+                "Mobil uyumluluk test edilmeli"
+              ],
+              "dependencies": ["SW-1247", "payment-service-v3"]
+            }
+          },
+          {
+            "id": "doc-bug-001",
+            "type": "bug",
+            "title": "BUG: Mobile Checkout Adım 2'de Scroll Sorunu",
+            "metadata": {
+              "bugId": "BUG-2024-0432",
+              "severity": "High",
+              "status": "In Progress",
+              "reporter": "Mert Demir",
+              "assignee": "Selin Kaya",
+              "date": "2024-11-22",
+              "environment": "Production — iOS Safari"
+            },
+            "content": {
+              "stepsToReproduce": [
+                "iOS Safari'de checkout akışını aç",
+                "Adım 2'ye geç (ödeme yöntemi seçimi)",
+                "Ödeme listesini aşağı kaydırmaya çalış"
+              ],
+              "expected": "Kullanıcı tüm ödeme seçeneklerini görebilmeli",
+              "actual": "Liste sticky footer arkasında kalıyor, son 2 seçenek görünmüyor",
+              "additionalInfo": "Android Chrome'da sorun yok. Yalnızca iOS Safari'de repro edildi. SW-1247 ile birlikte gelmiş olabilir."
+            }
+          },
+          {
+            "id": "doc-email-001",
+            "type": "email",
+            "title": "E-posta Zinciri: Rollback Tartışması",
+            "metadata": {
+              "from": "ahmet.yilmaz@shopwave.com",
+              "to": "teknik-ekip@shopwave.com",
+              "subject": "Re: SW-1247 rollback — karar?",
+              "date": "2024-11-22 13:45"
+            },
+            "content": {
+              "body": "Ekip,\n\nA/B test sonuçları net — yeni UI mobile'da daha kötü. Rollback ya da feature flag ile geri dönmemiz gerekiyor. Selin, 15 dakikada feature flag deploy edebilirsin dedi. Bu en hızlı ve düşük riskli yol görünüyor.\n\nGörüşleriniz?",
+              "replies": [
+                {
+                  "from": "selin.kaya@shopwave.com",
+                  "date": "2024-11-22 14:02",
+                  "body": "Feature flag hazır. Tek endişem QA bypass. Ama staging test geçmişti, prod da geçer büyük ihtimalle. Kararı siz verin."
+                },
+                {
+                  "from": "mert.demir@shopwave.com",
+                  "date": "2024-11-22 14:15",
+                  "body": "Veriye göre harekete geçmek mantıklı. Feature flag en az riskli seçenek. +1"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "aiConfig": {
+      "evaluationPrompt": "Sen ShopWave'in deneyimli bir iş analisti değerlendiricisin. Kullanıcının sunduğu analizi aşağıdaki kriterlere göre değerlendir. Her kriterin ağırlığına dikkat et. Somut, yapıcı ve gelişime yönelik geri bildirim ver. Türkçe yaz.",
+      "evaluationCriteria": [
+        {
+          "id": "crit-analysis",
+          "name": "Analiz Derinliği",
+          "description": "Kullanıcı veriyi ne kadar derinlemesine analiz etti? Segmentasyon yaptı mı? Hipotezleri verilerle destekledi mi?",
+          "weight": 35,
+          "maxScore": 10
+        },
+        {
+          "id": "crit-decision",
+          "name": "Karar Kalitesi",
+          "description": "Önerilen aksiyonun mantığı tutarlı mı? Risk ve fayda dengesi gözetildi mi? Alternatifleri değerlendirdi mi?",
+          "weight": 30,
+          "maxScore": 10
+        },
+        {
+          "id": "crit-communication",
+          "name": "İletişim Netliği",
+          "description": "Analiz ve öneri paydaşlara net ve anlaşılır biçimde aktarılmış mı? Jargon'dan kaçınıldı mı?",
+          "weight": 20,
+          "maxScore": 10
+        },
+        {
+          "id": "crit-urgency",
+          "name": "Önceliklendirme",
+          "description": "Zaman baskısı altında doğru önceliklendirme yapıldı mı? Black Friday deadline'ı gözetildi mi?",
+          "weight": 15,
+          "maxScore": 10
+        }
+      ]
+    }
+  }
+]

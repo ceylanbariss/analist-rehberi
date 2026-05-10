@@ -48,7 +48,7 @@ export function Navbar() {
     <header className="sticky top-0 z-50 border-b border-border-soft bg-background-warm/90 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link href="/" className="font-serif text-xl font-black italic tracking-tight text-primary">
-          Analistin İş Günü
+          Analist Rehberi
         </Link>
 
         <ul className="hidden items-center gap-8 md:flex">

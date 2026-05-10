@@ -2,11 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { getScenario, levels } from "@/lib/scenarios";
-import { allNPCs } from "@/lib/npcs";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { getScenario, levels, type Scenario } from "@/lib/scenarios";
+import { allNPCs, type NPC } from "@/lib/npcs";
 import { notFound } from "next/navigation";
 import type { EvaluationResult } from "@/lib/ai/evaluator";
+import type { AdminScenario, Artefact, ArtefactType } from "@/types/admin";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { getDocs, limit, query, where } from "firebase/firestore";
+import { scenariosCollection } from "@/lib/firebase";
+import { ArtefactModal } from "@/components/workspace/ArtefactModal";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -103,18 +108,100 @@ function ScoreGauge({
 
 export default function CalisPage({ params }: { params: { scenarioId: string; levelId: string } }) {
   const { scenarioId, levelId } = params;
-  const scenario = getScenario(scenarioId);
+  const levelKey = (levelId === "mid-level" ? "mid" : levelId) as "stajyer" | "mid" | "senior";
+
+  const staticScenario = getScenario(scenarioId);
   const level = levels.find((l) => l.id === levelId);
-  if (!scenario || !level) return notFound();
+
+  const [loading, setLoading] = useState(!staticScenario);
+  const [fsScenario, setFsScenario] = useState<Scenario | null>(null);
+  const [fsNPCs, setFsNPCs] = useState<Record<string, NPC> | null>(null);
+  const [missing, setMissing] = useState(false);
+
+  useEffect(() => {
+    if (staticScenario) return;
+    async function load() {
+      try {
+        const snap = await getDocs(
+          query(scenariosCollection, where("slug", "==", scenarioId), limit(1))
+        );
+        if (snap.empty) {
+          setMissing(true);
+          return;
+        }
+        const data = { id: snap.docs[0].id, ...snap.docs[0].data() } as AdminScenario;
+
+        const npcsMap: Record<string, NPC> = {};
+        for (const npc of data.npcs ?? []) {
+          npcsMap[npc.id] = {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            id: npc.id as any,
+            name: npc.name,
+            role: npc.role,
+            avatar: npc.avatar?.color ?? "",
+            personality: npc.personality,
+            tone: npc.tone,
+            typical_phrases: npc.typicalPhrases ?? [],
+            system_prompt: npc.systemPrompt,
+          };
+        }
+        setFsNPCs(npcsMap);
+
+        const lc = data.levels?.[levelKey];
+        const adapted: Scenario = {
+          id: data.id,
+          sector: data.sector,
+          title: data.title,
+          description: data.description ?? "",
+          difficulty: "ORTA SEVİYE",
+          duration: `~${data.estimatedDuration?.[levelKey] ?? 45} dk`,
+          gradient: "",
+          label: data.sector,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          npcIds: (data.npcs ?? []).map((n) => n.id) as any,
+          brief: lc?.briefing ?? data.description ?? "",
+          objectives: lc?.objective ? [lc.objective] : [],
+          deliverables: lc?.deliverable?.title ? [lc.deliverable.title] : [],
+          time: "",
+          company: data.company?.name ?? "",
+        };
+        setFsScenario(adapted);
+      } catch (e) {
+        console.error("[CalisPage] Firestore fetch failed:", e);
+        setMissing(true);
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, [scenarioId, levelKey, staticScenario]);
+
+  if (!level) return notFound();
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background-warm">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#32533B] border-t-transparent" />
+      </div>
+    );
+  }
+  if (missing) return notFound();
+
+  const scenario = staticScenario ?? fsScenario;
+  if (!scenario) return notFound();
+
+  const npcLookup = fsNPCs ?? allNPCs;
 
   const npcColors: Record<string, string> = {
     "ahmet-pm": "#32533B",
     "selin-dev": "#4A6B52",
     "mert-data": "#8e4d31",
     "hakan-musteri": "#2D3A2E",
+    ...Object.fromEntries(
+      Object.entries(fsNPCs ?? {}).map(([id, npc]) => [id, npc.avatar || "#32533B"])
+    ),
   };
 
-  const scenarioNPCs = scenario.npcIds.map((id) => allNPCs[id]).filter(Boolean);
+  const scenarioNPCs = scenario.npcIds.map((id) => npcLookup[id]).filter(Boolean);
 
   const inbox: InboxItem[] = scenarioNPCs.map((npc, i) => ({
     npcId: npc.id,
@@ -145,6 +232,7 @@ export default function CalisPage({ params }: { params: { scenarioId: string; le
       inbox={inbox}
       scenarioId={scenarioId}
       levelId={levelId}
+      customNPCs={fsNPCs ?? undefined}
     />
   );
 }
@@ -158,6 +246,7 @@ function WorkspaceClient({
   inbox,
   scenarioId,
   levelId,
+  customNPCs,
 }: {
   scenario: NonNullable<ReturnType<typeof getScenario>>;
   level: NonNullable<ReturnType<typeof levels.find>>;
@@ -165,9 +254,11 @@ function WorkspaceClient({
   inbox: InboxItem[];
   scenarioId: string;
   levelId: string;
+  customNPCs?: Record<string, NPC>;
 }) {
   // ── Core state ────────────────────────────────────────────────────
-  const [tab, setTab] = useState<Tab>("brief");
+  const [tab, setTab] = useState<Tab>("yazma");
+  const [briefCollapsed, setBriefCollapsed] = useState(false);
   const [deliverable, setDeliverable] = useState("");
   const [activeMsg, setActiveMsg] = useState<number | null>(null);
   const [elapsed, setElapsed] = useState(0);
@@ -189,6 +280,7 @@ function WorkspaceClient({
   // ── Evaluation state ──────────────────────────────────────────────
   const [evaluating, setEvaluating] = useState(false);
   const [evalResult, setEvalResult] = useState<EvaluationResult | null>(null);
+  const [sampleSolution, setSampleSolution] = useState<string | null>(null);
   const [feedbackItems, setFeedbackItems] = useState<
     { type: "positive" | "warning" | "info"; title: string; text: string }[]
   >([
@@ -225,6 +317,41 @@ function WorkspaceClient({
     const t = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, []);
+
+  // ── Fetch level documents from Firestore on mount ────────────────
+  useEffect(() => {
+    async function fetchDocuments() {
+      try {
+        const snap = await getDocs(query(scenariosCollection, where("slug", "==", scenarioId)));
+        if (snap.empty) return;
+        const data = snap.docs[0].data();
+        const levelKey = levelId === "mid-level" ? "mid" : (levelId as "stajyer" | "senior");
+        const docs = data.levels[levelKey]?.documents as Artefact[] | undefined;
+        if (docs && docs.length > 0) setLevelDocuments(docs);
+      } catch {
+        // silently ignore
+      }
+    }
+    fetchDocuments();
+  }, [scenarioId, levelId]);
+
+  // ── Fetch sample solution from Firestore when eval completes ──────
+  useEffect(() => {
+    if (!evalResult) return;
+    async function fetchSampleSolution() {
+      try {
+        const snap = await getDocs(query(scenariosCollection, where("slug", "==", scenarioId)));
+        if (snap.empty) return;
+        const data = snap.docs[0].data();
+        const levelKey = levelId === "mid-level" ? "mid" : (levelId as "stajyer" | "senior");
+        const tmpl = data.levels[levelKey]?.deliverable?.template;
+        if (tmpl) setSampleSolution(tmpl);
+      } catch {
+        // silently ignore — comparison section simply won't render
+      }
+    }
+    fetchSampleSolution();
+  }, [evalResult, scenarioId, levelId]);
 
   // ── Responsive detection ──────────────────────────────────────────
   useEffect(() => {
@@ -284,6 +411,7 @@ function WorkspaceClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           npcId: inbox[idx].npcId,
+          npcSystemPrompt: npcLookup[inbox[idx].npcId]?.system_prompt,
           scenarioId,
           scenarioTitle: scenario.title,
           scenarioContext: scenario.brief,
@@ -422,19 +550,13 @@ function WorkspaceClient({
     setFeedbackItems((f) => [{ type, title, text }, ...f]);
   }
 
-  // ── Download helper ───────────────────────────────────────────────
-  function downloadDoc(content: string, filename: string) {
-    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
+  // ── Artefact state ────────────────────────────────────────────────
+  const [levelDocuments, setLevelDocuments] = useState<Artefact[]>([]);
+  const [activeArtefact, setActiveArtefact] = useState<Artefact | null>(null);
 
   // ── Action handlers ───────────────────────────────────────────────
-  const scenarioNPCs = scenario.npcIds.map((id) => allNPCs[id]).filter(Boolean);
+  const npcLookup = customNPCs ?? allNPCs;
+  const scenarioNPCs = scenario.npcIds.map((id) => npcLookup[id]).filter(Boolean);
 
   function showToast(msg: string) {
     setToast(msg);
@@ -550,37 +672,6 @@ function WorkspaceClient({
       setTimeout(() => coachSectionRef.current?.scrollIntoView({ behavior: "smooth" }), 150);
     }
   }
-
-  const docs = [
-    {
-      title: "Mevcut Sistem Analizi",
-      size: "TXT • Bugün 08:30",
-      filename: "mevcut-sistem-analizi.txt",
-      content: `MEVCUT SİSTEM ANALİZİ\n${scenario.company} — ${scenario.title}\nTarih: ${new Date().toLocaleDateString("tr-TR")}\n\n${"═".repeat(44)}\n1. MEVCUT DURUM\n${"═".repeat(44)}\n\n${scenario.brief}\n\n${"═".repeat(44)}\n2. TESPİT EDİLEN SORUNLAR\n${"═".repeat(44)}\n\n• Manuel süreçler toplam iş yükünün %40'ını oluşturmaktadır.\n• Departmanlar arası veri akışında tutarsızlıklar mevcuttur.\n• Raporlama araçları güncel iş ihtiyaçlarını karşılamamaktadır.\n\n${"═".repeat(44)}\n3. TAVSİYELER\n${"═".repeat(44)}\n\n${scenario.objectives.map((o, i) => `${i + 1}. ${o}`).join("\n")}\n\n© Analistin İş Günü — Simülasyon Belgesi`,
-    },
-    {
-      title: "Paydaş Haritası",
-      size: "CSV • Dün 16:00",
-      filename: "paydas-haritasi.csv",
-      content: `PAYDAŞ HARİTASI — ${scenario.company}\nAd;Rol;Etki;İlgi;Öncelik;Beklenti\n${scenario.npcIds
-        .map((id, i) => {
-          const npc = allNPCs[id];
-          if (!npc) return "";
-          const e = ["Yüksek", "Orta", "Yüksek", "Düşük"][i % 4];
-          const g = ["Yüksek", "Yüksek", "Orta", "Düşük"][i % 4];
-          const p = ["Kritik", "Önemli", "Kritik", "Normal"][i % 4];
-          return `${npc.name};${npc.role};${e};${g};${p};Hızlı ve net sonuç`;
-        })
-        .filter(Boolean)
-        .join("\n")}\n\n© Analistin İş Günü — Simülasyon Belgesi`,
-    },
-    {
-      title: "Geçmiş Sprint Notları",
-      size: "TXT • 3 gün önce",
-      filename: "sprint-notlari.txt",
-      content: `GEÇMİŞ SPRİNT NOTLARI — ${scenario.company}\n\nSPRİNT 12\n✓ Veri modeli tasarımı onaylandı\n✓ Paydaş görüşmeleri tamamlandı (3/4)\n✗ UAT — bloker: kaynak eksikliği\n\nSPRİNT 13\n✓ UAT tamamlandı — 3 kritik hata\n✓ Hata düzeltmeleri (2/3)\n⚠ Zaman planı %15 gerisinde\n\nSPRİNT 14 (Mevcut)\n→ ${scenario.objectives[0]}\n→ ${scenario.objectives[1] ?? "Paydaş iletişimi"}\n! Bloker: ${scenario.brief.split(".")[0]}.\n\n© Analistin İş Günü — Simülasyon Belgesi`,
-    },
-  ];
 
   // ── Shared performance panel content (used in both desktop right aside and mobile coach section) ──
   const PerformanceContent = () => (
@@ -1078,12 +1169,77 @@ function WorkspaceClient({
             : null}
         </div>
 
+        {/* DESKTOP BRIEF PANEL — hidden on mobile */}
+        <div
+          className={`hidden flex-shrink-0 flex-col border-r border-border-soft bg-background-tint transition-all duration-300 md:flex ${
+            briefCollapsed ? "w-12" : "w-80"
+          }`}
+        >
+          <div className="flex flex-shrink-0 items-center border-b border-border-soft bg-white/40 px-4 py-3.5">
+            {!briefCollapsed && (
+              <h2 className="flex-1 font-sans text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                BRIEF
+              </h2>
+            )}
+            <button
+              onClick={() => setBriefCollapsed((c) => !c)}
+              className={`flex h-7 w-7 items-center justify-center rounded-md text-on-surface-variant transition-colors hover:bg-white/60 hover:text-primary ${briefCollapsed ? "mx-auto" : ""}`}
+            >
+              {briefCollapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+            </button>
+          </div>
+          {briefCollapsed ? (
+            <div className="flex flex-1 items-center justify-center">
+              <span
+                className="font-sans text-[10px] font-bold uppercase tracking-[0.25em] text-on-surface-variant"
+                style={{ writingMode: "vertical-lr", transform: "rotate(180deg)" }}
+              >
+                BRIEF
+              </span>
+            </div>
+          ) : (
+            <div className="flex-1 overflow-y-auto p-5">
+              <div className="space-y-6">
+                <p className="font-serif text-base italic leading-relaxed text-on-surface-variant">
+                  {scenario.brief}
+                </p>
+                <div className="rounded-r-lg border-l-4 border-primary bg-background-warm p-5">
+                  <p className="mb-3 font-sans text-xs font-bold uppercase tracking-[0.15em] text-secondary">
+                    TEMEL HEDEFLER
+                  </p>
+                  <ul className="space-y-2">
+                    {scenario.objectives.map((obj, i) => (
+                      <li key={i} className="flex gap-2 text-sm text-on-surface-variant">
+                        <span className="font-bold text-primary">{i + 1}.</span>
+                        {obj}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className="mb-3 font-sans text-xs font-bold uppercase tracking-[0.15em] text-secondary">
+                    BEKLENEN ÇIKTILAR
+                  </p>
+                  <ul className="space-y-2">
+                    {scenario.deliverables.map((d, i) => (
+                      <li key={i} className="flex gap-2 text-sm text-on-surface-variant">
+                        <span className="text-primary">→</span>
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* CENTER: TASK */}
         {/* Desktop: always visible flex-1 | Mobile: full-width, only when mobileTab === "gorev" */}
         <section
-          className={`flex-col overflow-hidden bg-background-warm ${
-            mobileTab === "gorev" ? "flex flex-1" : "hidden"
-          } md:flex md:flex-1`}
+          className={`flex-col bg-background-warm ${
+            mobileTab === "gorev" ? "flex flex-1 overflow-y-auto" : "hidden"
+          } md:flex md:flex-1 md:overflow-hidden`}
         >
           <div className="flex-shrink-0 border-b border-border-soft bg-white/40 px-5 py-4 md:px-8">
             <div className="mb-1.5 flex items-center gap-2">
@@ -1103,6 +1259,8 @@ function WorkspaceClient({
                 key={id}
                 onClick={() => setTab(id)}
                 className={`flex-1 border-b-2 py-3 text-center text-sm font-semibold transition-colors md:flex-none md:text-left ${
+                  id === "brief" ? "md:hidden" : ""
+                } ${
                   tab === id
                     ? "border-primary text-primary"
                     : "border-transparent text-on-surface-variant hover:text-primary"
@@ -1113,7 +1271,7 @@ function WorkspaceClient({
             ))}
           </div>
 
-          <div className="flex-1 overflow-y-auto bg-white/10 p-5 md:p-8">
+          <div className="bg-white/10 p-5 md:flex-1 md:overflow-y-auto md:p-8">
             <div className="mx-auto max-w-2xl">
               {/* BRIEF */}
               {tab === "brief" && (
@@ -1158,31 +1316,67 @@ function WorkspaceClient({
 
               {/* DÖKÜMANLAR */}
               {tab === "dokumanlar" && (
-                <div className="space-y-4">
-                  <p className="mb-6 font-sans text-xs font-bold uppercase tracking-[0.15em] text-secondary">
+                <div className="space-y-3">
+                  <p className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.15em] text-secondary">
                     MEVCUT BELGELER
                   </p>
-                  {docs.map((doc) => (
-                    <div
-                      key={doc.title}
-                      className="flex items-center justify-between rounded-lg border border-border-soft bg-white p-4 transition-shadow hover:shadow-sm"
-                    >
-                      <div>
-                        <p className="font-sans text-sm font-semibold text-on-surface">
-                          {doc.title}
-                        </p>
-                        <p className="mt-0.5 font-sans text-xs text-on-surface-variant">
-                          {doc.size}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => downloadDoc(doc.content, doc.filename)}
-                        className="rounded-md px-3 py-1.5 font-sans text-xs font-semibold text-primary transition-colors hover:bg-primary/5 hover:text-primary-light"
-                      >
-                        İndir ↓
-                      </button>
-                    </div>
-                  ))}
+                  {levelDocuments.length === 0 ? (
+                    <p className="rounded-lg border border-dashed border-border-soft py-8 text-center font-sans text-sm text-on-surface-variant">
+                      Bu seviye için henüz belge eklenmemiş.
+                    </p>
+                  ) : (
+                    levelDocuments.map((doc) => {
+                      const typeColors: Record<ArtefactType, { accent: string; light: string }> = {
+                        jira: { accent: "#0052CC", light: "#E8F0FE" },
+                        incident: { accent: "#DE350B", light: "#FFEBE6" },
+                        meeting: { accent: "#00875A", light: "#E3FCEF" },
+                        email: { accent: "#505F79", light: "#F4F5F7" },
+                        uat: { accent: "#6554C0", light: "#EAE6FF" },
+                        requirement: { accent: "#FF8B00", light: "#FFFAE6" },
+                        bug: { accent: "#BF2600", light: "#FFEBE6" },
+                      };
+                      const typeIcons: Record<ArtefactType, string> = {
+                        jira: "🎯",
+                        incident: "🚨",
+                        meeting: "📅",
+                        email: "📧",
+                        uat: "🧪",
+                        requirement: "📋",
+                        bug: "🐛",
+                      };
+                      const typeLabels: Record<ArtefactType, string> = {
+                        jira: "Jira Ticket",
+                        incident: "Incident Report",
+                        meeting: "Meeting Notes",
+                        email: "Email Chain",
+                        uat: "UAT Feedback",
+                        requirement: "Requirement Doc",
+                        bug: "Bug Report",
+                      };
+                      const colors = typeColors[doc.type];
+                      return (
+                        <button
+                          key={doc.id}
+                          onClick={() => setActiveArtefact(doc)}
+                          className="flex w-full items-center gap-3 rounded-lg border border-border-soft bg-white p-4 text-left transition-all hover:border-primary/30 hover:shadow-sm"
+                        >
+                          <span className="text-xl">{typeIcons[doc.type]}</span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-sans text-sm font-semibold text-on-surface">
+                              {doc.title}
+                            </p>
+                            <span
+                              className="inline-block rounded-full px-2 py-0.5 font-sans text-[10px] font-semibold"
+                              style={{ background: colors.light, color: colors.accent }}
+                            >
+                              {typeLabels[doc.type]}
+                            </span>
+                          </div>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-on-surface-variant" />
+                        </button>
+                      );
+                    })
+                  )}
                 </div>
               )}
 
@@ -1320,6 +1514,32 @@ function WorkspaceClient({
                         </div>
                       )}
 
+                      {sampleSolution && (
+                        <div className="space-y-3">
+                          <p className="font-sans text-xs font-bold uppercase tracking-[0.15em] text-on-surface-variant">
+                            Cevap Karşılaştırması
+                          </p>
+                          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                            <div className="rounded-lg border border-border-soft bg-white p-4">
+                              <p className="mb-2 font-sans text-xs font-bold uppercase tracking-wide text-on-surface">
+                                Senin Cevabın
+                              </p>
+                              <p className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-on-surface-variant">
+                                {deliverable}
+                              </p>
+                            </div>
+                            <div className="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                              <p className="mb-2 font-sans text-xs font-bold uppercase tracking-wide text-primary">
+                                Örnek Güçlü Cevap
+                              </p>
+                              <p className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-on-surface-variant">
+                                {sampleSolution}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       <Link
                         href="/simulasyon"
                         className="block rounded-lg bg-primary py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-primary-light"
@@ -1336,6 +1556,19 @@ function WorkspaceClient({
                     </div>
                   ) : (
                     <>
+                      <div className="mb-3 rounded-r-md border-l-4 border-primary bg-background-tint p-3 md:hidden">
+                        <p className="mb-1.5 font-sans text-xs leading-relaxed text-on-surface-variant">
+                          {scenario.brief.length > 150
+                            ? scenario.brief.slice(0, 150) + "…"
+                            : scenario.brief}
+                        </p>
+                        <button
+                          onClick={() => setTab("brief")}
+                          className="font-sans text-xs font-semibold text-primary"
+                        >
+                          Tam görüntüle →
+                        </button>
+                      </div>
                       <p className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.15em] text-secondary">
                         {scenario.deliverables[0]}
                       </p>
@@ -1609,6 +1842,9 @@ function WorkspaceClient({
           )}
         </DialogContent>
       </Dialog>
+
+      {/* ── ARTEFACT MODAL ────────────────────────────────────────── */}
+      <ArtefactModal artefact={activeArtefact} onClose={() => setActiveArtefact(null)} />
 
       {/* ── TOAST ─────────────────────────────────────────────────── */}
       {toast && (

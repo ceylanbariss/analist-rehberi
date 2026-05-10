@@ -7,7 +7,7 @@ import type { AdminScenario, ScenarioStatus } from "@/types/admin";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
-import { Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -54,7 +54,8 @@ interface ActionsMenuProps {
 function ActionsMenu({ scenario, onDelete, onStatusChange }: ActionsMenuProps) {
   const { role } = useAdminAuth();
   const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ top: 0, right: 0 });
+  const btnRef = useRef<HTMLButtonElement>(null);
 
   const allStatusOptions: { label: string; value: ScenarioStatus }[] = [
     { label: "Taslak yap", value: "draft" },
@@ -64,10 +65,19 @@ function ActionsMenu({ scenario, onDelete, onStatusChange }: ActionsMenuProps) {
   ];
   const statusOptions = allStatusOptions.filter((o) => o.value !== scenario.status);
 
+  function handleOpen() {
+    if (btnRef.current) {
+      const rect = btnRef.current.getBoundingClientRect();
+      setPos({ top: rect.bottom + 4, right: window.innerWidth - rect.right });
+    }
+    setOpen((v) => !v);
+  }
+
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative">
       <button
-        onClick={() => setOpen((v) => !v)}
+        ref={btnRef}
+        onClick={handleOpen}
         className="rounded p-1 text-[#A0A0A0] hover:bg-[#F2EEE6] hover:text-[#32533B]"
       >
         <MoreHorizontal size={16} />
@@ -75,7 +85,10 @@ function ActionsMenu({ scenario, onDelete, onStatusChange }: ActionsMenuProps) {
       {open && (
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 z-20 mt-1 w-44 rounded-lg border border-[#E8E2D4] bg-white py-1 shadow-md">
+          <div
+            className="fixed z-20 w-44 rounded-lg border border-[#E8E2D4] bg-white py-1 shadow-md"
+            style={{ top: pos.top, right: pos.right }}
+          >
             <Link
               href={`/admin/senaryolar/${scenario.id}`}
               className="flex items-center gap-2 px-3 py-2 text-sm text-[#1A1A1A] hover:bg-[#FAF8F3]"
@@ -103,7 +116,7 @@ function ActionsMenu({ scenario, onDelete, onStatusChange }: ActionsMenuProps) {
                 {o.label}
               </button>
             ))}
-            {role === "admin" && (
+            {(role === "admin" || role === "super_admin") && (
               <button
                 className="flex w-full items-center gap-2 px-3 py-2 text-sm text-red-600 hover:bg-red-50"
                 onClick={() => {
@@ -127,6 +140,8 @@ interface Props {
 }
 
 export function ScenarioTable({ scenarios, onRefresh }: Props) {
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
   async function handleDelete(id: string) {
     if (!confirm("Bu senaryoyu silmek istediğinizden emin misiniz?")) return;
     await updateDoc(doc(db, "scenarios", id), { status: "archived" });
@@ -134,10 +149,13 @@ export function ScenarioTable({ scenarios, onRefresh }: Props) {
   }
 
   async function handleStatusChange(id: string, status: ScenarioStatus) {
-    await updateDoc(doc(db, "scenarios", id), {
-      status,
-      updatedAt: serverTimestamp(),
-    });
+    const payload: Record<string, unknown> = { status, updatedAt: serverTimestamp() };
+    if (status === "published") payload.publishedAt = serverTimestamp();
+    await updateDoc(doc(db, "scenarios", id), payload);
+    if (status === "published") {
+      setToastMsg("Senaryo yayınlandı");
+      setTimeout(() => setToastMsg(null), 3000);
+    }
     onRefresh();
   }
 
@@ -158,63 +176,71 @@ export function ScenarioTable({ scenarios, onRefresh }: Props) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#E8E2D4] bg-white">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="bg-[#F2EEE6]">
-            {["Başlık", "Sektör", "Seviyeler", "Durum", "Son Güncelleme", ""].map((h) => (
-              <th
-                key={h}
-                className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-[#767676]"
-              >
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {scenarios.map((s, i) => (
-            <tr
-              key={s.id}
-              className={`border-b border-[#E8E2D4] hover:bg-[#FAF8F3] ${
-                i === scenarios.length - 1 ? "border-b-0" : ""
-              }`}
-            >
-              <td className="px-6 py-3">
-                <Link
-                  href={`/admin/senaryolar/${s.id}`}
-                  className="font-medium text-[#1A1A1A] hover:text-[#32533B]"
+    <>
+      {toastMsg && (
+        <div className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-[#32533B] px-4 py-3 text-sm font-medium text-white shadow-lg">
+          <CheckCircle2 size={15} />
+          {toastMsg}
+        </div>
+      )}
+      <div className="overflow-hidden rounded-xl border border-[#E8E2D4] bg-white">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="bg-[#F2EEE6]">
+              {["Başlık", "Sektör", "Seviyeler", "Durum", "Son Güncelleme", ""].map((h) => (
+                <th
+                  key={h}
+                  className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-[#767676]"
                 >
-                  {s.title || "(başlıksız)"}
-                </Link>
-              </td>
-              <td className="px-6 py-3">{sectorBadge(s.sector || "—")}</td>
-              <td className="px-6 py-3">
-                <LevelDots scenario={s} />
-              </td>
-              <td className="px-6 py-3">
-                <StatusBadge status={s.status} />
-              </td>
-              <td className="px-6 py-3 text-[#767676]">
-                {s.updatedAt
-                  ? formatDistanceToNow(s.updatedAt.toDate(), {
-                      addSuffix: true,
-                      locale: tr,
-                    })
-                  : "—"}
-              </td>
-              <td className="px-6 py-3">
-                <ActionsMenu
-                  scenario={s}
-                  onDelete={handleDelete}
-                  onStatusChange={handleStatusChange}
-                />
-              </td>
+                  {h}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+          </thead>
+          <tbody>
+            {scenarios.map((s, i) => (
+              <tr
+                key={s.id}
+                className={`border-b border-[#E8E2D4] hover:bg-[#FAF8F3] ${
+                  i === scenarios.length - 1 ? "border-b-0" : ""
+                }`}
+              >
+                <td className="px-6 py-3">
+                  <Link
+                    href={`/admin/senaryolar/${s.id}`}
+                    className="font-medium text-[#1A1A1A] hover:text-[#32533B]"
+                  >
+                    {s.title || "(başlıksız)"}
+                  </Link>
+                </td>
+                <td className="px-6 py-3">{sectorBadge(s.sector || "—")}</td>
+                <td className="px-6 py-3">
+                  <LevelDots scenario={s} />
+                </td>
+                <td className="px-6 py-3">
+                  <StatusBadge status={s.status} />
+                </td>
+                <td className="px-6 py-3 text-[#767676]">
+                  {s.updatedAt
+                    ? formatDistanceToNow(s.updatedAt.toDate(), {
+                        addSuffix: true,
+                        locale: tr,
+                      })
+                    : "—"}
+                </td>
+                <td className="px-6 py-3">
+                  <ActionsMenu
+                    scenario={s}
+                    onDelete={handleDelete}
+                    onStatusChange={handleStatusChange}
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
   );
 }
 

@@ -30,7 +30,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-[#FAF8F3]">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <h1 className="font-newsreader text-2xl font-semibold text-[#32533B]">AnalistAkademi</h1>
+          <h1 className="font-newsreader text-2xl font-semibold text-[#32533B]">Analist Rehberi</h1>
           <p className="mt-1 text-sm text-[#767676]">Admin Paneli</p>
         </div>
 

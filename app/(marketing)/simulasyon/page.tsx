@@ -33,6 +33,7 @@ function staticToCard(s: (typeof staticScenarios)[0]): PublishedScenario {
     aiConfig: { evaluationPrompt: "", evaluationCriteria: [] },
     status: "published",
     version: 1,
+    createdBy: "static",
     createdAtMs: -1,
     levels: undefined as unknown as PublishedScenario["levels"],
   } as PublishedScenario;

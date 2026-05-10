@@ -129,7 +129,7 @@ export default function CalisPage({ params }: { params: { scenarioId: string; le
           setMissing(true);
           return;
         }
-        const data = { id: snap.docs[0].id, ...snap.docs[0].data() } as AdminScenario;
+        const data = { ...snap.docs[0].data(), id: snap.docs[0].id } as AdminScenario;
 
         const npcsMap: Record<string, NPC> = {};
         for (const npc of data.npcs ?? []) {

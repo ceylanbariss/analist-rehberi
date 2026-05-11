@@ -3,7 +3,13 @@
 import { auth, db } from "@/lib/firebase";
 import { ROOT_SUPER_ADMIN_EMAIL } from "@/src/config/roles";
 import type { AdminRole } from "@/types/admin";
-import { onAuthStateChanged, signOut, User } from "firebase/auth";
+import {
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+  User,
+} from "firebase/auth";
 import { doc, getDoc } from "firebase/firestore";
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 
@@ -23,6 +29,7 @@ interface AuthState {
 
 interface AuthContextValue extends AuthState {
   logout: () => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
 }
 
 const AuthCtx = createContext<AuthContextValue>({
@@ -30,6 +37,7 @@ const AuthCtx = createContext<AuthContextValue>({
   role: null,
   loading: true,
   logout: async () => {},
+  signInWithGoogle: async () => {},
 });
 
 export function useAuth() {
@@ -70,5 +78,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signOut(auth);
   }
 
-  return <AuthCtx.Provider value={{ ...state, logout }}>{children}</AuthCtx.Provider>;
+  async function signInWithGoogle() {
+    if (AUTH_DISABLED) return;
+    const provider = new GoogleAuthProvider();
+    const credential = await signInWithPopup(auth, provider);
+    const token = await credential.user.getIdToken();
+    await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        token,
+        email: credential.user.email ?? "",
+        displayName: credential.user.displayName ?? "",
+      }),
+    });
+  }
+
+  return (
+    <AuthCtx.Provider value={{ ...state, logout, signInWithGoogle }}>{children}</AuthCtx.Provider>
+  );
 }

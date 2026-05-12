@@ -25,6 +25,28 @@
     --ring: 142 25% 26%;
     --radius: 0.75rem;
   }
+
+  .dark {
+    --background: 135 8% 11%;
+    --foreground: 42 28% 92%;
+    --card: 128 6% 15%;
+    --card-foreground: 42 28% 92%;
+    --popover: 128 6% 15%;
+    --popover-foreground: 42 28% 92%;
+    --primary: 142 22% 58%;
+    --primary-foreground: 0 0% 8%;
+    --secondary: 18 47% 57%;
+    --secondary-foreground: 0 0% 8%;
+    --muted: 135 8% 20%;
+    --muted-foreground: 142 5% 62%;
+    --accent: 135 8% 20%;
+    --accent-foreground: 42 28% 92%;
+    --destructive: 0 62% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 135 8% 22%;
+    --input: 135 8% 22%;
+    --ring: 142 22% 58%;
+  }
 }
 
 @layer base {
@@ -32,10 +54,13 @@
     @apply border-border;
   }
   body {
-    @apply bg-background-warm text-on-surface;
+    @apply bg-background-warm text-on-surface dark:bg-dark-bg dark:text-dark-text;
     font-feature-settings:
       "rlig" 1,
       "calt" 1;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
   }
   html {
     scroll-behavior: smooth;
@@ -47,6 +72,9 @@
 }
 ::-webkit-scrollbar-track {
   background: #f2eee6;
+}
+.dark ::-webkit-scrollbar-track {
+  background: #1a1f1b;
 }
 ::-webkit-scrollbar-thumb {
   background: #4a6b52;
@@ -62,6 +90,117 @@
   margin-left: auto;
   margin-right: auto;
 }
+
+/* ─── Dark mode: site-wide colour overrides ─────────────────────────── */
+
+/* Backgrounds */
+.dark .bg-background-warm {
+  background-color: #1a1f1b;
+}
+.dark .bg-background-tint {
+  background-color: #1e2520;
+}
+.dark .bg-white {
+  background-color: #232924;
+}
+.dark .bg-surface-container,
+.dark .bg-surface-container-low,
+.dark .bg-surface-container-high {
+  background-color: #232924;
+}
+.dark .bg-primary\/10 {
+  background-color: rgba(74, 107, 82, 0.25);
+}
+.dark .bg-primary-fixed {
+  background-color: rgba(74, 107, 82, 0.2);
+}
+
+/* Text */
+.dark .text-on-surface {
+  color: #f2eee6;
+}
+.dark .text-on-surface-variant {
+  color: rgba(242, 238, 230, 0.55);
+}
+.dark .text-primary {
+  color: #abcfb1;
+}
+
+/* Borders */
+.dark .border-border-soft {
+  border-color: #2a3028;
+}
+.dark .border-background-warm {
+  border-color: #1a1f1b;
+}
+.dark .border-on-surface\/20 {
+  border-color: rgba(242, 238, 230, 0.15);
+}
+.dark .border-on-primary\/20 {
+  border-color: rgba(242, 238, 230, 0.15);
+}
+
+/* Ring (timeline dot, avatar stack) */
+.dark .ring-background-warm {
+  --tw-ring-color: #1a1f1b;
+}
+
+/* Hover states */
+.dark .hover\:bg-background-tint:hover {
+  background-color: #232924;
+}
+.dark .hover\:bg-white:hover {
+  background-color: #2a3028;
+}
+.dark .hover\:bg-gray-50:hover {
+  background-color: #232924;
+}
+.dark .hover\:text-primary:hover {
+  color: #abcfb1;
+}
+.dark .hover\:text-on-surface:hover {
+  color: #f2eee6;
+}
+
+/* Focus states */
+.dark .focus\:border-primary:focus {
+  border-color: #abcfb1;
+}
+.dark .focus\:ring-primary:focus {
+  --tw-ring-color: #abcfb1;
+}
+
+/* Error states */
+.dark .bg-red-50 {
+  background-color: rgba(185, 28, 28, 0.15);
+}
+.dark .text-red-600 {
+  color: #fca5a5;
+}
+
+/* Links */
+.dark .group-hover\:text-primary {
+  color: #abcfb1;
+}
+
+/* Form elements — no explicit bg class in auth forms */
+.dark
+  input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not(
+    [type="radio"]
+  ),
+.dark textarea,
+.dark select {
+  background-color: #1a1f1b;
+  color: #f2eee6;
+  color-scheme: dark;
+}
+
+/* Accordion / FAQ */
+.dark .border-b.border-border-soft {
+  border-color: #2a3028;
+}
+
+/* ─────────────────────────────────────────────────────────────────────── */
 
 /* NPC flip card */
 .flip-card {

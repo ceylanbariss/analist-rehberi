@@ -40,11 +40,11 @@ export async function generateNPCResponse(options: NPCResponseOptions): Promise<
   }
 
   const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
+    model: "gemini-2.5-flash",
     safetySettings,
     generationConfig: {
       temperature: 0.85,
-      maxOutputTokens: 512,
+      maxOutputTokens: 1024,
       topP: 0.9,
     },
   });
@@ -63,11 +63,11 @@ export async function* generateNPCResponseStream(
   }
 
   const model = genAI.getGenerativeModel({
-    model: "gemini-1.5-flash",
+    model: "gemini-2.5-flash",
     safetySettings,
     generationConfig: {
       temperature: 0.85,
-      maxOutputTokens: 512,
+      maxOutputTokens: 1024,
       topP: 0.9,
     },
   });

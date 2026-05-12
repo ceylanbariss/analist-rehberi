@@ -7,7 +7,7 @@ import { getScenario, levels, type Scenario } from "@/lib/scenarios";
 import { allNPCs, type NPC } from "@/lib/npcs";
 import { notFound } from "next/navigation";
 import type { EvaluationResult } from "@/lib/ai/evaluator";
-import type { AdminScenario, Artefact, ArtefactType } from "@/types/admin";
+import type { AdminScenario, Artefact, ArtefactType, TimelineBlock } from "@/types/admin";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { getDocs, limit, query, where } from "firebase/firestore";
 import { scenariosCollection } from "@/lib/firebase";
@@ -116,6 +116,7 @@ export default function CalisPage({ params }: { params: { scenarioId: string; le
   const [loading, setLoading] = useState(!staticScenario);
   const [fsScenario, setFsScenario] = useState<Scenario | null>(null);
   const [fsNPCs, setFsNPCs] = useState<Record<string, NPC> | null>(null);
+  const [fsBlocks, setFsBlocks] = useState<TimelineBlock[]>([]);
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
@@ -166,6 +167,11 @@ export default function CalisPage({ params }: { params: { scenarioId: string; le
           company: data.company?.name ?? "",
         };
         setFsScenario(adapted);
+
+        const rawBlocks = (lc?.blocks ?? [])
+          .filter((b) => b.type === "email" && b.content.npcId)
+          .sort((a, b) => a.order - b.order);
+        setFsBlocks(rawBlocks);
       } catch (e) {
         console.error("[CalisPage] Firestore fetch failed:", e);
         setMissing(true);
@@ -203,26 +209,36 @@ export default function CalisPage({ params }: { params: { scenarioId: string; le
 
   const scenarioNPCs = scenario.npcIds.map((id) => npcLookup[id]).filter(Boolean);
 
-  const inbox: InboxItem[] = scenarioNPCs.map((npc, i) => ({
-    npcId: npc.id,
-    name: npc.name,
-    subject:
-      [
-        "Acil: Senin görüşün lazım",
-        "Teknik durum güncellemesi",
-        "Raporlama beklentisi",
-        "Görüşme notları",
-      ][i] ?? "Mesaj",
-    opening:
-      [
-        "Bugün akşama kadar bunu kapatmamız lazım. Durumu bir değerlendirir misin?",
-        "Önerdiğin yapı teknik olarak mümkün, ancak bazı kısıtlamalar var. Konuşalım mı?",
-        "Bugünkü toplantı öncesi son taslağı görebilir miyim? Yönetim soruyor.",
-        "Müşteri görüşmesinden aldığım kısa notlar ekte. Bir bak, ne düşünüyorsun?",
-      ][i] ?? "Seninle konuşmam gerekiyor.",
-    time: ["09:15", "10:02", "Dün 17:45", "Dün 16:30"][i] ?? "—",
-    isNew: i < 2,
-  }));
+  const inbox: InboxItem[] =
+    fsBlocks.length > 0
+      ? fsBlocks.map((block, i) => ({
+          npcId: block.content.npcId!,
+          name: npcLookup[block.content.npcId!]?.name ?? "Ekip Üyesi",
+          subject: block.content.subject ?? "Mesaj",
+          opening: block.content.body,
+          time: block.triggerDelay === 0 ? "Az önce" : `${block.triggerDelay} dk`,
+          isNew: i < 2,
+        }))
+      : scenarioNPCs.map((npc, i) => ({
+          npcId: npc.id,
+          name: npc.name,
+          subject:
+            [
+              "Acil: Senin görüşün lazım",
+              "Teknik durum güncellemesi",
+              "Raporlama beklentisi",
+              "Görüşme notları",
+            ][i] ?? "Mesaj",
+          opening:
+            [
+              "Bugün akşama kadar bunu kapatmamız lazım. Durumu bir değerlendirir misin?",
+              "Önerdiğin yapı teknik olarak mümkün, ancak bazı kısıtlamalar var. Konuşalım mı?",
+              "Bugünkü toplantı öncesi son taslağı görebilir miyim? Yönetim soruyor.",
+              "Müşteri görüşmesinden aldığım kısa notlar ekte. Bir bak, ne düşünüyorsun?",
+            ][i] ?? "Seninle konuşmam gerekiyor.",
+          time: ["09:15", "10:02", "Dün 17:45", "Dün 16:30"][i] ?? "—",
+          isNew: i < 2,
+        }));
 
   return (
     <WorkspaceClient
@@ -406,12 +422,15 @@ function WorkspaceClient({
     setStreamingText("");
 
     try {
+      const npcData = npcLookup[inbox[idx].npcId];
       const res = await fetch("/api/npc/respond", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           npcId: inbox[idx].npcId,
-          npcSystemPrompt: npcLookup[inbox[idx].npcId]?.system_prompt,
+          npcSystemPrompt: npcData?.system_prompt,
+          npcName: npcData?.name,
+          npcRole: npcData?.role,
           scenarioId,
           scenarioTitle: scenario.title,
           scenarioContext: scenario.brief,
@@ -427,23 +446,20 @@ function WorkspaceClient({
         }),
       });
 
-      // Non-streaming JSON fallback (mock or cached)
-      const contentType = res.headers.get("content-type") ?? "";
-      if (!contentType.includes("text/event-stream")) {
-        const data = await res.json();
-        const reply = data.response ?? "—";
-        setHistories((h) => ({
-          ...h,
-          [idx]: [...(h[idx] ?? []), { role: "npc", content: reply }],
-        }));
-        setStreamingIdx(null);
-        addFeedback(
-          "positive",
-          `${inbox[idx].name} yanıtladı`,
-          "Paydaşla iletişim kuruldu. Yazma alanına notlarını ekle."
-        );
+      // JSON response (non-streaming)
+      const data = await res.json();
+      setStreamingIdx(null);
+      if (data.error) {
+        addFeedback("warning", `${inbox[idx].name} yanıtlayamadı`, data.error);
         return;
       }
+      const reply = data.response ?? "—";
+      setHistories((h) => ({
+        ...h,
+        [idx]: [...(h[idx] ?? []), { role: "npc", content: reply }],
+      }));
+      addFeedback("positive", `${inbox[idx].name} yanıtladı`, "Paydaşla iletişim kuruldu.");
+      return;
 
       // SSE streaming
       const reader = res.body!.getReader();

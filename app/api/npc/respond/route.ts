@@ -1,12 +1,13 @@
 export const dynamic = "force-dynamic";
 import { NextRequest, NextResponse } from "next/server";
-import { generateNPCResponseStream } from "@/lib/ai/gemini";
 import { npcResponseCache, buildNPCCacheKey, getMockNPCResponse } from "@/lib/ai/cache";
 import { allNPCs } from "@/lib/npcs";
 
 interface NPCRespondRequest {
   npcId: string;
   npcSystemPrompt?: string;
+  npcName?: string;
+  npcRole?: string;
   scenarioId: string;
   scenarioTitle: string;
   scenarioContext: string;
@@ -29,6 +30,8 @@ export async function POST(req: NextRequest) {
   const {
     npcId,
     npcSystemPrompt,
+    npcName,
+    npcRole,
     scenarioId,
     scenarioTitle,
     scenarioContext,
@@ -37,32 +40,29 @@ export async function POST(req: NextRequest) {
     pressureActive,
     conversationHistory,
     userMessage,
-    stream = true,
   } = body;
 
   if (!npcId || !userMessage) {
     return NextResponse.json({ error: "npcId and userMessage are required" }, { status: 400 });
   }
 
-  const npc =
-    allNPCs[npcId] ??
-    (npcSystemPrompt
-      ? {
-          id: npcId,
-          name: npcId,
-          role: "",
-          avatar: "",
-          personality: "",
-          tone: "",
-          typical_phrases: [] as string[],
-          system_prompt: npcSystemPrompt,
-        }
-      : null);
-  if (!npc) {
-    return NextResponse.json({ error: `Unknown NPC: ${npcId}` }, { status: 400 });
-  }
+  const resolvedName = npcName || npcId;
+  const resolvedRole = npcRole || "Ekip Üyesi";
+  const resolvedSystemPrompt =
+    npcSystemPrompt ||
+    `Sen ${resolvedName} adlı ${resolvedRole} rolünde bir çalışansın. İş analisti ile profesyonel, kısa ve bağlamsal cevaplar ver. Türkçe konuş.`;
 
-  // Dev mode: return mock if no API key
+  const npc = allNPCs[npcId] ?? {
+    id: npcId,
+    name: resolvedName,
+    role: resolvedRole,
+    avatar: "",
+    personality: "",
+    tone: "",
+    typical_phrases: [] as string[],
+    system_prompt: resolvedSystemPrompt,
+  };
+
   if (!process.env.GEMINI_API_KEY) {
     const mock = getMockNPCResponse(npcId);
     return NextResponse.json({ response: mock, cached: false, mock: true });
@@ -85,45 +85,14 @@ export async function POST(req: NextRequest) {
     userMessage,
   };
 
-  if (!stream) {
+  try {
     const { generateNPCResponse } = await import("@/lib/ai/gemini");
     const response = await generateNPCResponse(options);
     npcResponseCache.set(cacheKey, response);
     return NextResponse.json({ response, cached: false });
+  } catch (err) {
+    const errMsg = err instanceof Error ? err.message : String(err);
+    console.error("[npc/respond] Gemini error:", errMsg);
+    return NextResponse.json({ error: `Gemini API hatası: ${errMsg}` }, { status: 500 });
   }
-
-  // Streaming response
-  const encoder = new TextEncoder();
-  const readable = new ReadableStream({
-    async start(controller) {
-      let fullText = "";
-      try {
-        for await (const chunk of generateNPCResponseStream(options)) {
-          fullText += chunk;
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ chunk })}\n\n`));
-        }
-        npcResponseCache.set(cacheKey, fullText);
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
-      } catch (err) {
-        console.error(
-          "[npc/respond] Gemini stream error:",
-          err instanceof Error ? err.message : err
-        );
-        // Fall back to mock instead of sending an error to the client
-        const mock = getMockNPCResponse(npcId);
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ chunk: mock })}\n\n`));
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true })}\n\n`));
-      } finally {
-        controller.close();
-      }
-    },
-  });
-
-  return new Response(readable, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      Connection: "keep-alive",
-    },
-  });
 }

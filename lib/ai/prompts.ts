@@ -49,7 +49,7 @@ ${historyText || "(Yeni konuşma başlıyor)"}
 İş Analisti şimdi sana şunu söylüyor:
 "${ctx.userMessage}"
 
-${ctx.npc.name} olarak yanıt ver. Yanıtın 2-4 cümle olsun, karakterine uygun ton ve tarz kullan. Direkt konuşma formatında yaz (tırnak işareti yok, "X dedi ki" yok).`;
+${ctx.npc.name} olarak yanıt ver. Yanıtın 2-4 tam ve eksiksiz cümle olsun; cümleleri yarım bırakma, her cümleyi noktalama işaretiyle bitir. Karakterine uygun ton ve tarz kullan. Direkt konuşma formatında yaz (tırnak işareti yok, "X dedi ki" yok).`;
 }
 
 export function buildEvaluationPrompt(ctx: EvaluationPromptContext): string {

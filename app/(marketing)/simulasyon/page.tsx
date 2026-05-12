@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { getPublishedScenarios } from "@/lib/scenarios/firestore";
@@ -80,24 +81,40 @@ function ScenarioCard({ scenario }: { scenario: PublishedScenario }) {
       href={`/simulasyon/${scenario.slug}/seviye`}
       className="group flex flex-col overflow-hidden rounded-xl border border-border-soft bg-white transition-all duration-500 hover:shadow-xl hover:shadow-primary/5 md:flex-row"
     >
-      {/* Left: color visual */}
+      {/* Left: photo or color visual */}
       <div
         className="relative flex min-h-[200px] w-full flex-col justify-between overflow-hidden p-8 md:min-h-0 md:w-[38%]"
-        style={{
-          background: `linear-gradient(135deg, ${scenario.thumbnailColor}bb, ${scenario.thumbnailColor})`,
-        }}
+        style={
+          scenario.thumbnailUrl
+            ? undefined
+            : {
+                background: `linear-gradient(135deg, ${scenario.thumbnailColor}bb, ${scenario.thumbnailColor})`,
+              }
+        }
       >
-        <span className="font-sans text-xs font-semibold uppercase tracking-[0.25em] text-white/50">
-          {scenario.sector}
-        </span>
-        <div className="pointer-events-none absolute inset-0 flex select-none items-center justify-center opacity-10">
-          <span className="font-serif text-[120px] font-black italic leading-none text-white">
-            {scenario.sector.charAt(0)}
-          </span>
-        </div>
-        <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
-          {scenario.sector}
-        </p>
+        {scenario.thumbnailUrl ? (
+          <Image
+            src={scenario.thumbnailUrl}
+            alt={scenario.title}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 38vw"
+          />
+        ) : (
+          <>
+            <span className="font-sans text-xs font-semibold uppercase tracking-[0.25em] text-white/50">
+              {scenario.sector}
+            </span>
+            <div className="pointer-events-none absolute inset-0 flex select-none items-center justify-center opacity-10">
+              <span className="font-serif text-[120px] font-black italic leading-none text-white">
+                {scenario.sector.charAt(0)}
+              </span>
+            </div>
+            <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-white/60">
+              {scenario.sector}
+            </p>
+          </>
+        )}
       </div>
 
       {/* Right: content */}

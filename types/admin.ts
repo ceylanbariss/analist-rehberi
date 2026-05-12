@@ -421,6 +421,7 @@ export interface AdminScenario {
   company: ScenarioCompany;
   description: string;
   thumbnailColor: string;
+  thumbnailUrl?: string;
   difficulty: ScenarioDifficulty;
   estimatedDuration: EstimatedDuration;
   npcs: ScenarioNPC[];

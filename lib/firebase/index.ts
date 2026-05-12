@@ -1,6 +1,7 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { collection, CollectionReference, DocumentData, getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 import type { AdminScenario, AdminUser } from "@/types/admin";
 
 const firebaseConfig = {
@@ -16,6 +17,7 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+export const storage = getStorage(app);
 
 function typedCollection<T = DocumentData>(path: string) {
   return collection(db, path) as CollectionReference<T>;

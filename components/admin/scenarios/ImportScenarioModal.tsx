@@ -2,6 +2,7 @@
 
 import { useAdminAuth } from "@/components/admin/AdminGuard";
 import { checkSlugConflicts, importScenarios } from "@/lib/scenarios/import-utils";
+import { uploadScenarioThumbnail } from "@/lib/scenarios/upload-thumbnail";
 import {
   parseJSONInput,
   validateScenarioData,
@@ -20,6 +21,8 @@ import {
   Copy,
   Download,
   FileJson,
+  ImageIcon,
+  Loader2,
   Upload,
   X,
 } from "lucide-react";
@@ -386,7 +389,14 @@ export function ImportScenarioModal({ open, onClose, onImported }: Props) {
   const [results, setResults] = useState<ImportItemResult[] | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyToast, setCopyToast] = useState(false);
+  const [copiedPhoto, setCopiedPhoto] = useState(false);
+  const [copyPhotoToast, setCopyPhotoToast] = useState(false);
+  const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
+  const [thumbnailPreview, setThumbnailPreview] = useState<string | null>(null);
+  const [uploadingThumb, setUploadingThumb] = useState(false);
+  const [thumbUploaded, setThumbUploaded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const thumbInputRef = useRef<HTMLInputElement>(null);
 
   const handleCopyPrompt = async () => {
     await navigator.clipboard.writeText(COPY_PROMPT);
@@ -394,6 +404,58 @@ export function ImportScenarioModal({ open, onClose, onImported }: Props) {
     setCopyToast(true);
     setTimeout(() => setCopied(false), 2000);
     setTimeout(() => setCopyToast(false), 3000);
+  };
+
+  const handleCopyPhotoPrompt = async () => {
+    // In preview step use validation directly; in result step match against results
+    const firstParsed = results
+      ? validation?.scenarios.find(
+          (s) => s.parsed && results.some((r) => r.slug === (s.parsed?.slug ?? s.rawSlug))
+        )?.parsed
+      : validation?.scenarios.find((s) => s.canImport && s.parsed)?.parsed;
+
+    if (!firstParsed) return;
+    const parsed = firstParsed;
+
+    const title = parsed.title || "İş Senaryosu";
+    const sector = parsed.sector || "";
+    const companyName = parsed.company?.name || "";
+    const description = parsed.description || "";
+    const thumbnailColor = parsed.thumbnailColor || "";
+
+    const colorHint = thumbnailColor
+      ? `\nDominant accent color in the palette: ${thumbnailColor}`
+      : "";
+    const companyHint = companyName ? `\nCompany depicted: ${companyName}` : "";
+
+    const photoPrompt = `Create a professional, photorealistic cover image for a business simulation scenario.
+
+Scenario title: "${title}"
+Sector: ${sector}${companyHint}
+Context: ${description}${colorHint}
+
+Visual requirements:
+- Modern corporate office or sector-appropriate environment
+- Professional, editorial photography style (no illustrations, no cartoons)
+- Cinematic lighting, high production value
+- Horizontal/landscape composition suitable for a card thumbnail (16:9)
+- Convey the atmosphere of the scenario: tension, collaboration, or urgency as fits the context
+- No text, no watermarks, no UI elements
+- Photorealistic, high resolution`;
+
+    await navigator.clipboard.writeText(photoPrompt);
+    setCopiedPhoto(true);
+    setCopyPhotoToast(true);
+    setTimeout(() => setCopiedPhoto(false), 2000);
+    setTimeout(() => setCopyPhotoToast(false), 3000);
+  };
+
+  const handleThumbnailSelect = (file: File) => {
+    if (!file.type.startsWith("image/")) return;
+    setThumbnailFile(file);
+    setThumbUploaded(false);
+    const url = URL.createObjectURL(file);
+    setThumbnailPreview(url);
   };
 
   const reset = () => {
@@ -408,6 +470,12 @@ export function ImportScenarioModal({ open, onClose, onImported }: Props) {
     setConflictMap(new Map());
     setImporting(false);
     setResults(null);
+    setCopiedPhoto(false);
+    setCopyPhotoToast(false);
+    setThumbnailFile(null);
+    setThumbnailPreview(null);
+    setUploadingThumb(false);
+    setThumbUploaded(false);
   };
 
   const handleClose = () => {
@@ -461,10 +529,24 @@ export function ImportScenarioModal({ open, onClose, onImported }: Props) {
       .filter((s) => s.canImport && s.parsed)
       .map((s) => s.parsed!);
 
-    // Build the effective overwrite map: only slugs the user confirmed
     const effectiveOverwriteMap = new Map<string, string>(Array.from(overwriteDecisions.entries()));
 
     const items = await importScenarios(importable, user?.uid ?? "", effectiveOverwriteMap);
+
+    // Auto-upload thumbnail if user selected one in preview
+    if (thumbnailFile) {
+      const target = items.find((r) => r.status === "success" || r.status === "overwritten");
+      if (target?.firestoreId) {
+        setUploadingThumb(true);
+        try {
+          await uploadScenarioThumbnail(target.firestoreId, thumbnailFile);
+          setThumbUploaded(true);
+        } finally {
+          setUploadingThumb(false);
+        }
+      }
+    }
+
     setResults(items);
     setStep("result");
     setImporting(false);
@@ -524,6 +606,24 @@ export function ImportScenarioModal({ open, onClose, onImported }: Props) {
               {copied ? <Check size={13} className="text-[#32533B]" /> : <Copy size={13} />}
               Prompt Kopyala
             </button>
+            <button
+              type="button"
+              onClick={handleCopyPhotoPrompt}
+              disabled={!validation}
+              title={
+                !validation
+                  ? "Senaryo önizlendikten sonra aktif olur"
+                  : "Gemini için fotoğraf promptunu kopyala"
+              }
+              className="flex items-center gap-1.5 rounded-lg border border-[#E8E2D4] px-3 py-1.5 text-xs text-[#767676] hover:bg-[#F9F6F0] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {copiedPhoto ? (
+                <Check size={13} className="text-[#32533B]" />
+              ) : (
+                <ImageIcon size={13} />
+              )}
+              Fotoğraf Promptu
+            </button>
             <a
               href="/scenario-template.json"
               download="scenario-template.json"
@@ -543,6 +643,11 @@ export function ImportScenarioModal({ open, onClose, onImported }: Props) {
           {copyToast && (
             <div className="absolute right-0 top-full z-10 mt-2 whitespace-nowrap rounded-lg bg-[#1A1A1A] px-4 py-2 text-xs text-white shadow-lg">
               Prompt kopyalandı! ChatGPT veya Claude&apos;a yapıştırabilirsiniz.
+            </div>
+          )}
+          {copyPhotoToast && (
+            <div className="absolute right-0 top-full z-10 mt-2 whitespace-nowrap rounded-lg bg-[#1A1A1A] px-4 py-2 text-xs text-white shadow-lg">
+              Fotoğraf promptu kopyalandı! Gemini&apos;e yapıştırabilirsiniz.
             </div>
           )}
         </div>
@@ -673,6 +778,57 @@ export function ImportScenarioModal({ open, onClose, onImported }: Props) {
                   <ScenarioPreviewCard key={s.index} result={s} />
                 ))}
               </div>
+
+              {/* Thumbnail upload — preview step */}
+              <div className="space-y-2 rounded-xl border border-[#E8E2D4] bg-[#F9F6F0] p-4">
+                <p className="text-xs font-semibold text-[#1A1A1A]">
+                  Kapak Fotoğrafı <span className="font-normal text-[#767676]">(isteğe bağlı)</span>
+                </p>
+                <p className="text-xs text-[#767676]">
+                  Gemini ile ürettiğiniz görseli seçin — içe aktarmayla birlikte yüklenir.
+                </p>
+
+                {thumbnailPreview ? (
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={thumbnailPreview}
+                      alt="Önizleme"
+                      className="h-16 w-28 rounded-lg object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setThumbnailFile(null);
+                        setThumbnailPreview(null);
+                      }}
+                      className="text-xs text-[#767676] underline"
+                    >
+                      Değiştir
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => thumbInputRef.current?.click()}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#E8E2D4] py-5 text-xs text-[#767676] hover:border-[#32533B] hover:bg-white"
+                  >
+                    <ImageIcon size={16} />
+                    Fotoğraf seç
+                  </button>
+                )}
+
+                <input
+                  ref={thumbInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) handleThumbnailSelect(f);
+                  }}
+                />
+              </div>
             </div>
           )}
 
@@ -687,6 +843,22 @@ export function ImportScenarioModal({ open, onClose, onImported }: Props) {
                   </div>
                 ))}
               </div>
+
+              {thumbnailFile && (
+                <div className="flex items-center gap-2 text-xs">
+                  {uploadingThumb ? (
+                    <>
+                      <Loader2 size={13} className="animate-spin text-[#767676]" />
+                      <span className="text-[#767676]">Kapak fotoğrafı yükleniyor…</span>
+                    </>
+                  ) : thumbUploaded ? (
+                    <>
+                      <Check size={13} className="text-[#32533B]" />
+                      <span className="text-[#32533B]">Kapak fotoğrafı yüklendi</span>
+                    </>
+                  ) : null}
+                </div>
+              )}
             </div>
           )}
         </div>

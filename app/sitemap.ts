@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getPublishedScenarios } from "@/lib/scenarios/firestore";
 
-const siteUrl = "https://analistinisgunu.com";
+const siteUrl = "https://analistrehberi.com";
 
 const LEVEL_IDS = ["stajyer", "mid-level", "senior"];
 

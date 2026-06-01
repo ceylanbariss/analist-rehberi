@@ -28,6 +28,19 @@ export async function getPublishedScenarios(): Promise<PublishedScenario[]> {
   return results.sort((a, b) => b.createdAtMs - a.createdAtMs);
 }
 
+/** Returns slugs/ids of ALL Firestore scenarios regardless of status, so
+ *  static fallbacks can be excluded for any scenario that exists in Firestore. */
+export async function getAllScenarioSlugs(): Promise<Set<string>> {
+  const snap = await adminDb.collection("scenarios").select("slug", "id").get();
+  const slugs = new Set<string>();
+  snap.docs.forEach((d) => {
+    const data = d.data() as { slug?: string };
+    slugs.add(d.id);
+    if (data.slug) slugs.add(data.slug);
+  });
+  return slugs;
+}
+
 export async function getPublishedScenarioBySlug(slug: string): Promise<PublishedScenario | null> {
   const snap = await adminDb
     .collection("scenarios")
@@ -37,4 +50,43 @@ export async function getPublishedScenarioBySlug(slug: string): Promise<Publishe
     .get();
   if (snap.empty) return null;
   return toPublished(snap.docs[0].id, snap.docs[0].data() as Record<string, unknown>);
+}
+
+// ── Guide cache ───────────────────────────────────────────────────────────────
+
+export interface GuideStep {
+  target: string;
+  title: string;
+  description: string;
+}
+
+export async function getGuideCache(
+  scenarioId: string,
+  levelId: string
+): Promise<{ steps: GuideStep[]; generatedAt: number } | null> {
+  try {
+    const snap = await adminDb
+      .collection("scenarios")
+      .doc(scenarioId)
+      .collection("generatedGuides")
+      .doc(levelId)
+      .get();
+    if (!snap.exists) return null;
+    return snap.data() as { steps: GuideStep[]; generatedAt: number };
+  } catch {
+    return null;
+  }
+}
+
+export async function setGuideCache(
+  scenarioId: string,
+  levelId: string,
+  steps: GuideStep[]
+): Promise<void> {
+  await adminDb
+    .collection("scenarios")
+    .doc(scenarioId)
+    .collection("generatedGuides")
+    .doc(levelId)
+    .set({ steps, generatedAt: Date.now() });
 }

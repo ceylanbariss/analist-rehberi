@@ -4,70 +4,59 @@ import { db } from "@/lib/firebase";
 import type { PublishedScenario } from "@/lib/scenarios/firestore";
 import { getScenario } from "@/lib/scenarios";
 import { collection, getDocs, limit, query, where } from "firebase/firestore";
-import { ArrowRight, Check, Clock } from "lucide-react";
-import { ChevronRight } from "lucide-react";
 import { notFound, useRouter } from "next/navigation";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-
-// ── Static level config (not per-scenario) ───────────────────────────────
 
 type LevelKey = "stajyer" | "mid" | "senior";
 
-const LEVELS = [
+const LEVELS: Array<{
+  id: string;
+  key: LevelKey;
+  badge: string;
+  title: string;
+  desc: string;
+  time: string;
+  recommended?: boolean;
+  color: string;
+  bg: string;
+  bdc: string;
+}> = [
   {
     id: "stajyer",
-    key: "stajyer" as LevelKey,
-    label: "STAJYER",
+    key: "stajyer",
+    badge: "01 · Stajyer",
     title: "Rehberli Deneyim",
-    description:
-      "Yeni başlayanlar için optimize edilmiş, adım adım yönlendirmeler ve ipuçları içeren kontrollü bir süreç.",
-    detail: "Destekli analiz",
-    recommended: false,
+    desc: "Adım adım yönlendirme, çoktan seçmeli kararlar, anlık ipuçları.",
+    time: "~25 dk",
+    color: "#7A9B82",
+    bg: "rgba(74,107,82,.1)",
+    bdc: "rgba(74,107,82,.2)",
   },
   {
     id: "mid-level",
-    key: "mid" as LevelKey,
-    label: "MID-LEVEL",
-    title: "Serbest Cevap",
-    description:
-      "Kritik noktalarda geri bildirim alarak, kendi stratejini oluşturabileceğin dengeli bir meydan okuma.",
-    detail: "Kısmi otomasyon",
+    key: "mid",
+    badge: "02 · Mid-Level",
+    title: "Serbest Bırakılmış",
+    desc: "Açık uçlu görevler, gerçek yazma alanı, aktif zaman baskısı.",
+    time: "~45 dk",
     recommended: true,
+    color: "#D89878",
+    bg: "rgba(196,122,90,.1)",
+    bdc: "rgba(196,122,90,.2)",
   },
   {
     id: "senior",
-    key: "senior" as LevelKey,
-    label: "SENIOR",
+    key: "senior",
+    badge: "03 · Senior",
     title: "Tam Simülasyon",
-    description:
-      "Hiçbir yardım almadan gerçek dünya stresini ve karmaşıklığını deneyimleyeceğin en üst düzey mod.",
-    detail: "Sıfır yönlendirme",
-    recommended: false,
+    desc: "Pressure event'ler, çelişen beklentiler, eksik bilgi ortamı.",
+    time: "~60 dk",
+    color: "#A0A0EE",
+    bg: "rgba(136,136,238,.08)",
+    bdc: "rgba(136,136,238,.15)",
   },
 ];
-
-const levelBorderColor: Record<string, string> = {
-  stajyer: "border-primary/60",
-  "mid-level": "border-secondary",
-  senior: "border-primary",
-};
-
-// ── Skeleton ──────────────────────────────────────────────────────────────
-
-function BadgeSkeleton() {
-  return (
-    <div className="flex max-w-sm items-center gap-4 rounded-xl border border-border-soft bg-background-tint p-4">
-      <div className="h-14 w-14 shrink-0 animate-pulse rounded-lg bg-[#E8E2D4]" />
-      <div className="flex-1 space-y-2">
-        <div className="h-3 w-24 animate-pulse rounded bg-[#E8E2D4]" />
-        <div className="h-4 w-40 animate-pulse rounded bg-[#E8E2D4]" />
-        <div className="h-3 w-20 animate-pulse rounded bg-[#E8E2D4]" />
-      </div>
-    </div>
-  );
-}
-
-// ── Page ─────────────────────────────────────────────────────────────────
 
 export default function SeviyePage({ params }: { params: { scenarioId: string } }) {
   const { scenarioId } = params;
@@ -106,6 +95,7 @@ export default function SeviyePage({ params }: { params: { scenarioId: string } 
               slug: staticS.id,
               title: staticS.title,
               sector: staticS.sector,
+              description: staticS.description,
               thumbnailColor: color,
               estimatedDuration: { stajyer: min, mid: Math.round((min + max) / 2), senior: max },
             } as unknown as PublishedScenario);
@@ -126,163 +116,368 @@ export default function SeviyePage({ params }: { params: { scenarioId: string } 
 
   if (!loading && missing) return notFound();
 
-  function handleDevam() {
-    router.push(`/simulasyon/${scenarioId}/${selected}`);
-  }
-
   const selectedLevel = LEVELS.find((l) => l.id === selected);
 
   return (
-    <div className="min-h-screen bg-background-warm pb-32">
-      <div className="mx-auto max-w-7xl px-6 py-12 lg:py-20">
-        {/* Breadcrumb + Header */}
-        <header className="mb-16">
-          <div className="mb-8 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <nav className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
-                <span>Simülasyon</span>
-                <ChevronRight size={14} />
-                <span>Senaryo</span>
-                <ChevronRight size={14} />
-                <span className="font-bold text-primary">Seviye Seç</span>
-              </nav>
-              <span className="mb-3 block font-sans text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-                ADIM 2 / 3
-              </span>
-              <h1 className="max-w-2xl font-serif text-h1 font-semibold text-on-surface">
-                Zorluk seviyeni seç
-              </h1>
+    <div
+      style={{
+        position: "relative",
+        zIndex: 1,
+        minHeight: "100vh",
+        paddingTop: 80,
+        paddingBottom: 120,
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
+      {/* Content */}
+      <div
+        style={{
+          maxWidth: 1320,
+          margin: "0 auto",
+          padding: "0 48px",
+          width: "100%",
+          flex: 1,
+        }}
+      >
+        {/* Breadcrumb */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            fontFamily: "monospace",
+            fontSize: 11,
+            color: "rgba(242,238,230,.45)",
+            letterSpacing: ".06em",
+            marginBottom: 56,
+          }}
+        >
+          <Link href="/simulasyon" style={{ color: "inherit", textDecoration: "none" }}>
+            Senaryolar
+          </Link>
+          <span style={{ color: "rgba(242,238,230,.2)" }}>/</span>
+          <Link href="/simulasyon" style={{ color: "inherit", textDecoration: "none" }}>
+            {scenario?.sector ?? scenarioId}
+          </Link>
+          <span style={{ color: "rgba(242,238,230,.2)" }}>/</span>
+          <span style={{ color: "#FAF8F3" }}>Seviye Seç</span>
+        </div>
+
+        {/* Two-column layout */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 80,
+            alignItems: "start",
+          }}
+        >
+          {/* LEFT — heading + scenario info */}
+          <div>
+            <div
+              style={{
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: ".24em",
+                textTransform: "uppercase",
+                color: "#C77B5C",
+                marginBottom: 24,
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+              }}
+            >
+              <span style={{ width: 32, height: 1, background: "currentColor" }} />
+              Zorluk Seviyesi
             </div>
 
-            {/* Selected scenario badge */}
+            <h1
+              style={{
+                fontFamily: "var(--font-fraunces), serif",
+                fontSize: "clamp(40px, 5vw, 72px)",
+                lineHeight: 0.95,
+                letterSpacing: "-.035em",
+                fontWeight: 600,
+                color: "#FAF8F3",
+                marginBottom: 32,
+              }}
+            >
+              Seviyeni seç,
+              <br />
+              <em style={{ fontStyle: "italic", color: "#E0A892" }}>güne başla.</em>
+            </h1>
+
+            {/* Scenario card */}
             {loading ? (
-              <BadgeSkeleton />
+              <div
+                style={{
+                  height: 80,
+                  background: "rgba(255,255,255,.04)",
+                  border: "1px solid rgba(242,238,230,.08)",
+                  borderRadius: 4,
+                  marginBottom: 40,
+                }}
+              />
             ) : scenario ? (
-              <div className="flex max-w-sm items-center gap-4 rounded-xl border border-border-soft bg-background-tint p-4">
+              <div
+                style={{
+                  background: "rgba(255,255,255,.04)",
+                  border: "1px solid rgba(242,238,230,.1)",
+                  padding: "24px 28px",
+                  marginBottom: 40,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 20,
+                }}
+              >
                 <div
-                  className="h-14 w-14 shrink-0 rounded-lg"
-                  style={{ backgroundColor: scenario.thumbnailColor }}
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 4,
+                    background: scenario.thumbnailColor
+                      ? `linear-gradient(135deg, ${scenario.thumbnailColor}bb, ${scenario.thumbnailColor})`
+                      : "#4A6B52",
+                    flexShrink: 0,
+                  }}
                 />
                 <div>
-                  <div className="mb-1 font-sans text-xs font-semibold uppercase tracking-[0.15em] text-primary">
-                    SEÇİLEN SENARYO
+                  <div
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 700,
+                      letterSpacing: ".18em",
+                      textTransform: "uppercase",
+                      color: "#C77B5C",
+                      marginBottom: 6,
+                    }}
+                  >
+                    Seçilen Senaryo
                   </div>
-                  <div className="font-serif text-sm font-semibold leading-tight text-on-surface">
+                  <div
+                    style={{
+                      fontFamily: "var(--font-fraunces), serif",
+                      fontSize: 20,
+                      fontWeight: 600,
+                      color: "#FAF8F3",
+                      letterSpacing: "-.015em",
+                    }}
+                  >
                     {scenario.title}
                   </div>
-                  <div className="mt-0.5 font-sans text-xs text-on-surface-variant">
+                  <div style={{ fontSize: 12, color: "rgba(242,238,230,.45)", marginTop: 2 }}>
                     {scenario.sector}
                   </div>
                 </div>
               </div>
             ) : null}
+
+            <p
+              style={{
+                fontSize: 14,
+                lineHeight: 1.7,
+                color: "rgba(242,238,230,.5)",
+                maxWidth: 420,
+              }}
+            >
+              Her seviye aynı senaryoyu farklı bağımsızlık düzeyinde sunar. Stajyer rehberlidir,
+              Senior&apos;da her karar tamamen sana ait.
+            </p>
           </div>
-        </header>
 
-        {/* Level Cards */}
-        <div className="mb-24 grid grid-cols-1 gap-8 md:grid-cols-3">
-          {LEVELS.map((level) => {
-            const isSelected = selected === level.id;
-            const duration = scenario
-              ? `~${scenario.estimatedDuration[level.key]} dakika`
-              : level.key === "stajyer"
-                ? "~20 dakika"
-                : level.key === "mid"
-                  ? "~40 dakika"
-                  : "~75 dakika";
+          {/* RIGHT — Level list */}
+          <div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              {LEVELS.map((level, i) => {
+                const isSelected = selected === level.id;
+                const dur = scenario ? `~${scenario.estimatedDuration[level.key]} dk` : level.time;
 
-            return (
-              <button
-                key={level.id}
-                onClick={() => setSelected(level.id)}
-                className={`group relative flex min-h-[380px] cursor-pointer flex-col justify-between rounded-xl border-2 bg-background-warm p-8 text-left transition-all duration-300 ${
-                  isSelected
-                    ? `${levelBorderColor[level.id]} -translate-y-1 shadow-lg`
-                    : "border-border-soft hover:border-primary/30"
-                }`}
-              >
-                {level.recommended && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-secondary px-4 py-1 text-xs font-bold uppercase tracking-widest text-white">
-                    ÖNERİLEN
-                  </div>
-                )}
-
-                <div>
-                  <div className="mb-6 flex items-start justify-between">
-                    <span
-                      className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest ${
-                        level.id === "senior"
-                          ? "bg-primary text-white"
-                          : level.id === "mid-level"
-                            ? "bg-secondary/15 text-secondary"
-                            : "bg-primary/10 text-primary"
-                      }`}
-                    >
-                      {level.label}
-                    </span>
+                return (
+                  <button
+                    key={level.id}
+                    onClick={() => setSelected(level.id)}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "56px 1fr auto",
+                      gap: 20,
+                      alignItems: "center",
+                      padding: "24px 0",
+                      borderTop: "1px solid rgba(242,238,230,.08)",
+                      borderBottom:
+                        i === LEVELS.length - 1 ? "1px solid rgba(242,238,230,.08)" : "none",
+                      background: isSelected
+                        ? `linear-gradient(90deg, ${level.bg}, transparent)`
+                        : "transparent",
+                      cursor: "pointer",
+                      textAlign: "left",
+                      position: "relative",
+                      transition: "padding-left .25s",
+                      paddingLeft: isSelected ? 16 : 0,
+                    }}
+                  >
+                    {/* Active indicator */}
                     {isSelected && (
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-primary">
-                        <Check size={14} className="text-white" />
-                      </div>
+                      <div
+                        style={{
+                          position: "absolute",
+                          left: 0,
+                          top: "20%",
+                          bottom: "20%",
+                          width: 2,
+                          background: level.color,
+                        }}
+                      />
                     )}
-                  </div>
 
-                  <h3 className="mb-4 font-serif text-h2 font-semibold text-on-surface">
-                    {level.title}
-                  </h3>
-                  <p className="font-sans text-sm leading-relaxed text-on-surface-variant">
-                    {level.description}
-                  </p>
-                </div>
+                    {/* Number */}
+                    <div
+                      style={{
+                        fontFamily: "var(--font-fraunces), serif",
+                        fontSize: 32,
+                        fontWeight: 600,
+                        letterSpacing: "-.03em",
+                        color: isSelected ? level.color : "rgba(242,238,230,.25)",
+                        lineHeight: 1,
+                        transition: "color .2s",
+                      }}
+                    >
+                      {String(i + 1).padStart(2, "0")}
+                    </div>
 
-                <div className="mt-8 space-y-3 border-t border-border-soft/60 pt-8">
-                  <div className="flex items-center gap-3 text-on-surface-variant">
-                    <Clock size={16} />
-                    <span className="font-sans text-sm">{duration}</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-on-surface-variant">
-                    <span className="font-sans text-sm">{level.detail}</span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+                    {/* Content */}
+                    <div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 10,
+                          fontFamily: "var(--font-fraunces), serif",
+                          fontSize: 18,
+                          fontWeight: 600,
+                          letterSpacing: "-.015em",
+                          color: "#FAF8F3",
+                          marginBottom: 4,
+                        }}
+                      >
+                        {level.title}
+                        {level.recommended && (
+                          <span
+                            style={{
+                              fontSize: 9,
+                              fontWeight: 700,
+                              letterSpacing: ".18em",
+                              textTransform: "uppercase",
+                              background: "#C77B5C",
+                              color: "#FAF8F3",
+                              padding: "3px 8px",
+                              fontFamily: "var(--font-inter), sans-serif",
+                            }}
+                          >
+                            Önerilen
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: 13,
+                          lineHeight: 1.6,
+                          color: "rgba(242,238,230,.5)",
+                        }}
+                      >
+                        {level.desc}
+                      </div>
+                    </div>
 
-        {/* Editorial note */}
-        <div className="mb-16 max-w-xl border-l-2 border-border-soft pl-8">
-          <h4 className="mb-4 font-serif text-h2 font-semibold italic text-on-surface">
-            Analiz Neden Önemli?
-          </h4>
-          <p className="mb-4 font-sans text-sm leading-relaxed text-on-surface-variant">
-            Bir analist olarak başarınız, veriler arasındaki görünmez bağları keşfetme yeteneğinize
-            dayanır. Seçtiğiniz zorluk seviyesi, simülasyon sırasında karşılaşacağınız veri
-            karmaşıklığını ve paydaş yönetimi zorluklarını belirleyecektir.
-          </p>
-          <p className="font-sans text-sm italic text-on-surface-variant">
-            &ldquo;En iyi analistler, belirsizliğin en yoğun olduğu anlarda en net kararları
-            verenlerdir.&rdquo;
-          </p>
+                    {/* Time */}
+                    <div
+                      style={{
+                        fontFamily: "monospace",
+                        fontSize: 11,
+                        color: "rgba(242,238,230,.4)",
+                        letterSpacing: ".06em",
+                        whiteSpace: "nowrap",
+                      }}
+                    >
+                      {dur}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Sticky Footer */}
-      <div className="fixed bottom-0 left-0 z-40 w-full border-t border-border-soft bg-white/85 px-6 py-5 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 md:flex-row">
-          <div className="font-sans text-sm text-on-surface-variant">
-            Seçilen:{" "}
-            <span className="font-semibold text-primary">
-              {selectedLevel?.label}
-              {selectedLevel?.recommended ? " (Önerilen)" : ""}
-            </span>
-          </div>
-          <button
-            onClick={handleDevam}
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-3 rounded-lg bg-primary px-12 py-4 font-semibold text-white shadow-lg shadow-primary/20 transition-colors duration-200 hover:bg-primary-light disabled:opacity-60 md:w-auto"
+      {/* Fixed bottom bar */}
+      <div
+        style={{
+          position: "fixed",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: 40,
+          background: "rgba(10,15,12,.95)",
+          borderTop: "1px solid rgba(242,238,230,.08)",
+          padding: "20px 48px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          backdropFilter: "blur(12px)",
+        }}
+      >
+        <div style={{ fontSize: 13, color: "rgba(242,238,230,.45)" }}>
+          Seçilen:{" "}
+          <strong style={{ color: selectedLevel?.color ?? "#FAF8F3" }}>
+            {selectedLevel?.title}
+          </strong>
+          {selectedLevel?.recommended && (
+            <span style={{ marginLeft: 8, fontSize: 11, color: "#C77B5C" }}>· Önerilen</span>
+          )}
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <Link
+            href="/simulasyon"
+            style={{
+              height: 48,
+              padding: "0 20px",
+              display: "inline-flex",
+              alignItems: "center",
+              background: "transparent",
+              border: "1px solid rgba(242,238,230,.14)",
+              color: "rgba(242,238,230,.45)",
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: ".12em",
+              textTransform: "uppercase",
+              textDecoration: "none",
+            }}
           >
-            Devam Et
-            <ArrowRight size={18} />
+            Senaryoyu Değiştir
+          </Link>
+
+          <button
+            onClick={() => router.push(`/simulasyon/${scenarioId}/${selected}`)}
+            disabled={loading}
+            style={{
+              height: 48,
+              padding: "0 32px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 12,
+              background: "#4A6B52",
+              border: "none",
+              color: "#FAF8F3",
+              fontSize: 12,
+              fontWeight: 700,
+              letterSpacing: ".18em",
+              textTransform: "uppercase",
+              cursor: loading ? "not-allowed" : "pointer",
+              opacity: loading ? 0.5 : 1,
+            }}
+          >
+            Güne Başla →
           </button>
         </div>
       </div>

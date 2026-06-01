@@ -15,6 +15,7 @@ export interface Scenario {
   deliverables: string[];
   time: string;
   company: string;
+  thumbnailUrl?: string;
 }
 
 export interface LevelConfig {
@@ -41,6 +42,7 @@ export const scenarios: Scenario[] = [
     npcIds: ["ahmet-pm", "selin-dev", "mert-data", "hakan-musteri"],
     time: "Pazartesi, 09:00",
     company: "TechCorp A.Ş.",
+    thumbnailUrl: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80",
     brief:
       "Sabah 09:00. TechCorp'un yeni raporlama modülü bugün canlıya çıkacaktı. Ancak son dakika testlerinde kritik bir veri tutarsızlığı tespit edildi. PM Ahmet seni acil toplantıya çağırıyor, yönetici Hakan Bey rapor bekliyor.",
     objectives: [
@@ -65,6 +67,7 @@ export const scenarios: Scenario[] = [
     npcIds: ["ahmet-pm", "selin-dev", "mert-data"],
     time: "Cuma, 22:00",
     company: "ShopWave",
+    thumbnailUrl: "/scenario-shopwave.jpg",
     brief:
       "Gece 22:00. Black Friday 48 saat sonra başlıyor ve checkout conversion rate son 3 günde %23 düşmüş. Tüm ekip senden acil analiz ve aksiyon planı bekliyor. Zaman daralıyor.",
     objectives: [
@@ -86,6 +89,7 @@ export const scenarios: Scenario[] = [
     npcIds: ["ahmet-pm", "mert-data"],
     time: "Salı, 10:00",
     company: "MedTrack",
+    thumbnailUrl: "/scenario-medtrack.jpg",
     brief:
       "MedTrack 3 farklı hastane yönetim sistemini tek bir randevu platformunda birleştirmek istiyor. Teknik ekip hazır, ancak iş gereksinimleri henüz netleşmedi. Senden bir gereksinim analizi belgesi bekliyorlar.",
     objectives: [

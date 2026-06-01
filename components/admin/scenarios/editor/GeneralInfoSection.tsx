@@ -2,7 +2,8 @@
 
 import type { AdminScenario, ScenarioDifficulty } from "@/types/admin";
 import { slugify } from "@/types/admin";
-import { useState } from "react";
+import { uploadScenarioThumbnail } from "@/lib/scenarios/upload-thumbnail";
+import { useRef, useState } from "react";
 
 const SECTORS = ["Fintech", "E-ticaret", "Sağlık Tech", "Eğitim", "Lojistik", "Diğer"];
 
@@ -15,15 +16,35 @@ const DIFFICULTIES: { value: ScenarioDifficulty; label: string }[] = [
 const THUMBNAIL_COLORS = ["#32533B", "#C77B5C", "#5C7BC7", "#7B5CC7", "#C75C7B", "#5CC77B"];
 
 interface Props {
+  scenarioId?: string;
   data: AdminScenario;
   onChange: (partial: Partial<AdminScenario>) => void;
 }
 
-export function GeneralInfoSection({ data, onChange }: Props) {
+export function GeneralInfoSection({ scenarioId, data, onChange }: Props) {
   const [customSector, setCustomSector] = useState(
     SECTORS.includes(data.sector) ? "" : data.sector
   );
   const [companyOpen, setCompanyOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !scenarioId) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const url = await uploadScenarioThumbnail(scenarioId, file);
+      onChange({ thumbnailUrl: url });
+    } catch {
+      setUploadError("Fotoğraf yüklenemedi. Tekrar deneyin.");
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
 
   function handleTitleChange(title: string) {
     onChange({ title, slug: slugify(title) });
@@ -208,6 +229,65 @@ export function GeneralInfoSection({ data, onChange }: Props) {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Kapak Fotoğrafı */}
+        <div>
+          <label className="mb-2 block text-sm font-medium text-[#1A1A1A]">Kapak Fotoğrafı</label>
+
+          {/* Preview */}
+          {data.thumbnailUrl ? (
+            <div className="relative mb-3 h-44 w-full overflow-hidden rounded-lg border border-[#E8E2D4]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={data.thumbnailUrl}
+                alt="Kapak fotoğrafı"
+                className="h-full w-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() => onChange({ thumbnailUrl: "" })}
+                className="absolute right-2 top-2 rounded bg-black/50 px-2 py-1 text-xs font-medium text-white hover:bg-black/70"
+              >
+                Kaldır
+              </button>
+            </div>
+          ) : (
+            <div
+              className="mb-3 flex h-32 w-full items-center justify-center rounded-lg border-2 border-dashed border-[#E8E2D4]"
+              style={{ background: data.thumbnailColor ? `${data.thumbnailColor}22` : "#f5f3ef" }}
+            >
+              <span className="text-sm text-[#A0A0A0]">Henüz fotoğraf yok</span>
+            </div>
+          )}
+
+          {/* Upload */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={handleFileSelect}
+            disabled={!scenarioId || uploading}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={!scenarioId || uploading}
+            className="rounded-lg border border-[#32533B] px-4 py-2 text-sm font-medium text-[#32533B] transition-colors hover:bg-[#32533B] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {uploading
+              ? "Yükleniyor..."
+              : data.thumbnailUrl
+                ? "Fotoğrafı Değiştir"
+                : "Fotoğraf Yükle"}
+          </button>
+          {!scenarioId && (
+            <p className="mt-1.5 text-xs text-[#A0A0A0]">
+              Fotoğraf yüklemek için önce senaryoyu kaydedin.
+            </p>
+          )}
+          {uploadError && <p className="mt-1.5 text-xs text-red-500">{uploadError}</p>}
         </div>
 
         {/* Renk */}

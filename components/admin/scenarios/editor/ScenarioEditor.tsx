@@ -185,7 +185,11 @@ export function ScenarioEditor({ initialScenario }: Props) {
         <EditorSidebar scenario={scenario} activeSection={activeSection} />
 
         <div className="flex-1 space-y-6">
-          <GeneralInfoSection data={scenario} onChange={update} />
+          <GeneralInfoSection
+            scenarioId={scenario.id || undefined}
+            data={scenario}
+            onChange={update}
+          />
           <NPCSection data={scenario} onChange={update} />
 
           {(["stajyer", "mid", "senior"] as const).map((level) => (

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Newsreader, Inter } from "next/font/google";
+import { Fraunces, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import "./globals.css";
 
-const newsreader = Newsreader({
+const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
-  variable: "--font-newsreader",
+  variable: "--font-fraunces",
 });
 
 const inter = Inter({
@@ -16,7 +16,7 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const siteUrl = "https://analistinisgunu.com";
+const siteUrl = "https://analistrehberi.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -34,22 +34,22 @@ export const metadata: Metadata = {
     "iş analisti vaka çalışması",
   ],
   authors: [{ name: "Barış Ceylan" }],
-  creator: "Analistin İş Günü",
+  creator: "Analist Rehberi",
   openGraph: {
     type: "website",
     locale: "tr_TR",
     url: siteUrl,
-    siteName: "Analistin İş Günü",
-    title: "Analistin İş Günü | İş Analisti Simülasyon Platformu",
+    siteName: "Analist Rehberi",
+    title: "Analist Rehberi | İş Analisti Simülasyon Platformu",
     description:
       "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Analistin İş Günü | İş Analisti Simülasyon Platformu",
+    title: "Analist Rehberi | İş Analisti Simülasyon Platformu",
     description:
       "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa.",
-    creator: "@analistinisgunu",
+    creator: "@analistrehberi",
   },
   robots: {
     index: true,
@@ -65,21 +65,21 @@ const jsonLd = {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
-      name: "Analistin İş Günü",
+      name: "Analist Rehberi",
       description: "İş analisti adayları için AI destekli simülasyon platformu.",
       inLanguage: "tr",
     },
     {
       "@type": "Organization",
       "@id": `${siteUrl}/#organization`,
-      name: "Analistin İş Günü",
+      name: "Analist Rehberi",
       url: siteUrl,
-      email: "merhaba@analistinisgunu.com",
+      email: "merhaba@analistrehberi.com",
     },
     {
       "@type": "EducationalApplication",
       "@id": `${siteUrl}/#app`,
-      name: "Analistin İş Günü Simülasyonu",
+      name: "Analist Rehberi Simülasyonu",
       description:
         "Gerçek paydaşlarla, gerçek baskıyla iş analisti rolünü simüle eden interaktif platform.",
       url: `${siteUrl}/simulasyon`,
@@ -106,7 +106,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${newsreader.variable} ${inter.variable} font-sans antialiased`}>
+      <body className={`${fraunces.variable} ${inter.variable} font-sans antialiased`}>
         <AuthProvider>{children}</AuthProvider>
         <Analytics />
       </body>

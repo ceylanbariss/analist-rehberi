@@ -12,6 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { getDocs, limit, query, where } from "firebase/firestore";
 import { scenariosCollection } from "@/lib/firebase";
 import { ArtefactModal } from "@/components/workspace/ArtefactModal";
+import OnboardingTour from "@/components/simulation/OnboardingTour";
+import StatusBox from "@/components/simulation/StatusBox";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -54,9 +56,24 @@ interface CreatedTask {
 interface CoachMessage {
   id: string;
   question: string;
+  response?: string;
+  isProactive?: boolean;
   mailId: string;
   timestamp: number;
 }
+
+const COACH_HAKS: Record<"stajyer" | "mid" | "senior", number> = {
+  stajyer: Infinity,
+  mid: 5,
+  senior: 2,
+};
+
+// Saniye cinsinden idle eşiği — senior'da proaktif yok (0 = devre dışı)
+const PROACTIVE_DELAY: Record<"stajyer" | "mid" | "senior", number> = {
+  stajyer: 30,
+  mid: 60,
+  senior: 0,
+};
 
 // ── Score Gauge ────────────────────────────────────────────────────────────
 
@@ -248,6 +265,8 @@ export default function CalisPage({ params }: { params: { scenarioId: string; le
       inbox={inbox}
       scenarioId={scenarioId}
       levelId={levelId}
+      levelKey={levelKey}
+      blocks={fsBlocks}
       customNPCs={fsNPCs ?? undefined}
     />
   );
@@ -262,6 +281,8 @@ function WorkspaceClient({
   inbox,
   scenarioId,
   levelId,
+  levelKey,
+  blocks,
   customNPCs,
 }: {
   scenario: NonNullable<ReturnType<typeof getScenario>>;
@@ -270,6 +291,8 @@ function WorkspaceClient({
   inbox: InboxItem[];
   scenarioId: string;
   levelId: string;
+  levelKey: "stajyer" | "mid" | "senior";
+  blocks: TimelineBlock[];
   customNPCs?: Record<string, NPC>;
 }) {
   // ── Core state ────────────────────────────────────────────────────
@@ -309,7 +332,7 @@ function WorkspaceClient({
 
   // ── Action tracking ────────────────────────────────────────────────
   const [actionLog, setActionLog] = useState<ActionEntry[]>([]);
-  const [coachHakki, setCoachHakki] = useState(3);
+  const [coachHakki, setCoachHakki] = useState<number>(COACH_HAKS[levelKey]);
   const [createdTasks, setCreatedTasks] = useState<CreatedTask[]>([]);
   const [escalatedMails, setEscalatedMails] = useState<
     Record<number, { target: string; reason: string; timestamp: number }[]>
@@ -317,6 +340,12 @@ function WorkspaceClient({
   const [coachMessages, setCoachMessages] = useState<CoachMessage[]>([]);
   const [toast, setToast] = useState<string | null>(null);
   const [createdTasksOpen, setCreatedTasksOpen] = useState(true);
+
+  // ── Coach state ────────────────────────────────────────────────────
+  const [coachLoading, setCoachLoading] = useState(false);
+  const [proactiveBlocked, setProactiveBlocked] = useState(false);
+  const [manualCoachInput, setManualCoachInput] = useState("");
+  const lastActionRef = useRef<number>(Date.now());
 
   // ── Modal state ────────────────────────────────────────────────────
   const [escaleModalIdx, setEscaleModalIdx] = useState<number | null>(null);
@@ -333,6 +362,84 @@ function WorkspaceClient({
     const t = setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, []);
+
+  // ── Proaktif coach idle timer ──────────────────────────────────────
+  useEffect(() => {
+    const delay = PROACTIVE_DELAY[levelKey];
+    if (delay === 0) return; // senior'da devre dışı
+
+    const t = setInterval(() => {
+      if (proactiveBlocked) return;
+      if (coachHakki <= 0) return;
+      const idleSecs = (Date.now() - lastActionRef.current) / 1000;
+      if (idleSecs < delay) return;
+
+      setProactiveBlocked(true);
+      callCoachAPI({ isProactive: true });
+    }, 5000); // Her 5 saniyede kontrol et
+
+    return () => clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [levelKey, proactiveBlocked, coachHakki]);
+
+  // ── Coach API çağrısı ──────────────────────────────────────────────
+  async function callCoachAPI({
+    isProactive,
+    userQuestion,
+    mailIdx,
+  }: {
+    isProactive: boolean;
+    userQuestion?: string;
+    mailIdx?: number;
+  }) {
+    setCoachLoading(true);
+    const openMail =
+      mailIdx !== undefined ? inbox[mailIdx] : activeMsg !== null ? inbox[activeMsg] : null;
+
+    try {
+      const res = await fetch("/api/coach/respond", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scenarioId,
+          brief: scenario.brief,
+          objective: scenario.objectives.join("\n"),
+          level: levelKey,
+          openMailName: openMail?.name,
+          openMailSubject: openMail?.subject,
+          openMailBody: openMail?.opening,
+          userReply: deliverable,
+          actionLog,
+          elapsed,
+          userQuestion,
+          isProactive,
+        }),
+      });
+      const data = (await res.json()) as { response: string };
+      const msgId = `${Date.now()}-${Math.random()}`;
+      setCoachMessages((prev) => [
+        ...prev,
+        {
+          id: msgId,
+          question: userQuestion ?? "",
+          response: data.response,
+          isProactive,
+          mailId: openMail?.npcId ?? "",
+          timestamp: Date.now(),
+        },
+      ]);
+    } catch {
+      // ignore
+    } finally {
+      setCoachLoading(false);
+    }
+  }
+
+  // ── Aksiyon sonrası idle timer sıfırla ────────────────────────────
+  function resetIdleTimer() {
+    lastActionRef.current = Date.now();
+    setProactiveBlocked(false);
+  }
 
   // ── Fetch level documents from Firestore on mount ────────────────
   useEffect(() => {
@@ -407,6 +514,7 @@ function WorkspaceClient({
     } else {
       setActiveMsg((prev) => (prev === idx ? null : idx));
     }
+    resetIdleTimer();
   }
 
   // ── Send NPC message (SSE) ────────────────────────────────────────
@@ -419,6 +527,7 @@ function WorkspaceClient({
     setHistories((h) => ({ ...h, [idx]: [...current, userMsg] }));
     setInputs((i) => ({ ...i, [idx]: "" }));
     setStreamingIdx(idx);
+    resetIdleTimer();
     setStreamingText("");
 
     try {
@@ -602,6 +711,7 @@ function WorkspaceClient({
       ],
     }));
     setEscaleModalIdx(null);
+    resetIdleTimer();
     showToast(`${escaleTarget}'e eskale edildi`);
     addFeedback("info", "Eskale edildi", `${inbox[idx].name} konusu ${escaleTarget}'e iletildi.`);
   }
@@ -638,6 +748,7 @@ function WorkspaceClient({
     setCreatedTasks((prev) => [...prev, task]);
     setActionLog((prev) => [...prev, entry]);
     setTaskModalIdx(null);
+    resetIdleTimer();
     showToast(`Görev oluşturuldu: ${taskTitle.trim()}`);
     addFeedback(
       "positive",
@@ -664,29 +775,39 @@ function WorkspaceClient({
     const msg = inbox[idx];
     const preview = msg.opening.length > 80 ? msg.opening.slice(0, 80) + "…" : msg.opening;
     const question = `${msg.name} şunu yazdı: "${preview}". Bu maile nasıl yaklaşmalıyım?`;
-    const now = Date.now();
-    const coachMsg: CoachMessage = {
-      id: `${now}-${Math.random()}`,
-      question,
-      mailId: msg.npcId,
-      timestamp: now,
-    };
     const entry: ActionEntry = {
-      id: `${now}-${Math.random()}`,
+      id: `${Date.now()}-${Math.random()}`,
       type: "ask_coach",
       mailId: msg.npcId,
-      timestamp: now,
+      timestamp: Date.now(),
       payload: {},
     };
-    setCoachMessages((prev) => [...prev, coachMsg]);
-    setCoachHakki((prev) => prev - 1);
     setActionLog((prev) => [...prev, entry]);
-    addFeedback("info", "Coach'a soruldu", "Coach sorusu performans panelinde görüntüleniyor.");
+    if (coachHakki !== Infinity) setCoachHakki((prev) => prev - 1);
+    resetIdleTimer();
+    callCoachAPI({ isProactive: false, userQuestion: question, mailIdx: idx });
     if (isMobile) {
       setMobileTab("gorev");
       setCoachOpen(true);
       setTimeout(() => coachSectionRef.current?.scrollIntoView({ behavior: "smooth" }), 150);
     }
+  }
+
+  function handleCoachManual() {
+    const q = manualCoachInput.trim();
+    if (!q || coachHakki <= 0 || coachLoading) return;
+    setManualCoachInput("");
+    if (coachHakki !== Infinity) setCoachHakki((prev) => prev - 1);
+    resetIdleTimer();
+    const entry: ActionEntry = {
+      id: `${Date.now()}-${Math.random()}`,
+      type: "ask_coach",
+      mailId: "",
+      timestamp: Date.now(),
+      payload: { question: q },
+    };
+    setActionLog((prev) => [...prev, entry]);
+    callCoachAPI({ isProactive: false, userQuestion: q });
   }
 
   // ── Shared performance panel content (used in both desktop right aside and mobile coach section) ──
@@ -743,44 +864,129 @@ function WorkspaceClient({
 
       {/* Coach bölümü */}
       <div ref={coachSectionRef} className="border-t border-border-soft px-4 pb-4 pt-3">
+        {/* Başlık + hak sayacı */}
         <div className="mb-3 flex items-center justify-between">
           <p className="font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">
             COACH
           </p>
           <span
             className={`rounded-full px-2 py-0.5 font-sans text-[10px] font-bold ${
-              coachHakki > 0
+              coachHakki === Infinity
                 ? "bg-primary/10 text-primary"
-                : "bg-border-soft text-on-surface-variant"
+                : coachHakki > 0
+                  ? "bg-primary/10 text-primary"
+                  : "bg-border-soft text-on-surface-variant"
             }`}
           >
-            {coachHakki}/3 hak
+            {coachHakki === Infinity ? "∞ hak" : `${coachHakki} hak`}
           </span>
         </div>
-        {coachMessages.length === 0 ? (
-          <p className="font-sans text-xs italic text-on-surface-variant">
-            Henüz coach&apos;a soru sormadın. Mail&apos;den &quot;Coach&apos;a Sor&quot; butonunu
-            kullan.
-          </p>
-        ) : (
-          <div className="space-y-2.5">
-            {coachMessages.map((cm) => (
-              <div key={cm.id} className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-                <p className="mb-1 font-sans text-[10px] font-bold text-primary">Soru:</p>
-                <p className="font-sans text-xs leading-relaxed text-on-surface-variant">
-                  {cm.question}
+
+        {/* Coach mesaj geçmişi */}
+        <div className="mb-3 space-y-2.5">
+          {coachMessages.length === 0 && !coachLoading && (
+            <p className="font-sans text-xs italic text-on-surface-variant">
+              {levelKey === "senior"
+                ? "Hazırsın. Gerektiğinde sor."
+                : "Mail'den \"Coach'a Sor\" butonunu kullan veya aşağıya yaz."}
+            </p>
+          )}
+          {coachMessages.map((cm) => (
+            <div
+              key={cm.id}
+              className={`rounded-lg border p-2.5 ${
+                cm.isProactive
+                  ? "animate-pulse-once border-amber-200 bg-amber-50"
+                  : "border-primary/20 bg-primary/5"
+              }`}
+              style={cm.isProactive ? { animation: "coachPulse 2s ease-out forwards" } : undefined}
+            >
+              {cm.isProactive ? (
+                <p className="mb-1 flex items-center gap-1 font-sans text-[10px] font-bold text-amber-700">
+                  <span>✦</span> Coach önerisi
                 </p>
-              </div>
-            ))}
+              ) : cm.question ? (
+                <p className="mb-1 font-sans text-[10px] font-bold text-primary">
+                  Sen: {cm.question.length > 60 ? cm.question.slice(0, 60) + "…" : cm.question}
+                </p>
+              ) : null}
+              {cm.response ? (
+                <p className="font-sans text-xs leading-relaxed text-on-surface-variant">
+                  {cm.response}
+                </p>
+              ) : (
+                <p className="flex items-center gap-1.5 font-sans text-xs italic text-on-surface-variant">
+                  <span
+                    className="inline-block h-3 w-3 rounded-full border border-primary border-t-transparent"
+                    style={{ animation: "spin .7s linear infinite" }}
+                  />
+                  Düşünüyor…
+                </p>
+              )}
+            </div>
+          ))}
+          {coachLoading && coachMessages.every((m) => m.response) && (
+            <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
+              <p className="flex items-center gap-1.5 font-sans text-xs italic text-on-surface-variant">
+                <span
+                  className="inline-block h-3 w-3 rounded-full border border-primary border-t-transparent"
+                  style={{ animation: "spin .7s linear infinite" }}
+                />
+                Düşünüyor…
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Manuel soru kutusu */}
+        {coachHakki > 0 && (
+          <div className="flex gap-1.5">
+            <input
+              type="text"
+              value={manualCoachInput}
+              onChange={(e) => setManualCoachInput(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleCoachManual()}
+              placeholder="Coach'a sor…"
+              disabled={coachLoading}
+              className="flex-1 rounded-lg border border-border-soft bg-white px-2.5 py-1.5 font-sans text-xs outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
+            />
+            <button
+              onClick={handleCoachManual}
+              disabled={coachLoading || !manualCoachInput.trim()}
+              className="rounded-lg bg-primary px-2.5 py-1.5 font-sans text-xs font-bold text-white transition-colors hover:bg-primary-light disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              →
+            </button>
           </div>
         )}
+        {coachHakki === 0 && (
+          <p className="font-sans text-xs italic text-on-surface-variant">
+            Tüm coach haklarını kullandın.
+          </p>
+        )}
       </div>
+
+      <style>{`
+        @keyframes coachPulse {
+          0%   { box-shadow: 0 0 0 0 rgba(245,158,11,.5); }
+          50%  { box-shadow: 0 0 0 6px rgba(245,158,11,.15); }
+          100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+      `}</style>
     </>
   );
 
   // ── Render ────────────────────────────────────────────────────────
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background-warm font-sans text-on-surface">
+      <OnboardingTour
+        scenarioId={scenarioId}
+        levelId={levelId}
+        brief={scenario.brief}
+        objective={scenario.objectives.join("\n")}
+        level={levelKey}
+      />
       {/* TOP BAR */}
       <header className="z-20 flex h-14 flex-shrink-0 items-center justify-between border-b border-border-soft bg-background-warm px-3 md:px-5">
         <div className="flex items-center gap-3 md:gap-5">
@@ -788,9 +994,9 @@ function WorkspaceClient({
             href="/"
             className="font-serif text-base font-semibold italic tracking-tight text-primary md:text-lg"
           >
-            Analistin İş Günü
+            Analist Rehberi
           </Link>
-          <span className="text-xs font-bold tabular-nums text-primary">
+          <span id="guide-timer" className="text-xs font-bold tabular-nums text-primary">
             {mm}:{ss}
           </span>
         </div>
@@ -860,6 +1066,7 @@ function WorkspaceClient({
         {/* LEFT: INBOX */}
         {/* Desktop: always visible w-72 | Mobile: full-width, only when mobileTab === "gelen" */}
         <aside
+          id="guide-inbox"
           className={`flex-shrink-0 flex-col overflow-hidden border-r border-border-soft bg-background-tint ${
             mobileTab === "mail" && mailView === "list" ? "flex w-full" : "hidden"
           } md:flex md:w-72`}
@@ -980,7 +1187,10 @@ function WorkspaceClient({
                       </div>
 
                       {/* Quick action chips */}
-                      <div className="flex gap-1.5 overflow-x-auto border-t border-border-soft px-3 py-2">
+                      <div
+                        id="guide-actions"
+                        className="flex gap-1.5 overflow-x-auto border-t border-border-soft px-3 py-2"
+                      >
                         <button
                           onClick={() => handleEskaleEt(i)}
                           className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-2.5 py-1 text-[10px] font-semibold text-primary transition-colors hover:bg-primary/5"
@@ -1187,6 +1397,7 @@ function WorkspaceClient({
 
         {/* DESKTOP BRIEF PANEL — hidden on mobile */}
         <div
+          id="guide-mail-content"
           className={`hidden flex-shrink-0 flex-col border-r border-border-soft bg-background-tint transition-all duration-300 md:flex ${
             briefCollapsed ? "w-12" : "w-80"
           }`}
@@ -1253,16 +1464,35 @@ function WorkspaceClient({
         {/* CENTER: TASK */}
         {/* Desktop: always visible flex-1 | Mobile: full-width, only when mobileTab === "gorev" */}
         <section
+          id="guide-task"
           className={`flex-col bg-background-warm ${
             mobileTab === "gorev" ? "flex flex-1 overflow-y-auto" : "hidden"
           } md:flex md:flex-1 md:overflow-hidden`}
         >
+          {/* ŞU AN NEREDEYİM */}
+          <StatusBox
+            inbox={inbox}
+            histories={histories}
+            actionLog={actionLog}
+            deliverable={deliverable}
+            levelKey={levelKey}
+            blocks={blocks}
+            deliverableTitle={scenario.deliverables[0] ?? "Analizini yaz"}
+          />
+
           <div className="flex-shrink-0 border-b border-border-soft bg-white/40 px-5 py-4 md:px-8">
             <div className="mb-1.5 flex items-center gap-2">
               <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-primary">
                 AKTİF GÖREV
               </span>
               <span className="text-xs text-on-surface-variant">• {level.label}</span>
+              <button
+                onClick={() => document.dispatchEvent(new CustomEvent("guide:restart"))}
+                title="Rehberi tekrar başlat"
+                className="ml-auto flex h-6 w-6 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
+              >
+                ?
+              </button>
             </div>
             <h1 className="font-serif text-xl font-semibold italic text-primary md:text-2xl">
               {scenario.title}
@@ -1589,11 +1819,15 @@ function WorkspaceClient({
                         {scenario.deliverables[0]}
                       </p>
                       <textarea
+                        id="guide-reply"
                         className="w-full resize-none rounded-lg border border-border-soft bg-white p-5 font-sans text-sm leading-relaxed text-on-surface outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary"
                         rows={16}
                         placeholder="Analizini burada yaz. Bulgularını, önerilerini ve öncelik sıranı net şekilde ifade et…"
                         value={deliverable}
-                        onChange={(e) => setDeliverable(e.target.value)}
+                        onChange={(e) => {
+                          setDeliverable(e.target.value);
+                          resetIdleTimer();
+                        }}
                       />
                       <p className="mt-2 text-right font-sans text-xs text-on-surface-variant">
                         {deliverable.length} karakter
@@ -1657,7 +1891,10 @@ function WorkspaceClient({
           </div>
 
           {/* Action Bar */}
-          <div className="flex flex-shrink-0 items-center justify-between border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md md:px-8 md:py-3.5">
+          <div
+            id="guide-actions"
+            className="flex flex-shrink-0 items-center justify-between border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md md:px-8 md:py-3.5"
+          >
             <span className="text-xs italic text-on-surface-variant">
               {deliverable.length > 0
                 ? `${deliverable.length} karakter`
@@ -1700,7 +1937,10 @@ function WorkspaceClient({
         </section>
 
         {/* RIGHT: PERFORMANCE — desktop only */}
-        <aside className="hidden w-72 flex-shrink-0 flex-col overflow-hidden border-l border-border-soft bg-background-tint md:flex">
+        <aside
+          id="guide-coach"
+          className="hidden w-72 flex-shrink-0 flex-col overflow-hidden border-l border-border-soft bg-background-tint md:flex"
+        >
           <div className="flex items-center justify-between border-b border-border-soft bg-white/40 px-5 py-3.5">
             <h2 className="font-sans text-xs font-bold uppercase tracking-[0.2em] text-primary">
               PERFORMANS

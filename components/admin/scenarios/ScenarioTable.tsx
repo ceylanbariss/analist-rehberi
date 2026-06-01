@@ -7,9 +7,10 @@ import type { AdminScenario, ScenarioStatus } from "@/types/admin";
 import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { formatDistanceToNow } from "date-fns";
 import { tr } from "date-fns/locale";
-import { CheckCircle2, Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, ImageIcon, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { uploadScenarioThumbnail } from "@/lib/scenarios/upload-thumbnail";
 
 const sectorColors: Record<string, string> = {
   fintech: "bg-[#E8F5E9] text-[#2E7D32]",
@@ -49,13 +50,34 @@ interface ActionsMenuProps {
   scenario: AdminScenario;
   onDelete: (id: string) => void;
   onStatusChange: (id: string, status: ScenarioStatus) => void;
+  onPhotoUploaded?: (id: string, url: string) => void;
 }
 
-function ActionsMenu({ scenario, onDelete, onStatusChange }: ActionsMenuProps) {
+function ActionsMenu({ scenario, onDelete, onStatusChange, onPhotoUploaded }: ActionsMenuProps) {
   const { role } = useAdminAuth();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, right: 0 });
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handlePhotoSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const url = await uploadScenarioThumbnail(scenario.id, file);
+      onPhotoUploaded?.(scenario.id, url);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Fotoğraf yüklenemedi.";
+      setUploadError(msg);
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
 
   const allStatusOptions: { label: string; value: ScenarioStatus }[] = [
     { label: "Taslak yap", value: "draft" },
@@ -75,6 +97,13 @@ function ActionsMenu({ scenario, onDelete, onStatusChange }: ActionsMenuProps) {
 
   return (
     <div className="relative">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={handlePhotoSelect}
+      />
       <button
         ref={btnRef}
         onClick={handleOpen}
@@ -86,9 +115,14 @@ function ActionsMenu({ scenario, onDelete, onStatusChange }: ActionsMenuProps) {
         <>
           <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
           <div
-            className="fixed z-20 w-44 rounded-lg border border-[#E8E2D4] bg-white py-1 shadow-md"
+            className="fixed z-20 w-56 rounded-lg border border-[#E8E2D4] bg-white py-1 shadow-md"
             style={{ top: pos.top, right: pos.right }}
           >
+            {uploadError && (
+              <div className="mx-2 mb-1 rounded bg-red-50 px-2 py-1.5 text-xs text-red-700">
+                {uploadError}
+              </div>
+            )}
             <Link
               href={`/admin/senaryolar/${scenario.id}`}
               className="flex items-center gap-2 px-3 py-2 text-sm text-[#1A1A1A] hover:bg-[#FAF8F3]"
@@ -103,6 +137,21 @@ function ActionsMenu({ scenario, onDelete, onStatusChange }: ActionsMenuProps) {
               }}
             >
               <Copy size={13} /> Kopyala
+            </button>
+            <button
+              className="flex w-full items-center gap-2 px-3 py-2 text-sm text-[#1A1A1A] hover:bg-[#FAF8F3] disabled:opacity-50"
+              disabled={uploading}
+              onClick={() => {
+                setOpen(false);
+                fileInputRef.current?.click();
+              }}
+            >
+              <ImageIcon size={13} />
+              {uploading
+                ? "Yükleniyor..."
+                : scenario.thumbnailUrl
+                  ? "Kapak Fotoğrafını Değiştir"
+                  : "Kapak Fotoğrafı Ekle"}
             </button>
             {statusOptions.map((o) => (
               <button
@@ -141,6 +190,12 @@ interface Props {
 
 export function ScenarioTable({ scenarios, onRefresh }: Props) {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  function handlePhotoUploaded() {
+    setToastMsg("Kapak fotoğrafı güncellendi");
+    setTimeout(() => setToastMsg(null), 3000);
+    onRefresh();
+  }
 
   async function handleDelete(id: string) {
     if (!confirm("Bu senaryoyu silmek istediğinizden emin misiniz?")) return;
@@ -233,6 +288,7 @@ export function ScenarioTable({ scenarios, onRefresh }: Props) {
                     scenario={s}
                     onDelete={handleDelete}
                     onStatusChange={handleStatusChange}
+                    onPhotoUploaded={handlePhotoUploaded}
                   />
                 </td>
               </tr>

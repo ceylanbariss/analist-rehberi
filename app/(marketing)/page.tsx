@@ -2,178 +2,40 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Check, Zap } from "lucide-react";
 import * as Accordion from "@radix-ui/react-accordion";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
-
-const fadeUp = {
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-  transition: { duration: 0.6, ease: [0.32, 0.72, 0, 1] as number[] },
-};
-
-const stagger = {
-  whileInView: { transition: { staggerChildren: 0.1 } },
-  viewport: { once: true },
-};
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 
-const scenarios = [
-  {
-    id: "fintech-reporting",
-    sector: "FİNTECH",
-    title: "TechCorp A.Ş.: Kriz Sabahı",
-    description:
-      "Canlıya çıkacak dashboard hatalı. PM bekliyor, yönetici soruyor, kullanıcılar şikâyet ediyor. Öncelikleri doğru sıralayabilecek misin?",
-    tags: ["3 paydaş", "20–40 dk", "Orta–Yüksek baskı"],
-    gradient: "from-[#1B3A2D] to-[#2D5A3D]",
-    label: "fintech / dashboard",
-  },
-  {
-    id: "ecommerce-returns",
-    sector: "E-TİCARET",
-    title: "ShopWave: Kampanya Gecesi",
-    description:
-      "Black Friday öncesi conversion rate düşüyor. Veri yorumla, stakeholder'lara sunum yap, aksiyon öner. Saatler sayıyor.",
-    tags: ["4 paydaş", "25–45 dk", "Yüksek baskı"],
-    gradient: "from-[#5C3A1E] to-[#8B5E3C]",
-    label: "e-ticaret / conversion",
-  },
-  {
-    id: "health-appointment",
-    sector: "SAĞLIK",
-    title: "MedTrack: Süreç Optimizasyonu",
-    description:
-      "Hasta randevu sistemi süreç aksıyor. Hem klinisyenlerle hem IT ile koordinasyon kur, hem de çözüm belgele. Hassas bir denge.",
-    tags: ["5 paydaş", "30–70 dk", "Çok paydaşlı"],
-    gradient: "from-[#1E3A5C] to-[#2D5A8B]",
-    label: "sağlık / süreç analizi",
-  },
-];
-
 const npcs = [
   {
-    id: "ahmet-pm",
-    initials: "AK",
-    color: "bg-primary",
-    name: "Ahmet Karahan",
-    role: "Product Manager",
-    quote: '"Sprint\'e ne giriyor, ne çıkıyor — listeni görelim."',
-    traits: ["Sonuç odaklı", "Hızlı karar bekler", "Kısa mesaj atar", "Deadline baskısı"],
-  },
-  {
-    id: "selin-dev",
-    initials: "EY",
-    color: "bg-[#5A7A96]",
-    name: "Elif Yıldız",
-    role: "Kıdemli Geliştirici",
-    quote: '"Requirement belirsizse kod yazamam, nokta."',
-    traits: [
-      "Teknik detaycı",
-      "Scope creep'e karşı",
-      "Güven kazanınca müttefik",
-      "Gereksiz toplantıdan nefret eder",
-    ],
-  },
-  {
-    id: "mert-data",
     initials: "HB",
-    color: "bg-[#2E4A3E]",
+    num: "01",
     name: "Hakan Bey",
     role: "Üst Düzey Yönetici",
-    quote: '"Sabah 9\'da masa başındayım, sende ne var?"',
-    traits: [
-      "Kısa, net cevap bekler",
-      "Detaydan kaçınır",
-      "Sabırsız ama adil",
-      "Executive summary sever",
-    ],
+    quote: '"Sabah 9\'da masa başındayım. Sende ne var?"',
   },
   {
-    id: "hakan-musteri",
+    initials: "AK",
+    num: "02",
+    name: "Ahmet K.",
+    role: "Product Manager",
+    quote: '"Sprint\'e ne giriyor, ne çıkıyor — listeni görelim."',
+  },
+  {
+    initials: "EY",
+    num: "03",
+    name: "Elif Y.",
+    role: "Kıdemli Geliştirici",
+    quote: '"Requirement belirsizse kod yazamam. Nokta."',
+  },
+  {
     initials: "MÖ",
-    color: "bg-[#8A7A3A]",
-    name: "Melis Öztürk",
+    num: "04",
+    name: "Melis Ö.",
     role: "Müşteri Temsilcisi",
-    quote: '"Müşteri 5 dakika içinde cevap bekliyor hâlâ."',
-    traits: [
-      "Duygusal tepkiler",
-      "Yöneticisine bildirir",
-      "Sözleşmeye odaklı",
-      "Sabırsız ama iyi niyetli",
-    ],
-  },
-];
-
-const levels = [
-  {
-    badge: "★ STAJYER",
-    badgeStyle: "bg-primary-fixed text-primary",
-    title: "Rehberli Deneyim",
-    description:
-      "Adım adım yönlendirme, çoktan seçmeli kararlar, anlık feedback. İlk kez deneyen için ideal.",
-    features: [
-      "Yapılandırılmış görevler",
-      "Çoktan seçmeli karar noktaları",
-      "Anlık ipuçları",
-      "Örnek deliverable şablonları",
-    ],
-    duration: "~20 dakika",
-    highlight: false,
-  },
-  {
-    badge: "●● MID-LEVEL",
-    badgeStyle: "bg-secondary/10 text-secondary-dark",
-    title: "Serbest Bırakılmış",
-    description:
-      "Görevler net, kararlar sana kalmış. Açık uçlu sorular, gerçek yazma alanı. Asıl deneyim burada başlar.",
-    features: [
-      "Açık uçlu yazma görevleri",
-      "Kelime sayacı + kalite metrikleri",
-      "Yorum sonrası feedback",
-      "Zaman baskısı aktif",
-    ],
-    duration: "~40 dakika",
-    highlight: true,
-    recommended: true,
-  },
-  {
-    badge: "◆◆◆ SENİOR",
-    badgeStyle: "bg-inverse-surface text-inverse-on-surface",
-    title: "Tam Simülasyon",
-    description:
-      "Pressure event'ler, çelişen paydaş beklentileri, eksik bilgi. Kariyer değerlendirmesine hazır deneyim.",
-    features: [
-      "Rich text editor",
-      "Çelişen görev öncelikleri",
-      "Beklenmedik pressure event'ler",
-      "Radar chart + detaylı analiz",
-    ],
-    duration: "~75 dakika",
-    highlight: false,
-  },
-];
-
-const personas = [
-  {
-    tag: "KARİYER DEĞİŞTİRENLER",
-    name: "Selin",
-    description:
-      '5 yıl muhasebe yaptı, iş analistliğe geçmek istiyor. "Teoride biliyorum ama pratikte nasıl bir şey?" sorusunun cevabını arıyor.',
-  },
-  {
-    tag: "YENİ MEZUNLAR",
-    name: "Burak",
-    description:
-      "Endüstri mühendisliği mezunu, ilk işe başvuruyor. CV'sinde proje yok ama bu simülasyonla bir senaryo tamamladığını kanıtlayabilir.",
-  },
-  {
-    tag: "DENEYİMLİ ADAYLAR",
-    name: "Derya",
-    description:
-      "3 yıllık BA deneyimi var, ama mülakat soruları kafasını karıştırıyor. Senior seviye simülasyon sezgiselliğini taze tutar.",
+    quote: '"Müşteri beş dakikadır cevap bekliyor hâlâ."',
   },
 ];
 
@@ -192,7 +54,7 @@ const faqs = [
   },
   {
     q: "Cevaplarım nasıl değerlendiriliyor?",
-    a: "Yapay zeka (Gemini) dört boyutta analiz eder: analitik düşünme, paydaş yönetimi, önceliklendirme, iletişim kalitesi. Her metrik için ayrı açıklama ve öneri gelir.",
+    a: "Yapay zeka dört boyutta analiz eder: analitik düşünme, paydaş yönetimi, önceliklendirme, iletişim kalitesi. Her metrik için ayrı açıklama ve öneri gelir.",
   },
   {
     q: "Ücretli mi?",
@@ -200,106 +62,16 @@ const faqs = [
   },
   {
     q: "mulakatsorulari.com.tr ile nasıl ilişkili?",
-    a: "Analistin İş Günü, mulakatsorulari.com.tr ekosisteminin bir parçasıdır. Mülakat soruları teorik hazırlık, bu platform ise pratik simülasyon alanıdır.",
+    a: "Analist Rehberi, mulakatsorulari.com.tr ekosisteminin bir parçasıdır. Mülakat soruları teorik hazırlık, bu platform ise pratik simülasyon alanıdır.",
   },
 ];
 
-// ── COMPONENTS ────────────────────────────────────────────────────────────────
-
-function SectionLabel({ children }: { children: string }) {
-  return (
-    <span className="mb-4 block font-label-caps text-label-caps uppercase tracking-widest text-secondary">
-      {children}
-    </span>
-  );
-}
-
-function SimulationMockup() {
-  return (
-    <div className="editorial-shadow relative rotate-1 transform overflow-hidden rounded-2xl border border-border-soft bg-white">
-      {/* Top bar */}
-      <div className="flex h-8 items-center gap-1.5 border-b border-border-soft bg-surface-container-low px-3">
-        <div className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
-        <div className="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]" />
-        <div className="h-2.5 w-2.5 rounded-full bg-[#28CA41]" />
-        <span className="ml-3 font-mono text-[10px] text-on-surface-variant">
-          simulasyon — TechCorp A.Ş.
-        </span>
-      </div>
-      {/* 3 panel layout preview */}
-      <div className="flex h-64">
-        {/* Inbox */}
-        <div className="w-28 space-y-1.5 border-r border-border-soft bg-background-tint p-2">
-          {[
-            { name: "Hakan Bey", sub: "Dashboard sorusu", active: false },
-            { name: "Elif H.", sub: "Analiz raporu", active: true },
-            { name: "Ahmet (PM)", sub: "Sprint review", active: false },
-            { name: "Sistem", sub: "⚡ Acil uyarı", active: false },
-          ].map((item, i) => (
-            <div
-              key={i}
-              className={`cursor-pointer rounded p-1.5 text-[9px] transition-colors ${
-                item.active ? "border-l-2 border-secondary bg-secondary/10" : "hover:bg-white"
-              }`}
-            >
-              <p className="truncate font-semibold text-on-surface">{item.name}</p>
-              <p className="truncate text-on-surface-variant">{item.sub}</p>
-            </div>
-          ))}
-        </div>
-        {/* Task */}
-        <div className="flex-1 bg-white p-3">
-          <div className="mb-2">
-            <span className="rounded bg-secondary/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-secondary-dark">
-              Ana Görev
-            </span>
-          </div>
-          <p className="mb-2 font-serif text-xs font-semibold text-on-surface">
-            Fintech Dashboard Analizi
-          </p>
-          <div className="space-y-1">
-            {[85, 60, 72].map((w, i) => (
-              <div
-                key={i}
-                className="h-1.5 rounded-full bg-surface-container"
-                style={{ width: `${w}%` }}
-              />
-            ))}
-          </div>
-          <div className="mt-3 rounded bg-background-tint p-2 text-[9px] leading-relaxed text-on-surface-variant">
-            Kullanıcı ihtiyacı: dashboard_
-            <br />
-            metrikleri günlük B2B için...
-          </div>
-        </div>
-        {/* Score */}
-        <div className="w-20 border-l border-border-soft bg-background-tint p-2">
-          <p className="mb-2 font-label-caps text-[8px] text-on-surface-variant">SKOR</p>
-          {[
-            { label: "Analitik", val: 82, color: "stroke-primary" },
-            { label: "Paydaş", val: 65, color: "stroke-secondary" },
-          ].map((m) => (
-            <div key={m.label} className="mb-2 flex flex-col items-center">
-              <svg className="h-10 w-10 -rotate-90" viewBox="0 0 36 36">
-                <circle cx="18" cy="18" r="14" fill="none" stroke="#E8E2D4" strokeWidth="3" />
-                <circle
-                  cx="18"
-                  cy="18"
-                  r="14"
-                  fill="none"
-                  className={m.color}
-                  strokeWidth="3"
-                  strokeDasharray={`${(m.val / 100) * 88} 88`}
-                />
-              </svg>
-              <span className="mt-0.5 text-[8px] text-on-surface-variant">{m.label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
+const fadeUp = {
+  initial: { opacity: 0, y: 24 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, margin: "-60px" },
+  transition: { duration: 0.6, ease: [0.32, 0.72, 0, 1] as number[] },
+};
 
 // ── PAGE ──────────────────────────────────────────────────────────────────────
 
@@ -307,363 +79,801 @@ export default function HomePage() {
   const [openFaq, setOpenFaq] = useState<string>("");
 
   return (
-    <div className="bg-background-warm">
-      {/* ── HERO ────────────────────────────────────────────────────────── */}
-      <section className="mx-auto grid min-h-[90vh] max-w-7xl items-center gap-12 px-6 py-20 lg:grid-cols-[1.2fr_0.8fr] lg:py-32">
-        <motion.div className="space-y-8" {...fadeUp}>
-          <SectionLabel>BİR İŞ ANALİSTİNİN GÜNLÜĞÜ</SectionLabel>
-          <h1 className="font-serif text-display-xl font-semibold leading-tight text-on-surface">
-            İş analistinin bir gününü, <span className="italic text-primary">bir gün</span> olarak
-            yaşa.
-          </h1>
-          <p className="max-w-xl font-sans text-body-lg leading-relaxed text-on-surface-variant">
-            Gerçek senaryolar, gerçek karakterler, gerçek kararlar. Sınav sorusu çözmek değil — iş
-            analisti olmak nasıl bir şey, bizzat hisset.
-          </p>
-          <div className="flex flex-col gap-4 pt-2 sm:flex-row">
-            <Link
-              href="/simulasyon"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-4 font-sans text-base font-semibold text-white shadow-warm transition-colors duration-200 hover:bg-primary-light"
-            >
-              Simülasyona Başla
-              <ArrowRight size={18} />
-            </Link>
-            <Link
-              href="#nasil-calisir"
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-on-surface/20 px-8 py-4 font-sans text-base font-semibold text-on-surface transition-colors duration-200 hover:bg-background-tint"
-            >
-              Konsepti Anla
-              <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="flex items-center gap-3 pt-2">
-            <div className="flex -space-x-2">
-              {["B", "A", "S", "M"].map((l, i) => (
-                <div
-                  key={i}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-background-warm text-xs font-bold text-white"
-                  style={{
-                    backgroundColor: ["#32533B", "#C77B5C", "#5A7A96", "#8A7A3A"][i],
-                  }}
-                >
-                  {l}
-                </div>
-              ))}
-            </div>
-            <p className="text-sm text-on-surface-variant">
-              Halihazırda <span className="font-semibold text-on-surface">400+</span> aday denedi
-            </p>
-          </div>
-        </motion.div>
-
+    <>
+      {/* ── HERO STAGE ─────────────────────────────────────────────────── */}
+      <section
+        style={{
+          position: "relative",
+          zIndex: 1,
+          minHeight: "100vh",
+          padding: "96px 48px 48px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        {/* The cinematic split card */}
         <motion.div
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.7, delay: 0.2, ease: [0.32, 0.72, 0, 1] }}
-          className="relative hidden lg:block"
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, ease: [0.32, 0.72, 0, 1] }}
+          style={{
+            position: "relative",
+            width: "100%",
+            maxWidth: 1320,
+            aspectRatio: "16 / 9",
+            maxHeight: "calc(100vh - 144px)",
+            borderRadius: 6,
+            overflow: "hidden",
+            boxShadow: "0 60px 120px rgba(0,0,0,0.55), 0 20px 40px rgba(0,0,0,0.35)",
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            background: "#0e1311",
+          }}
         >
-          <SimulationMockup />
-          {/* Floating notification */}
-          <div className="editorial-shadow absolute -left-8 -top-6 w-52 rounded-xl border border-border-soft bg-white p-3">
-            <div className="mb-1 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-secondary" />
-              <span className="font-label-caps text-[10px] text-on-surface-variant">
-                YENİ BİLDİRİM
-              </span>
-            </div>
-            <p className="text-xs font-semibold text-primary">Hakan Bey: Dashboard hazır mı?</p>
-          </div>
-          <div className="absolute -bottom-4 -right-4 flex items-center gap-2 rounded-xl bg-secondary p-3 text-white">
-            <Zap size={14} />
-            <span className="text-xs font-semibold">Pressure Event</span>
-          </div>
-        </motion.div>
-      </section>
+          {/* LEFT PANE — warm light */}
+          <div
+            style={{
+              position: "relative",
+              background:
+                "radial-gradient(ellipse at 30% 40%, rgba(255,255,255,0.95) 0%, rgba(248,243,233,0.85) 40%, rgba(232,220,200,0.75) 100%)",
+              overflow: "hidden",
+            }}
+          >
+            {/* Subtle warm color blobs */}
+            <div
+              style={{
+                position: "absolute",
+                inset: "-10%",
+                background:
+                  "radial-gradient(circle at 20% 30%, rgba(199,123,92,0.18) 0%, transparent 35%), radial-gradient(circle at 70% 70%, rgba(122,155,130,0.22) 0%, transparent 45%)",
+                filter: "blur(60px)",
+              }}
+            />
 
-      {/* ── NASIL ÇALIŞIR ───────────────────────────────────────────────── */}
-      <section id="nasil-calisir" className="border-y border-border-soft bg-white py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.div className="mb-16" {...fadeUp}>
-            <SectionLabel>DENEYİM</SectionLabel>
-            <h2 className="font-serif text-h1 font-semibold text-on-surface">
-              Üç adımda gerçek bir iş günü
-            </h2>
-          </motion.div>
-          <motion.div className="grid gap-12 md:grid-cols-3" {...stagger}>
-            {[
-              {
-                n: "01",
-                title: "Senaryonu Seç",
-                body: "Fintech, e-ticaret ya da sağlık — üç farklı sektör, üç farklı bağlam. Her senaryo gerçek bir şirket gündemine dayanır.",
-              },
-              {
-                n: "02",
-                title: "Bir Gün Yaşa",
-                body: "Inbox'ını yönet, paydaşlara cevap ver, deliverable'lar teslim et. NPC karakterler bekler — zaman ilerler, baskı gerçektir.",
-              },
-              {
-                n: "03",
-                title: "Performansını Gör",
-                body: "Kararların 4 boyutta analiz edilir: önceliklendirme, iletişim, analitik kalite ve zaman yönetimi. Radar chart ve detaylı feedback.",
-              },
-            ].map((step) => (
-              <motion.div key={step.n} className="space-y-4" {...fadeUp}>
-                <span className="block font-serif text-display-lg italic leading-none text-secondary/20">
-                  {step.n}
-                </span>
-                <h3 className="font-serif text-h2 font-semibold text-on-surface">{step.title}</h3>
-                <p className="font-sans text-body-md leading-relaxed text-on-surface-variant">
-                  {step.body}
-                </p>
-              </motion.div>
-            ))}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── SENARYOLAR ──────────────────────────────────────────────────── */}
-      <section className="bg-background-tint py-32">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.div className="mb-14" {...fadeUp}>
-            <SectionLabel>SENARYOLAR</SectionLabel>
-            <h2 className="font-serif text-display-lg font-semibold text-on-surface">
-              Üç farklı sektör. Üç farklı kriz.
-              <br />
-              Bir aday — sen.
-            </h2>
-          </motion.div>
-
-          <div className="space-y-6">
-            {scenarios.map((s, i) => (
-              <motion.div
-                key={s.id}
-                className="group overflow-hidden rounded-2xl border border-border-soft bg-white transition-shadow duration-300 hover:shadow-card-hover"
-                {...fadeUp}
-                transition={{
-                  ...fadeUp.transition,
-                  delay: i * 0.1,
+            {/* Follow / social strip (top-left of pane) */}
+            <div
+              style={{
+                position: "absolute",
+                top: 32,
+                left: 40,
+                zIndex: 20,
+                display: "flex",
+                alignItems: "center",
+                gap: 18,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: 10,
+                  fontWeight: 700,
+                  letterSpacing: "0.2em",
+                  textTransform: "uppercase",
+                  color: "rgba(26,26,26,0.65)",
+                  whiteSpace: "nowrap",
                 }}
               >
-                <div className="grid md:grid-cols-[2fr_3fr]">
-                  <div
-                    className={`bg-gradient-to-br ${s.gradient} flex h-48 items-end p-5 md:h-auto`}
+                Bizi Takip Et
+              </span>
+              <div style={{ display: "flex", gap: 14 }}>
+                {[
+                  { label: "LinkedIn", href: "https://linkedin.com" },
+                  { label: "X", href: "https://twitter.com" },
+                ].map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 700,
+                      letterSpacing: "0.12em",
+                      textTransform: "uppercase",
+                      color: "rgba(26,26,26,0.5)",
+                      textDecoration: "none",
+                    }}
                   >
-                    <span className="font-mono text-[11px] text-white/50">[ {s.label} ]</span>
-                  </div>
-                  <div className="flex flex-col justify-between p-8">
-                    <div>
-                      <span className="font-label-caps text-label-caps uppercase tracking-widest text-secondary">
-                        {s.sector}
-                      </span>
-                      <h3 className="mb-3 mt-2 font-serif text-h2 font-semibold text-on-surface">
-                        {s.title}
-                      </h3>
-                      <p className="mb-4 font-sans text-body-md leading-relaxed text-on-surface-variant">
-                        {s.description}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {s.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-full bg-surface-container px-3 py-1 text-[11px] font-medium text-on-surface-variant"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                    <Link
-                      href={`/simulasyon?scenario=${s.id}`}
-                      className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-all duration-200 hover:gap-4"
-                    >
-                      Senaryoyu İncele
-                      <ArrowRight size={16} />
-                    </Link>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+                    {s.label}
+                  </a>
+                ))}
+              </div>
+            </div>
 
-      {/* ── NPC KARAKTERLERİ ────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-6 py-32">
-        <motion.div className="mb-14" {...fadeUp}>
-          <SectionLabel>KARAKTERLER</SectionLabel>
-          <h2 className="font-serif text-display-lg font-semibold text-on-surface">
-            Gerçek karakterler, gerçek baskı
-          </h2>
-          <p className="mt-4 max-w-2xl font-sans text-body-lg text-on-surface-variant">
-            Her NPC&apos;nin farklı beklentisi, farklı iletişim tarzı ve farklı bir sabırsızlık
-            eşiği var. Kartları çevir, tanı.
-          </p>
-        </motion.div>
-
-        <motion.div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" {...stagger}>
-          {npcs.map((npc) => (
-            <motion.div key={npc.id} className="flip-card h-64" {...fadeUp}>
-              <div className="flip-card-inner h-full">
-                {/* Front */}
-                <div className="flip-card-front flex h-full flex-col items-center justify-center rounded-2xl border border-border-soft bg-white p-8 text-center">
-                  <div
-                    className={`h-16 w-16 rounded-full ${npc.color} mb-4 flex items-center justify-center text-lg font-bold text-white`}
-                  >
-                    {npc.initials}
-                  </div>
-                  <h4 className="mb-1 font-serif text-h2 font-semibold text-on-surface">
-                    {npc.name}
-                  </h4>
-                  <span className="mb-3 font-label-caps text-label-caps uppercase tracking-widest text-secondary">
-                    {npc.role}
-                  </span>
-                  <p className="font-sans text-sm italic leading-relaxed text-on-surface-variant">
-                    {npc.quote}
-                  </p>
-                </div>
-                {/* Back */}
-                <div
-                  className={`flip-card-back h-full ${npc.color} flex flex-col justify-between rounded-2xl p-6 text-white`}
+            {/* Bottom-left meta block */}
+            <div
+              style={{
+                position: "absolute",
+                bottom: 48,
+                left: 48,
+                zIndex: 10,
+                maxWidth: 320,
+                color: "#1A1A1A",
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 24, marginBottom: 16 }}>
+                <span
+                  style={{
+                    fontFamily: "var(--font-fraunces), serif",
+                    fontSize: 44,
+                    fontWeight: 600,
+                    letterSpacing: "-0.04em",
+                    lineHeight: 1,
+                    color: "#1A1A1A",
+                  }}
                 >
-                  <div>
-                    <p className="mb-4 font-serif text-lg font-semibold italic">
-                      {npc.name}&apos;i Tanı
-                    </p>
-                    <ul className="space-y-2">
-                      {npc.traits.map((t) => (
-                        <li key={t} className="flex items-center gap-2 text-sm text-white/90">
-                          <Check size={13} className="shrink-0" />
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
+                  01
+                </span>
+                <div style={{ paddingTop: 8 }}>
+                  <div
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: "0.18em",
+                      textTransform: "uppercase",
+                      color: "#1A1A1A",
+                      marginBottom: 8,
+                    }}
+                  >
+                    Senaryonu Seç
+                  </div>
+                  <div style={{ display: "flex", gap: 6 }}>
+                    {[true, false, false].map((a, i) => (
+                      <span
+                        key={i}
+                        style={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: "50%",
+                          background: a ? "rgba(26,26,26,0.85)" : "transparent",
+                          border: "1px solid rgba(26,26,26,0.4)",
+                        }}
+                      />
+                    ))}
                   </div>
                 </div>
               </div>
-            </motion.div>
-          ))}
+              <p
+                style={{
+                  fontSize: 11,
+                  lineHeight: 1.7,
+                  color: "rgba(26,26,26,0.6)",
+                  maxWidth: 280,
+                  marginBottom: 24,
+                }}
+              >
+                İş analistinin bir gününü, bir gün olarak yaşa. Fintech, e-ticaret ya da sağlık —
+                gerçek senaryolar, gerçek karakterler, gerçek kararlar.
+              </p>
+              <Link
+                href="/simulasyon"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 12,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: "0.18em",
+                  textTransform: "uppercase",
+                  color: "#1A1A1A",
+                  textDecoration: "none",
+                }}
+              >
+                Tüm Senaryolar
+                <span
+                  style={{
+                    display: "inline-block",
+                    width: 64,
+                    height: 1,
+                    background: "#1A1A1A",
+                  }}
+                />
+                →
+              </Link>
+            </div>
+          </div>
+
+          {/* RIGHT PANE — dark atmospheric */}
+          <div
+            style={{
+              position: "relative",
+              background: "#0e1311",
+              overflow: "hidden",
+            }}
+          >
+            {/* Hero background photo */}
+            <img
+              src="/hero-office.jpg"
+              alt=""
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "center",
+              }}
+            />
+            {/* Atmospheric gradient overlay */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "radial-gradient(ellipse at 40% 50%, rgba(74,107,82,0.15) 0%, transparent 60%), linear-gradient(180deg, rgba(14,19,17,0.45) 0%, rgba(14,19,17,0.65) 100%)",
+              }}
+            />
+
+            {/* Card-level nav (top-right) */}
+            <nav
+              style={{
+                position: "absolute",
+                top: 32,
+                right: 40,
+                zIndex: 20,
+                display: "flex",
+                gap: 32,
+              }}
+            >
+              {[
+                { label: "Senaryolar", href: "#senaryolar" },
+                { label: "Seviyeler", href: "#seviyeler" },
+                { label: "Karakterler", href: "#karakterler" },
+                { label: "Hakkımızda", href: "/hakkimizda" },
+              ].map((n) => (
+                <Link
+                  key={n.label}
+                  href={n.href}
+                  style={{
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: "0.2em",
+                    textTransform: "uppercase",
+                    color: "rgba(242,238,230,0.8)",
+                    textDecoration: "none",
+                  }}
+                >
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Vertical right text */}
+            <div
+              style={{
+                position: "absolute",
+                right: 24,
+                top: "50%",
+                transform: "translateY(-50%) rotate(90deg)",
+                transformOrigin: "center",
+                zIndex: 10,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.4em",
+                textTransform: "uppercase",
+                color: "rgba(242,238,230,0.4)",
+                whiteSpace: "nowrap",
+              }}
+            >
+              SİMÜLASYON · 2026
+            </div>
+          </div>
+
+          {/* MASSIVE WORD OVERLAY */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              alignItems: "center",
+              pointerEvents: "none",
+              zIndex: 5,
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "var(--font-fraunces), serif",
+                fontWeight: 600,
+                fontSize: "clamp(60px, 8vw, 140px)",
+                lineHeight: 0.85,
+                letterSpacing: "-0.05em",
+                justifySelf: "end",
+                color: "rgba(26,26,26,0.35)",
+                filter: "brightness(0.6) contrast(1.1)",
+              }}
+            >
+              analist
+            </span>
+            <span
+              style={{
+                fontFamily: "var(--font-fraunces), serif",
+                fontWeight: 600,
+                fontSize: "clamp(60px, 8vw, 140px)",
+                lineHeight: 0.85,
+                letterSpacing: "-0.05em",
+                justifySelf: "start",
+                color: "#FAF8F3",
+              }}
+            >
+              rehberi
+            </span>
+          </div>
         </motion.div>
+
+        {/* Fixed page chrome */}
+        <div
+          style={{
+            position: "fixed",
+            left: 48,
+            bottom: 32,
+            zIndex: 30,
+            fontSize: 10,
+            fontWeight: 700,
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            color: "rgba(242,238,230,0.55)",
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+          }}
+        >
+          Aşağı Kaydır
+          <span
+            style={{
+              width: 1,
+              height: 28,
+              background: "linear-gradient(180deg, rgba(242,238,230,0.55), transparent)",
+            }}
+          />
+        </div>
+        <div className="page-indicator">
+          <span className="now">01</span>
+          <span>—</span>
+          <span>06</span>
+        </div>
       </section>
 
-      {/* ── SEVİYE SİSTEMİ ──────────────────────────────────────────────── */}
-      <section className="border-y border-border-soft bg-background-tint py-32">
-        <div className="mx-auto max-w-7xl px-6">
-          <motion.div className="mb-14" {...fadeUp}>
-            <SectionLabel>SEVİYELER</SectionLabel>
-            <h2 className="font-serif text-display-lg font-semibold text-on-surface">
-              Hangi seviyedesin?
+      {/* ── SECTION 02 — KONSEPT ────────────────────────────────────────── */}
+      <section className="ed-section" id="konsept">
+        <div className="ed-inner">
+          <motion.div {...fadeUp}>
+            <div className="ed-overline">02 · Konsept</div>
+            <h2 className="ed-h2">
+              Soru çözmek değil.
+              <br />
+              Bir <em>gün</em> yaşamak.
+            </h2>
+            <p className="ed-lede">
+              Anlatım yok, video yok, ders yok. Inbox açılır, paydaşlar yazar, saat ilerler. Sen
+              kararı verirsin, simülasyon sonucu çıkartır. Sahada öğrenmeye en yakın hâliyle:
+              yaparak.
+            </p>
+          </motion.div>
+
+          {[
+            {
+              num: "— 01 / Inbox",
+              title: "Sabah açılır,\ngündem zaten dolu",
+              meta: ["~ 25 dk", "Stajyer Seviye"],
+              body: "Hakan Bey'den acil bir mesaj. Elif'ten cevap bekleyen bir requirement. Ahmet'in sprint sorusu. İlk yarım saatte ne yaparsın, neyi sonraya bırakırsın?",
+              href: "/simulasyon",
+              cta: "Devam Et",
+            },
+            {
+              num: "— 02 / Karar",
+              title: "Net cevap yok.\nSen üretirsin.",
+              meta: ["~ 45 dk", "Mid-Level"],
+              body: "Çoktan seçmeli yok. Boş bir editör, bir paydaş, bir deadline. Yazdığın her satır skorlanır — netlik, önceliklendirme, analitik kalite, ton.",
+              href: "/simulasyon",
+              cta: "Devam Et",
+            },
+            {
+              num: "— 03 / Geri Bildirim",
+              title: "Performans,\ndört boyutta",
+              meta: ["~ 60 dk", "Senior Tam"],
+              body: "Radar chart, satır satır feedback, hangi NPC'nin neye nasıl tepki verdiği. Doğru cevap yerine düşünme biçimin değerlendirilir.",
+              href: "/simulasyon",
+              cta: "Devam Et",
+            },
+          ].map((row, i) => (
+            <motion.div
+              key={i}
+              className="scn-row"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.6, delay: i * 0.08, ease: [0.32, 0.72, 0, 1] }}
+            >
+              <div className="scn-left">
+                <div>
+                  <div className="scn-num">{row.num}</div>
+                  <h3 className="scn-title" style={{ whiteSpace: "pre-line" }}>
+                    {row.title}
+                  </h3>
+                </div>
+                <div className="scn-meta">
+                  {row.meta.map((m) => (
+                    <span key={m}>{m}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="scn-right">
+                <p className="scn-body">{row.body}</p>
+                <Link href={row.href} className="scn-cta">
+                  {row.cta} <span className="line" /> →
+                </Link>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── SECTION 03 — SENARYOLAR ─────────────────────────────────────── */}
+      <section className="ed-section dark" id="senaryolar">
+        <div className="ed-inner">
+          <motion.div {...fadeUp}>
+            <div className="ed-overline">03 · Senaryolar</div>
+            <h2 className="ed-h2">
+              Üç sektör.
+              <br />
+              Üç farklı <em>kriz</em>.
             </h2>
           </motion.div>
 
-          <motion.div className="grid gap-6 md:grid-cols-3" {...stagger}>
-            {levels.map((level) => (
-              <motion.div
-                key={level.title}
-                className={`rounded-2xl border bg-white p-8 transition-all duration-200 hover:-translate-y-1 hover:shadow-card-hover ${
-                  level.highlight
-                    ? "border-secondary/30 ring-1 ring-secondary/20"
-                    : "border-border-soft"
-                }`}
-                {...fadeUp}
-              >
-                <div className="mb-6 flex items-center justify-between">
-                  <span
-                    className={`rounded-full px-3 py-1 font-label-caps text-xs tracking-widest ${level.badgeStyle}`}
-                  >
-                    {level.badge}
-                  </span>
-                  {level.recommended && (
-                    <span className="rounded-full bg-secondary/10 px-2 py-1 text-xs font-medium text-secondary-dark">
-                      Önerilen
-                    </span>
-                  )}
+          {[
+            {
+              sector: "— Fintech",
+              title: "TechCorp A.Ş.\nKriz Sabahı",
+              meta: ["Dashboard", "Pressure Event"],
+              img: "radial-gradient(ellipse at 40% 30%, rgba(141,171,148,0.45) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #3D5B44 70%, #4A6B52 100%)",
+              label: "fintech · trading floor",
+            },
+            {
+              sector: "— E-Ticaret",
+              title: "ShopWave\nKampanya Gecesi",
+              meta: ["Conversion", "Stakeholder"],
+              img: "radial-gradient(ellipse at 60% 40%, rgba(224,168,146,0.45) 0%, transparent 60%), linear-gradient(135deg, #2a1810 0%, #3D2A22 70%, #6B4838 100%)",
+              label: "e-ticaret · neon ofis",
+            },
+            {
+              sector: "— Sağlık",
+              title: "MedTrack\nSüreç Aksıyor",
+              meta: ["Süreç", "Koordinasyon"],
+              img: "radial-gradient(ellipse at 50% 50%, rgba(107,138,170,0.4) 0%, transparent 60%), linear-gradient(135deg, #162028 0%, #2A3D50 70%, #4A5560 100%)",
+              label: "sağlık · klinik akış",
+            },
+          ].map((row, i) => (
+            <motion.div
+              key={i}
+              className="scn-row"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-40px" }}
+              transition={{ duration: 0.6, delay: i * 0.08, ease: [0.32, 0.72, 0, 1] }}
+            >
+              <div className="scn-left">
+                <div>
+                  <div className="scn-num" style={{ color: "rgba(242,238,230,0.45)" }}>
+                    {row.sector}
+                  </div>
+                  <h3 className="scn-title" style={{ whiteSpace: "pre-line", color: "#FAF8F3" }}>
+                    {row.title}
+                  </h3>
                 </div>
-                <h3 className="mb-2 font-serif text-h2 font-semibold text-on-surface">
-                  {level.title}
-                </h3>
-                <p className="mb-6 font-sans text-sm leading-relaxed text-on-surface-variant">
-                  {level.description}
+                <div className="scn-meta" style={{ color: "rgba(242,238,230,0.45)" }}>
+                  {row.meta.map((m) => (
+                    <span key={m}>{m}</span>
+                  ))}
+                </div>
+              </div>
+              <div className="scn-right">
+                <div
+                  style={{
+                    flex: 1,
+                    minHeight: 200,
+                    background: row.img,
+                    borderRadius: 2,
+                    position: "relative",
+                    overflow: "hidden",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      bottom: 12,
+                      left: 12,
+                      fontFamily: "monospace",
+                      fontSize: 9,
+                      color: "rgba(255,255,255,0.45)",
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    [ {row.label} placeholder ]
+                  </span>
+                </div>
+                <Link href="/simulasyon" className="scn-cta" style={{ color: "#FAF8F3" }}>
+                  Senaryoyu Aç <span className="line" style={{ background: "#FAF8F3" }} /> →
+                </Link>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
+
+      {/* ── SECTION 04 — KARAKTERLERNipc Strip ─────────────────────────── */}
+      <section className="ed-section" id="karakterler">
+        <div className="ed-inner">
+          <motion.div {...fadeUp}>
+            <div className="ed-overline">04 · Karakterler</div>
+            <h2 className="ed-h2">
+              Gerçek beklentiler,
+              <br />
+              gerçek <em>baskı</em>.
+            </h2>
+            <p className="ed-lede" style={{ marginBottom: 64 }}>
+              Her NPC&apos;nin farklı sabırsızlık eşiği var. Hakan Bey detaydan kaçınır, Elif
+              belirsizliğe tahammül etmez. Onları doğru okumadan günü bitiremezsin.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="npc-strip"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+          >
+            {npcs.map((npc) => (
+              <div key={npc.num} className="npc-cell">
+                <div className="npc-portrait">{npc.initials}</div>
+                <div className="npc-num">{npc.num}</div>
+                <div>
+                  <div className="npc-name">{npc.name}</div>
+                  <div className="npc-role">{npc.role}</div>
+                </div>
+                <div className="npc-quote">{npc.quote}</div>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── SECTION 05 — SEVİYELER ───────────────────────────────────────── */}
+      <section className="ed-section dark" id="seviyeler">
+        <div className="ed-inner">
+          <motion.div {...fadeUp}>
+            <div className="ed-overline">05 · Seviyeler</div>
+            <h2 className="ed-h2">
+              Hangi seviyedesin?
+              <br />
+              <em>Seç, başla.</em>
+            </h2>
+          </motion.div>
+
+          <motion.div
+            style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+          >
+            {[
+              {
+                badge: "01 · Stajyer",
+                title: "Rehberli Deneyim",
+                desc: "Adım adım yönlendirme, çoktan seçmeli kararlar, anlık feedback. İlk kez deneyen için ideal.",
+                time: "~20 dk",
+                features: ["Yapılandırılmış görevler", "Çoktan seçmeli kararlar", "Anlık ipuçları"],
+                accent: false,
+              },
+              {
+                badge: "02 · Mid-Level",
+                title: "Serbest Bırakılmış",
+                desc: "Görevler net, kararlar sana kalmış. Açık uçlu sorular, gerçek yazma alanı. Asıl deneyim burada başlar.",
+                time: "~40 dk",
+                features: [
+                  "Açık uçlu yazma görevleri",
+                  "Zaman baskısı aktif",
+                  "Yorum sonrası feedback",
+                ],
+                accent: true,
+                recommended: true,
+              },
+              {
+                badge: "03 · Senior",
+                title: "Tam Simülasyon",
+                desc: "Pressure event'ler, çelişen paydaş beklentileri, eksik bilgi. Kariyer değerlendirmesine hazır deneyim.",
+                time: "~75 dk",
+                features: [
+                  "Rich text editor",
+                  "Beklenmedik pressure event'ler",
+                  "Radar chart analiz",
+                ],
+                accent: false,
+              },
+            ].map((lv, i) => (
+              <div
+                key={i}
+                style={{
+                  padding: "48px 40px",
+                  borderTop: "1px solid rgba(242,238,230,0.12)",
+                  borderRight: i < 2 ? "1px solid rgba(242,238,230,0.12)" : "none",
+                  background: lv.accent ? "rgba(199,123,92,0.06)" : "transparent",
+                  position: "relative",
+                }}
+              >
+                {lv.recommended && (
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: 20,
+                      right: 24,
+                      fontSize: 9,
+                      fontWeight: 700,
+                      letterSpacing: "0.18em",
+                      textTransform: "uppercase",
+                      background: "var(--terracotta-500)",
+                      color: "#FAF8F3",
+                      padding: "3px 8px",
+                    }}
+                  >
+                    Önerilen
+                  </div>
+                )}
+                <div
+                  style={{
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: "0.18em",
+                    textTransform: "uppercase",
+                    color: lv.accent ? "var(--terracotta-300)" : "rgba(242,238,230,0.5)",
+                    marginBottom: 20,
+                  }}
+                >
+                  {lv.badge}
+                </div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-fraunces), serif",
+                    fontSize: 28,
+                    fontWeight: 600,
+                    letterSpacing: "-0.02em",
+                    color: "#FAF8F3",
+                    marginBottom: 16,
+                  }}
+                >
+                  {lv.title}
+                </div>
+                <p
+                  style={{
+                    fontSize: 14,
+                    lineHeight: 1.65,
+                    color: "rgba(242,238,230,0.65)",
+                    marginBottom: 28,
+                  }}
+                >
+                  {lv.desc}
                 </p>
-                <ul className="mb-8 space-y-2">
-                  {level.features.map((f) => (
-                    <li key={f} className="flex items-center gap-2 text-sm text-on-surface-variant">
-                      <ArrowRight size={13} className="shrink-0 text-primary" />
+                <ul
+                  style={{
+                    listStyle: "none",
+                    padding: 0,
+                    margin: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 10,
+                    marginBottom: 32,
+                  }}
+                >
+                  {lv.features.map((f) => (
+                    <li
+                      key={f}
+                      style={{
+                        fontSize: 13,
+                        color: "rgba(242,238,230,0.55)",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: 16,
+                          height: 1,
+                          background: "var(--terracotta-300)",
+                          flexShrink: 0,
+                        }}
+                      />
                       {f}
                     </li>
                   ))}
                 </ul>
-                <div className="flex items-center justify-between border-t border-border-soft pt-4">
-                  <span className="text-xs text-on-surface-variant">{level.duration}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    borderTop: "1px solid rgba(242,238,230,0.08)",
+                    paddingTop: 20,
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: "monospace",
+                      fontSize: 11,
+                      color: "rgba(242,238,230,0.4)",
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    {lv.time}
+                  </span>
                   <Link
                     href="/simulasyon"
-                    className="text-sm font-semibold text-primary transition-colors hover:text-primary-light"
+                    style={{
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: "0.16em",
+                      textTransform: "uppercase",
+                      color: lv.accent ? "var(--terracotta-300)" : "rgba(242,238,230,0.6)",
+                      textDecoration: "none",
+                    }}
                   >
-                    Bir seviye seç →
+                    Başla →
                   </Link>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </motion.div>
         </div>
       </section>
 
-      {/* ── FELSEFİ ALINTI ──────────────────────────────────────────────── */}
-      <section className="border-b border-border-soft py-32">
-        <motion.div className="reading-column px-6 text-center" {...fadeUp}>
-          <blockquote className="mb-6 font-serif text-display-lg font-semibold italic leading-tight text-on-surface">
-            &ldquo;Doğru cevabı buldurmak değil,{" "}
-            <span className="text-primary">düşünme biçimini ortaya çıkarmak.</span>
-            &rdquo;
-          </blockquote>
-          <p className="font-label-caps text-label-caps uppercase tracking-widest text-on-surface-variant">
-            — Platform felsefemiz
-          </p>
-        </motion.div>
-      </section>
-
-      {/* ── KİMLER İÇİN ─────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-6 py-32">
-        <motion.div className="mb-14" {...fadeUp}>
-          <SectionLabel>KİMLER İÇİN</SectionLabel>
-          <h2 className="font-serif text-display-lg font-semibold text-on-surface">
-            Senin için mi?
-          </h2>
-        </motion.div>
-
-        <motion.div className="grid gap-6 md:grid-cols-3" {...stagger}>
-          {personas.map((p) => (
-            <motion.div
-              key={p.name}
-              className="rounded-2xl border border-border-soft bg-white p-8 transition-all duration-200 hover:-translate-y-1 hover:shadow-card-hover"
-              {...fadeUp}
+      {/* ── MANİFESTO ────────────────────────────────────────────────────── */}
+      <section className="ed-section dark">
+        <div className="ed-inner" style={{ padding: "180px 48px" }}>
+          <motion.div {...fadeUp}>
+            <div className="ed-overline" style={{ color: "var(--terracotta-300)" }}>
+              — Felsefe
+            </div>
+            <blockquote
+              style={{
+                fontFamily: "var(--font-fraunces), serif",
+                fontStyle: "italic",
+                fontSize: "clamp(36px, 5vw, 72px)",
+                lineHeight: 1.05,
+                letterSpacing: "-0.03em",
+                maxWidth: 1100,
+                fontWeight: 500,
+                color: "#FAF8F3",
+              }}
             >
-              <span className="mb-4 block font-label-caps text-label-caps uppercase tracking-widest text-secondary">
-                {p.tag}
-              </span>
-              <h3 className="mb-3 font-serif text-h2 font-semibold text-on-surface">{p.name}</h3>
-              <p className="mb-6 font-sans text-body-md leading-relaxed text-on-surface-variant">
-                {p.description}
-              </p>
-              <Link
-                href="/simulasyon"
-                className="inline-flex items-center gap-1 text-sm font-semibold text-primary transition-all duration-200 hover:gap-3"
-              >
-                Sen de mi böylesin?
-                <ArrowRight size={14} />
-              </Link>
-            </motion.div>
-          ))}
-        </motion.div>
+              &ldquo;Doğru cevabı buldurmak değil,
+              <br />
+              <em style={{ color: "var(--terracotta-300)" }}>düşünme biçimini ortaya çıkarmak.</em>
+              &rdquo;
+            </blockquote>
+            <div
+              style={{
+                marginTop: 48,
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.2em",
+                textTransform: "uppercase",
+                color: "rgba(242,238,230,0.4)",
+              }}
+            >
+              — Platform Manifestosu · 2026
+            </div>
+          </motion.div>
+        </div>
       </section>
 
-      {/* ── SSS ─────────────────────────────────────────────────────────── */}
-      <section id="sss" className="border-y border-border-soft bg-background-tint py-32">
-        <div className="mx-auto max-w-4xl px-6">
-          <motion.div className="mb-14" {...fadeUp}>
-            <SectionLabel>SIKÇA SORULAN</SectionLabel>
-            <h2 className="font-serif text-display-lg font-semibold text-on-surface">
-              Soru işaretlerin varsa
-            </h2>
+      {/* ── SSS ──────────────────────────────────────────────────────────── */}
+      <section className="ed-section" id="sss">
+        <div className="ed-inner">
+          <motion.div {...fadeUp}>
+            <div className="ed-overline">SSS</div>
+            <h2 className="ed-h2">Soru işaretlerin varsa.</h2>
           </motion.div>
 
           <Accordion.Root
@@ -671,23 +881,57 @@ export default function HomePage() {
             collapsible
             value={openFaq}
             onValueChange={setOpenFaq}
-            className="space-y-0"
+            style={{ borderTop: "1px solid rgba(26,26,26,0.12)" }}
           >
             {faqs.map((faq, i) => (
-              <Accordion.Item key={i} value={`faq-${i}`} className="border-b border-border-soft">
-                <Accordion.Trigger className="group flex w-full items-center justify-between py-6 text-left">
-                  <span className="font-sans text-base font-semibold text-on-surface transition-colors group-hover:text-primary">
+              <Accordion.Item
+                key={i}
+                value={`faq-${i}`}
+                style={{ borderBottom: "1px solid rgba(26,26,26,0.12)" }}
+              >
+                <Accordion.Trigger
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    padding: "28px 0",
+                    background: "transparent",
+                    border: "none",
+                    cursor: "pointer",
+                    textAlign: "left",
+                  }}
+                >
+                  <span
+                    style={{
+                      fontFamily: "var(--font-fraunces), serif",
+                      fontSize: 22,
+                      fontWeight: 600,
+                      letterSpacing: "-0.01em",
+                      color: "#1A1A1A",
+                    }}
+                  >
                     {faq.q}
                   </span>
                   <ChevronDown
                     size={18}
-                    className={`shrink-0 text-on-surface-variant transition-transform duration-200 ${
-                      openFaq === `faq-${i}` ? "rotate-180" : ""
-                    }`}
+                    style={{
+                      flexShrink: 0,
+                      color: "rgba(26,26,26,0.5)",
+                      transform: openFaq === `faq-${i}` ? "rotate(180deg)" : "rotate(0deg)",
+                      transition: "transform 0.2s",
+                    }}
                   />
                 </Accordion.Trigger>
                 <Accordion.Content className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-                  <p className="pb-6 font-sans text-body-md leading-relaxed text-on-surface-variant">
+                  <p
+                    style={{
+                      paddingBottom: 28,
+                      fontSize: 16,
+                      lineHeight: 1.7,
+                      color: "rgba(26,26,26,0.65)",
+                    }}
+                  >
                     {faq.a}
                   </p>
                 </Accordion.Content>
@@ -697,52 +941,69 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── FINAL CTA ───────────────────────────────────────────────────── */}
-      <section className="mx-auto max-w-7xl px-6 py-32">
-        <motion.div className="grid items-center gap-12 md:grid-cols-[1fr_1.2fr]" {...fadeUp}>
-          {/* Sol: karanlık panel mockup */}
-          <div className="flex h-64 items-end rounded-2xl bg-primary p-6">
-            <div className="w-full space-y-2">
-              {[90, 70, 55, 40, 80].map((w, i) => (
-                <div
-                  key={i}
-                  className="h-1.5 rounded-full"
-                  style={{
-                    width: `${w}%`,
-                    backgroundColor: i % 2 === 0 ? "#4A6B52" : "#C77B5C",
-                    opacity: 0.6,
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-          {/* Sağ: CTA */}
-          <div>
-            <h2 className="mb-4 font-serif text-display-lg font-semibold text-on-surface">
-              Hazır olduğunu sanıyorsun. <span className="italic text-primary">Kanıtla.</span>
+      {/* ── FINAL CTA ────────────────────────────────────────────────────── */}
+      <section className="ed-section">
+        <div className="ed-inner">
+          <motion.div {...fadeUp}>
+            <div className="ed-overline">06 · Başla</div>
+          </motion.div>
+          <motion.div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 80,
+              alignItems: "end",
+            }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <h2
+              style={{
+                fontFamily: "var(--font-fraunces), serif",
+                fontSize: "clamp(48px, 6vw, 88px)",
+                lineHeight: 0.95,
+                letterSpacing: "-0.035em",
+                fontWeight: 600,
+                color: "#1A1A1A",
+              }}
+            >
+              Hazır olduğunu
+              <br />
+              sanıyorsun.
+              <br />
+              <em style={{ fontStyle: "italic", color: "var(--terracotta-500)" }}>Kanıtla.</em>
             </h2>
-            <p className="mb-8 font-sans text-body-lg leading-relaxed text-on-surface-variant">
-              İş analisti olmak soru sormayı bilmekle başlar. Simülasyona gir, bir gün geçir,
-              sonuçları gör.
-            </p>
-            <div className="flex flex-col gap-4 sm:flex-row">
-              <Link
-                href="/simulasyon"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-8 py-4 font-sans font-semibold text-white transition-colors duration-200 hover:bg-primary-light"
+            <div>
+              <p
+                style={{
+                  fontSize: 16,
+                  lineHeight: 1.7,
+                  color: "rgba(26,26,26,0.65)",
+                  maxWidth: 460,
+                  marginBottom: 32,
+                }}
               >
-                Simülasyona Başla
-                <ArrowRight size={18} />
-              </Link>
-              <Link
-                href="/hakkimizda"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-on-surface/20 px-8 py-4 font-sans font-semibold text-on-surface transition-colors duration-200 hover:bg-background-tint"
-              >
-                Bizi Tanı
-              </Link>
+                İş analisti olmak soru sormayı bilmekle başlar. Simülasyona gir, bir gün geçir,
+                sonuçları gör. İlk senaryo ücretsiz.
+              </p>
+              <div style={{ display: "flex", gap: 24, flexWrap: "wrap", alignItems: "center" }}>
+                <Link href="/simulasyon" className="btn-editorial">
+                  Simülasyona Başla <span>→</span>
+                </Link>
+                <Link
+                  href="/hakkimizda"
+                  className="btn-editorial-ghost"
+                  style={{ color: "#1A1A1A" }}
+                >
+                  Bizi Tanı
+                </Link>
+              </div>
             </div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </section>
-    </div>
+    </>
   );
 }

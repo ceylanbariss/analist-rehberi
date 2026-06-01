@@ -1,103 +1,150 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, Clock, TrendingUp, ArrowRight, Check, FileText } from "lucide-react";
 import { getPublishedScenarioBySlug } from "@/lib/scenarios/firestore";
 import type { PublishedScenario } from "@/lib/scenarios/firestore";
 import type { ScenarioNPC } from "@/types/admin";
 import { getScenario } from "@/lib/scenarios";
 import { allNPCs } from "@/lib/npcs";
 
-// ── Level mapping ─────────────────────────────────────────────────────────
-// URL: stajyer / mid-level / senior → AdminScenario key: stajyer / mid / senior
+// ── Types & config ────────────────────────────────────────────────────────
 
 type LevelKey = "stajyer" | "mid" | "senior";
 
 const LEVEL_CONFIG: Record<
   string,
-  { key: LevelKey; label: string; title: string; detail: string; recommended: boolean }
+  {
+    key: LevelKey;
+    label: string;
+    badge: string;
+    desc: string;
+    color: string;
+    bg: string;
+    bdc: string;
+  }
 > = {
   stajyer: {
     key: "stajyer",
-    label: "STAJYER",
-    title: "Rehberli Deneyim",
-    detail: "Destekli analiz",
-    recommended: false,
+    label: "Stajyer",
+    badge: "★ Stajyer",
+    desc: "Rehberli deneyim, çoktan seçmeli kararlar",
+    color: "#7A9B82",
+    bg: "rgba(74,107,82,.12)",
+    bdc: "rgba(74,107,82,.22)",
   },
   "mid-level": {
     key: "mid",
-    label: "MID-LEVEL",
-    title: "Serbest Cevap",
-    detail: "Kısmi otomasyon",
-    recommended: true,
+    label: "Mid-Level",
+    badge: "●● Mid-Level",
+    desc: "Açık uçlu görevler, zaman baskısı aktif",
+    color: "#D89878",
+    bg: "rgba(196,122,90,.12)",
+    bdc: "rgba(196,122,90,.22)",
   },
   senior: {
     key: "senior",
-    label: "SENIOR",
-    title: "Tam Simülasyon",
-    detail: "Sıfır yönlendirme",
-    recommended: false,
+    label: "Senior",
+    badge: "◆◆◆ Senior",
+    desc: "Tam simülasyon, pressure event'ler aktif",
+    color: "#A0A0EE",
+    bg: "rgba(136,136,238,.1)",
+    bdc: "rgba(136,136,238,.18)",
   },
 };
 
-// ── NPC Card ──────────────────────────────────────────────────────────────
+const SECTOR_COLORS: Record<string, string> = {
+  FİNTECH: "linear-gradient(135deg,#3D5B44,#4A6B52)",
+  "E-TİCARET": "linear-gradient(135deg,#8F4F37,#C47A5A)",
+  SAĞLIK: "linear-gradient(135deg,#3A5A7A,#6B8AAA)",
+  ÜRETİM: "linear-gradient(135deg,#3D5B44,#4A6B52)",
+  LOJİSTİK: "linear-gradient(135deg,#4A5520,#7A9B52)",
+  EĞİTİM: "linear-gradient(135deg,#2D5564,#5A8590)",
+};
 
-function NPCCard({ npc }: { npc: ScenarioNPC }) {
-  const tags = npc.tone
-    ? npc.tone
-        .split(",")
-        .slice(0, 2)
-        .map((t) => t.trim())
-        .filter(Boolean)
-    : [];
+// ── Helpers ───────────────────────────────────────────────────────────────
 
-  return (
-    <div className="flex items-center gap-4 rounded-lg border border-border-soft bg-white p-4 transition-transform hover:scale-[1.01]">
-      <div
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-        style={{ backgroundColor: npc.avatar?.color ?? "#32533B" }}
-      >
-        {npc.avatar?.initials || npc.name.charAt(0).toUpperCase()}
-      </div>
-      <div className="min-w-0">
-        <h4 className="font-sans text-sm font-semibold leading-tight text-on-surface">
-          {npc.name}
-        </h4>
-        <p className="font-sans text-xs uppercase tracking-wide text-on-surface-variant">
-          {npc.role}
-        </p>
-        {tags.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary"
-              >
-                {tag.split(" ")[0]}
-              </span>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ── Derived content helpers ───────────────────────────────────────────────
-
-function getObjectives(scenario: PublishedScenario, levelKey: LevelKey): string[] {
-  const lc = scenario.levels?.[levelKey];
-  if (!lc) return [];
-  const items: string[] = [];
-  if (lc.objective?.trim()) items.push(lc.objective.trim());
-  return items;
-}
-
-function getDeliverables(scenario: PublishedScenario, levelKey: LevelKey): string[] {
-  const lc = scenario.levels?.[levelKey];
-  if (!lc?.deliverable?.title) return [];
-  const items = [lc.deliverable.title];
-  if (lc.deliverable.description?.trim()) items.push(lc.deliverable.description.trim());
-  return items;
+function buildStaticScenario(staticS: ReturnType<typeof getScenario>): PublishedScenario {
+  if (!staticS) throw new Error("not found");
+  const colorMatch = staticS.gradient.match(/from-\[([^\]]+)\]/);
+  const color = colorMatch ? colorMatch[1] : "#32533B";
+  const rangeMatch = staticS.duration.match(/(\d+)[–-](\d+)/);
+  const singleMatch = staticS.duration.match(/(\d+)/);
+  const min = rangeMatch ? parseInt(rangeMatch[1]) : singleMatch ? parseInt(singleMatch[1]) : 30;
+  const max = rangeMatch ? parseInt(rangeMatch[2]) : min;
+  return {
+    id: staticS.id,
+    slug: staticS.id,
+    title: staticS.title,
+    sector: staticS.sector,
+    description: staticS.description,
+    thumbnailColor: color,
+    estimatedDuration: { stajyer: min, mid: Math.round((min + max) / 2), senior: max },
+    company: { name: staticS.company, size: "", description: "" },
+    npcs: staticS.npcIds
+      .map((id) => {
+        const n = allNPCs[id];
+        if (!n) return null;
+        return {
+          id: n.id,
+          name: n.name,
+          role: n.role,
+          personality: n.personality,
+          tone: n.tone,
+          typicalPhrases: n.typical_phrases,
+          systemPrompt: n.system_prompt,
+          avatar: { initials: n.name.slice(0, 2).toUpperCase(), color: "#32533B" },
+        } as ScenarioNPC;
+      })
+      .filter(Boolean) as ScenarioNPC[],
+    levels: {
+      stajyer: {
+        briefing: staticS.brief,
+        objective: staticS.objectives.join("\n"),
+        blocks: [],
+        deliverable: { type: "long_text", title: staticS.deliverables[0] ?? "", description: "" },
+        pressureEvent: {
+          triggerAt: 50,
+          title: "",
+          description: "",
+          npcId: "",
+          timeLimit: 0,
+          options: [],
+        },
+      },
+      mid: {
+        briefing: staticS.brief,
+        objective: staticS.objectives.join("\n"),
+        blocks: [],
+        deliverable: { type: "long_text", title: staticS.deliverables[0] ?? "", description: "" },
+        pressureEvent: {
+          triggerAt: 50,
+          title: "",
+          description: "",
+          npcId: "",
+          timeLimit: 0,
+          options: [],
+        },
+      },
+      senior: {
+        briefing: staticS.brief,
+        objective: staticS.objectives.join("\n"),
+        blocks: [],
+        deliverable: { type: "long_text", title: staticS.deliverables[0] ?? "", description: "" },
+        pressureEvent: {
+          triggerAt: 50,
+          title: "",
+          description: "",
+          npcId: "",
+          timeLimit: 0,
+          options: [],
+        },
+      },
+    },
+    aiConfig: { evaluationPrompt: "", evaluationCriteria: [] },
+    status: "published",
+    version: 1,
+    createdAtMs: 0,
+    difficulty: "orta",
+  } as unknown as PublishedScenario;
 }
 
 // ── Page ─────────────────────────────────────────────────────────────────
@@ -112,259 +159,648 @@ export default async function GirisPage({
   if (!levelConf) return notFound();
 
   let scenario = await getPublishedScenarioBySlug(scenarioId);
-
   if (!scenario) {
     const staticS = getScenario(scenarioId);
     if (!staticS) return notFound();
-    const colorMatch = staticS.gradient.match(/from-\[([^\]]+)\]/);
-    const color = colorMatch ? colorMatch[1] : "#32533B";
-    const rangeMatch = staticS.duration.match(/(\d+)[–-](\d+)/);
-    const singleMatch = staticS.duration.match(/(\d+)/);
-    const min = rangeMatch ? parseInt(rangeMatch[1]) : singleMatch ? parseInt(singleMatch[1]) : 30;
-    const max = rangeMatch ? parseInt(rangeMatch[2]) : min;
-    scenario = {
-      id: staticS.id,
-      slug: staticS.id,
-      title: staticS.title,
-      sector: staticS.sector,
-      description: staticS.description,
-      thumbnailColor: color,
-      estimatedDuration: { stajyer: min, mid: Math.round((min + max) / 2), senior: max },
-      company: { name: staticS.company, size: "", description: "" },
-      npcs: staticS.npcIds
-        .map((id) => {
-          const n = allNPCs[id];
-          if (!n) return null;
-          return {
-            id: n.id,
-            name: n.name,
-            role: n.role,
-            personality: n.personality,
-            tone: n.tone,
-            typicalPhrases: n.typical_phrases,
-            systemPrompt: n.system_prompt,
-            avatar: { initials: n.name.slice(0, 2).toUpperCase(), color: "#32533B" },
-          } as ScenarioNPC;
-        })
-        .filter(Boolean) as ScenarioNPC[],
-      levels: {
-        stajyer: {
-          briefing: staticS.brief,
-          objective: staticS.objectives.join("\n"),
-          blocks: [],
-          deliverable: { type: "long_text", title: staticS.deliverables[0] ?? "", description: "" },
-          pressureEvent: {
-            triggerAt: 50,
-            title: "",
-            description: "",
-            npcId: "",
-            timeLimit: 0,
-            options: [],
-          },
-        },
-        mid: {
-          briefing: staticS.brief,
-          objective: staticS.objectives.join("\n"),
-          blocks: [],
-          deliverable: { type: "long_text", title: staticS.deliverables[0] ?? "", description: "" },
-          pressureEvent: {
-            triggerAt: 50,
-            title: "",
-            description: "",
-            npcId: "",
-            timeLimit: 0,
-            options: [],
-          },
-        },
-        senior: {
-          briefing: staticS.brief,
-          objective: staticS.objectives.join("\n"),
-          blocks: [],
-          deliverable: { type: "long_text", title: staticS.deliverables[0] ?? "", description: "" },
-          pressureEvent: {
-            triggerAt: 50,
-            title: "",
-            description: "",
-            npcId: "",
-            timeLimit: 0,
-            options: [],
-          },
-        },
-      },
-      aiConfig: { evaluationPrompt: "", evaluationCriteria: [] },
-      status: "published",
-      version: 1,
-      createdAtMs: 0,
-      difficulty: "orta",
-    } as unknown as PublishedScenario;
+    scenario = buildStaticScenario(staticS);
   }
 
   const levelKey = levelConf.key;
   const levelContent = scenario.levels?.[levelKey];
-  const objectives = getObjectives(scenario, levelKey);
-  const deliverables = getDeliverables(scenario, levelKey);
   const duration = scenario.estimatedDuration[levelKey];
   const brief = levelContent?.briefing?.trim() || scenario.description || "";
-  const npcs: ScenarioNPC[] = scenario.npcs ?? [];
+  const npcs: ScenarioNPC[] = (scenario.npcs ?? []).slice(0, 4);
+  const objective = levelContent?.objective?.trim() || "";
 
   return (
-    <div className="min-h-screen bg-background-tint">
-      {/* ── HERO ──────────────────────────────────────────────────────── */}
-      <section className="px-6 pb-12 pt-16">
-        <div className="mx-auto max-w-7xl">
-          <nav className="mb-8 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
-            <Link href="/simulasyon" className="transition-colors hover:text-primary">
-              Simülasyon
-            </Link>
-            <ChevronRight size={14} />
-            <Link
-              href={`/simulasyon/${scenarioId}/seviye`}
-              className="transition-colors hover:text-primary"
+    <div
+      style={{
+        position: "relative",
+        zIndex: 1,
+        minHeight: "100vh",
+        display: "grid",
+        gridTemplateColumns: "1fr 1fr",
+        paddingTop: 72 /* space for fixed navbar */,
+      }}
+    >
+      {/* ── LEFT — CINEMATIC VISUAL ─────────────────────────────────────── */}
+      <div
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          background: "#050A07",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "flex-end",
+          padding: "56px",
+          minHeight: "calc(100vh - 72px)",
+        }}
+      >
+        {/* Atmospheric gradient */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            background:
+              "radial-gradient(ellipse 80% 60% at 30% 40%, rgba(74,107,82,.12) 0%, transparent 65%), radial-gradient(ellipse 60% 80% at 70% 20%, rgba(196,122,90,.08) 0%, transparent 60%), linear-gradient(160deg, #050A07 0%, #0A1510 40%, #060C08 100%)",
+          }}
+        />
+
+        {/* Grid lines */}
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage:
+              "repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,.018) 60px, rgba(255,255,255,.018) 61px), repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,.018) 60px, rgba(255,255,255,.018) 61px)",
+          }}
+        />
+
+        {/* Scenario badge - top left */}
+        <div
+          style={{
+            position: "absolute",
+            top: 28,
+            left: 28,
+            zIndex: 3,
+            background: "rgba(255,255,255,.06)",
+            border: "1px solid rgba(242,237,228,.14)",
+            borderRadius: 8,
+            padding: "8px 14px",
+            display: "flex",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <span
+            style={{
+              width: 6,
+              height: 6,
+              borderRadius: "50%",
+              background: "#C47A5A",
+              animation: "blink 1.5s infinite",
+              flexShrink: 0,
+            }}
+          />
+          <span
+            style={{
+              fontSize: 11,
+              fontWeight: 600,
+              color: "rgba(242,237,228,.8)",
+              letterSpacing: ".02em",
+            }}
+          >
+            {scenario.company?.name || scenario.sector}
+          </span>
+          <span style={{ color: "rgba(242,237,228,.2)" }}>·</span>
+          <span
+            style={{
+              fontSize: 11,
+              color: "#D89878",
+              fontFamily: "monospace",
+              letterSpacing: ".02em",
+            }}
+          >
+            {levelConf.badge}
+          </span>
+        </div>
+
+        {/* Floating desk elements */}
+
+        {/* Monitor mockup */}
+        <div
+          style={{
+            position: "absolute",
+            top: "12%",
+            left: "8%",
+            width: "42%",
+            background: "rgba(17,24,20,1)",
+            border: "1px solid rgba(242,237,228,.14)",
+            borderRadius: 10,
+            overflow: "hidden",
+            boxShadow: "0 20px 60px rgba(0,0,0,.6)",
+          }}
+        >
+          <div
+            style={{
+              height: 28,
+              background: "rgba(255,255,255,.04)",
+              borderBottom: "1px solid rgba(242,237,228,.08)",
+              display: "flex",
+              alignItems: "center",
+              padding: "0 10px",
+              gap: 5,
+            }}
+          >
+            {["#FF5F57", "#FFBD2E", "#28CA41"].map((c) => (
+              <span key={c} style={{ width: 7, height: 7, borderRadius: "50%", background: c }} />
+            ))}
+          </div>
+          <div
+            style={{
+              padding: "12px",
+              display: "grid",
+              gridTemplateColumns: "60px 1fr",
+              gap: 8,
+              height: 80,
+            }}
+          >
+            <div
+              style={{
+                background: "rgba(255,255,255,.03)",
+                borderRadius: 4,
+                display: "flex",
+                flexDirection: "column",
+                gap: 4,
+                padding: "6px 5px",
+              }}
             >
-              {scenario.sector}
-            </Link>
-            <ChevronRight size={14} />
-            <span className="font-bold text-primary">Giriş</span>
-          </nav>
-
-          <div className="flex flex-col items-end gap-12 md:flex-row">
-            <div className="md:w-3/5">
-              <p className="mb-4 font-sans text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-                {duration} dakika — {scenario.company?.name || scenario.sector}
-              </p>
-              <h1 className="mb-6 font-serif text-display-lg font-semibold leading-tight text-on-surface">
-                Ofise hoş geldin.
-              </h1>
-              {brief && (
-                <p className="max-w-xl font-serif text-body-lg italic leading-relaxed text-on-surface-variant">
-                  {brief}
-                </p>
-              )}
+              {[false, true, false, false].map((active, i) => (
+                <div
+                  key={i}
+                  style={{
+                    height: 8,
+                    background: active ? "rgba(196,122,90,.25)" : "rgba(255,255,255,.06)",
+                    borderRadius: 2,
+                    borderLeft: active ? "2px solid #C47A5A" : "none",
+                  }}
+                />
+              ))}
             </div>
-
-            {/* Visual block */}
-            <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-lg md:aspect-[4/5] md:w-2/5">
+            <div style={{ display: "flex", flexDirection: "column", gap: 5, padding: "4px" }}>
               <div
-                className="absolute inset-0"
+                style={{ height: 7, width: 50, background: "rgba(196,122,90,.2)", borderRadius: 3 }}
+              />
+              <div
                 style={{
-                  background: `linear-gradient(135deg, ${scenario.thumbnailColor}cc, ${scenario.thumbnailColor})`,
+                  height: 9,
+                  width: "80%",
+                  background: "rgba(255,255,255,.08)",
+                  borderRadius: 3,
                 }}
               />
-              <div className="pointer-events-none absolute inset-0 flex select-none items-center justify-center opacity-10">
-                <span className="font-serif text-[140px] font-black italic leading-none text-white">
-                  {scenario.sector.charAt(0)}
-                </span>
-              </div>
-              <div className="absolute bottom-6 left-6 right-6">
-                <p className="mb-1 font-sans text-xs uppercase tracking-[0.2em] text-white/50">
-                  {scenario.sector}
-                </p>
-                <p className="font-serif text-lg font-semibold italic leading-snug text-white">
-                  {scenario.title}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── BENTO ─────────────────────────────────────────────────────── */}
-      <section className="px-6 pb-20">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 md:grid-cols-3">
-          {/* Brief Box — 2 cols */}
-          <div className="flex flex-col justify-between rounded-xl border border-border-soft bg-white p-8 shadow-sm md:col-span-2">
-            <div>
-              <div className="mb-8 flex items-center gap-3">
-                <FileText size={24} className="text-primary" />
-                <h2 className="font-serif text-h2 font-semibold italic text-on-surface">
-                  Günlük Görev Özeti
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 gap-10 sm:grid-cols-2">
-                {/* Objectives */}
-                {objectives.length > 0 && (
-                  <div>
-                    <h3 className="mb-4 font-sans text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-                      TEMEL HEDEFLER
-                    </h3>
-                    <ul className="space-y-4">
-                      {objectives.map((obj, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                          <Check size={16} className="mt-0.5 shrink-0 text-primary" />
-                          <p className="font-sans text-sm leading-relaxed text-on-surface-variant">
-                            {obj}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Deliverables */}
-                {deliverables.length > 0 && (
-                  <div>
-                    <h3 className="mb-4 font-sans text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-                      BEKLENEN ÇIKTILAR
-                    </h3>
-                    <ul className="space-y-4">
-                      {deliverables.map((del, i) => (
-                        <li key={i} className="flex items-start gap-3">
-                          <FileText size={16} className="mt-0.5 shrink-0 text-primary" />
-                          <p className="font-sans text-sm leading-relaxed text-on-surface-variant">
-                            {del}
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-border-soft pt-8 sm:flex-row sm:items-center">
-              <div className="flex flex-wrap gap-6">
-                <div className="flex items-center gap-2 text-on-surface-variant">
-                  <Clock size={18} />
-                  <span className="font-sans text-xs font-semibold uppercase tracking-widest">
-                    Tahmini Süre: ~{duration} dakika
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 text-on-surface-variant">
-                  <TrendingUp size={18} />
-                  <span className="font-sans text-xs font-semibold uppercase tracking-widest">
-                    {levelConf.label}
-                  </span>
-                </div>
-              </div>
-
-              <Link
-                href={`/simulasyon/${scenarioId}/${levelId}/calis`}
-                className="group flex items-center gap-2 rounded-lg bg-primary px-8 py-4 font-serif text-lg font-semibold italic text-white transition-colors duration-200 hover:gap-4 hover:bg-primary-light"
-              >
-                Güne Başla
-                <ArrowRight size={20} />
-              </Link>
-            </div>
-          </div>
-
-          {/* NPC Panel — 1 col */}
-          {npcs.length > 0 && (
-            <div className="flex flex-col overflow-hidden rounded-xl border border-border-soft bg-background-tint shadow-sm">
-              <div className="border-b border-border-soft bg-white/50 p-6">
-                <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-                  EKİP ÜYELERİ
-                </h3>
-              </div>
-              <div className="flex-1 space-y-3 p-4">
-                {npcs.map((npc) => (
-                  <NPCCard key={npc.id} npc={npc} />
+              <div style={{ display: "flex", flexDirection: "column", gap: 3, marginTop: 4 }}>
+                {["90%", "72%", "56%"].map((w, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      height: 4,
+                      width: w,
+                      background: "rgba(255,255,255,.05)",
+                      borderRadius: 2,
+                    }}
+                  />
                 ))}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Notepad */}
+        <div
+          style={{
+            position: "absolute",
+            top: "40%",
+            right: "6%",
+            width: "28%",
+            background: "rgba(196,122,90,.06)",
+            border: "1px solid rgba(196,122,90,.15)",
+            borderRadius: 8,
+            padding: "14px",
+            boxShadow: "0 8px 24px rgba(0,0,0,.4)",
+          }}
+        >
+          <div
+            style={{
+              fontSize: 8,
+              fontWeight: 700,
+              letterSpacing: ".08em",
+              textTransform: "uppercase",
+              color: "#D89878",
+              marginBottom: 8,
+            }}
+          >
+            Görev Notları
+          </div>
+          {[100, 100, 60].map((w, i) => (
+            <div
+              key={i}
+              style={{
+                height: 4,
+                width: `${w}%`,
+                background: "rgba(196,122,90,.12)",
+                borderRadius: 2,
+                marginBottom: 5,
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Clock */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: "30%",
+            left: "6%",
+            background: "rgba(255,255,255,.04)",
+            border: "1px solid rgba(242,237,228,.14)",
+            borderRadius: 8,
+            padding: "12px 16px",
+          }}
+        >
+          <div
+            style={{
+              fontFamily: "var(--font-fraunces), serif",
+              fontSize: 28,
+              fontWeight: 700,
+              color: "#F2EDE4",
+              letterSpacing: "-.02em",
+              lineHeight: 1,
+            }}
+          >
+            09:00
+          </div>
+          <div
+            style={{
+              fontSize: 9,
+              fontFamily: "monospace",
+              color: "rgba(242,237,228,.35)",
+              marginTop: 3,
+            }}
+          >
+            Pazartesi, Haziran
+          </div>
+        </div>
+
+        {/* Alert */}
+        <div
+          style={{
+            position: "absolute",
+            top: "30%",
+            right: "4%",
+            width: "32%",
+            background: "rgba(196,122,90,.08)",
+            border: "1px solid rgba(196,122,90,.2)",
+            borderRadius: 8,
+            padding: "10px 12px",
+          }}
+        >
+          <div
+            style={{
+              fontSize: 8,
+              fontWeight: 700,
+              letterSpacing: ".1em",
+              textTransform: "uppercase",
+              color: "#C47A5A",
+              marginBottom: 5,
+              display: "flex",
+              alignItems: "center",
+              gap: 5,
+            }}
+          >
+            <span
+              style={{
+                width: 5,
+                height: 5,
+                borderRadius: "50%",
+                background: "#C47A5A",
+                flexShrink: 0,
+              }}
+            />
+            YENİ MESAJ
+          </div>
+          <div style={{ fontSize: 9, color: "#D89878", lineHeight: "15px" }}>
+            Paydaşlar seni bekliyor...
+          </div>
+        </div>
+
+        {/* Bottom overlay */}
+        <div
+          style={{
+            position: "absolute",
+            bottom: 0,
+            left: 0,
+            right: 0,
+            height: "50%",
+            background: "linear-gradient(to top, rgba(5,10,7,.95) 0%, transparent 100%)",
+          }}
+        />
+
+        {/* Bottom text content */}
+        <div style={{ position: "relative", zIndex: 2 }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: ".14em",
+              textTransform: "uppercase",
+              color: "#C47A5A",
+              marginBottom: 12,
+            }}
+          >
+            <span style={{ width: 20, height: 1, background: "#C47A5A" }} />
+            {scenario.sector} Senaryosu
+          </div>
+          <h2
+            style={{
+              fontFamily: "var(--font-fraunces), serif",
+              fontSize: "clamp(24px, 3vw, 40px)",
+              fontWeight: 700,
+              letterSpacing: "-.03em",
+              color: "#F2EDE4",
+              lineHeight: 1.08,
+              marginBottom: 10,
+            }}
+          >
+            {scenario.company?.name || scenario.sector} ofisine
+            <br />
+            hoş geldin.
+          </h2>
+          <p
+            style={{
+              fontSize: 14,
+              color: "rgba(242,237,228,.55)",
+              lineHeight: "22px",
+              maxWidth: 360,
+            }}
+          >
+            {objective || "Inbox dolu, saat 09:00, paydaşlar seni bekliyor."}
+          </p>
+        </div>
+      </div>
+
+      {/* ── RIGHT — CONTENT ─────────────────────────────────────────────── */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          padding: "64px 72px",
+          background: "#111814",
+          borderLeft: "1px solid rgba(242,237,228,.08)",
+          overflowY: "auto",
+          minHeight: "calc(100vh - 72px)",
+        }}
+      >
+        {/* Top nav */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 48,
+          }}
+        >
+          <Link
+            href={`/simulasyon/${scenarioId}/seviye`}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 7,
+              fontSize: 13,
+              color: "rgba(242,237,228,.4)",
+              textDecoration: "none",
+            }}
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M13 8H3M7 4l-4 4 4 4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Senaryo Seçimine Dön
+          </Link>
+          <div
+            style={{
+              fontFamily: "var(--font-fraunces), serif",
+              fontSize: 15,
+              fontWeight: 700,
+              color: "rgba(242,237,228,.4)",
+              letterSpacing: "-.02em",
+            }}
+          >
+            Analistin<span style={{ color: "#C47A5A" }}>İşGünü</span>
+          </div>
+        </div>
+
+        {/* Step label */}
+        <div
+          style={{
+            fontFamily: "monospace",
+            fontSize: 10,
+            color: "rgba(242,237,228,.35)",
+            letterSpacing: ".08em",
+            textTransform: "uppercase",
+            marginBottom: 20,
+          }}
+        >
+          {scenario.sector} · {levelConf.label.toUpperCase()}
+        </div>
+
+        {/* Day/time */}
+        <div
+          style={{
+            fontFamily: "var(--font-fraunces), serif",
+            fontSize: "clamp(24px, 3.2vw, 44px)",
+            fontWeight: 700,
+            letterSpacing: "-.03em",
+            color: "#F2EDE4",
+            lineHeight: 1.0,
+            marginBottom: 8,
+          }}
+        >
+          Pazartesi, 09:00
+        </div>
+
+        {/* Italic welcome */}
+        <div
+          style={{
+            fontFamily: "var(--font-fraunces), serif",
+            fontSize: "clamp(18px, 2.2vw, 28px)",
+            fontWeight: 500,
+            fontStyle: "italic",
+            color: "#D89878",
+            letterSpacing: "-.02em",
+            marginBottom: 28,
+          }}
+        >
+          &ldquo;{scenario.company?.name || scenario.sector} ofisine hoş geldin.&rdquo;
+        </div>
+
+        {/* Divider */}
+        <div style={{ width: 48, height: 1, background: "#C47A5A", marginBottom: 28 }} />
+
+        {/* Brief */}
+        <div style={{ marginBottom: 28 }}>
+          <p
+            style={{
+              fontSize: 15,
+              lineHeight: "25px",
+              color: "rgba(242,237,228,.6)",
+              marginBottom: 12,
+            }}
+          >
+            {brief.slice(0, Math.ceil(brief.length / 2))}
+          </p>
+          {brief.length > 100 && (
+            <p style={{ fontSize: 15, lineHeight: "25px", color: "rgba(242,237,228,.6)" }}>
+              {brief.slice(Math.ceil(brief.length / 2))}
+            </p>
           )}
         </div>
-      </section>
+
+        {/* NPC grid */}
+        {npcs.length > 0 && (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(2, 1fr)",
+              gap: 10,
+              marginBottom: 28,
+            }}
+          >
+            {npcs.map((npc) => {
+              const avatarBg =
+                SECTOR_COLORS[scenario.sector] ?? "linear-gradient(135deg,#3D5B44,#4A6B52)";
+              return (
+                <div
+                  key={npc.id}
+                  style={{
+                    background: "rgba(255,255,255,.04)",
+                    border: "1px solid rgba(242,237,228,.08)",
+                    borderRadius: 10,
+                    padding: "12px 14px",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 10,
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: "50%",
+                      background: avatarBg,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: "#fff",
+                      flexShrink: 0,
+                    }}
+                  >
+                    {npc.avatar?.initials || npc.name.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: "#F2EDE4", lineHeight: 1 }}>
+                      {npc.name}
+                    </div>
+                    <div style={{ fontSize: 10, color: "rgba(242,237,228,.4)", marginTop: 2 }}>
+                      {npc.role}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Level badge */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
+          <div
+            style={{
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: ".06em",
+              textTransform: "uppercase",
+              padding: "5px 12px",
+              borderRadius: 99,
+              border: "1px solid",
+              background: levelConf.bg,
+              color: levelConf.color,
+              borderColor: levelConf.bdc,
+            }}
+          >
+            {levelConf.badge}
+          </div>
+          <span style={{ fontSize: 13, color: "rgba(242,237,228,.4)" }}>{levelConf.desc}</span>
+        </div>
+
+        {/* CTA */}
+        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+          <Link
+            href={`/simulasyon/${scenarioId}/${levelId}/calis`}
+            style={{
+              height: 52,
+              padding: "0 32px",
+              borderRadius: 8,
+              background: "#4A6B52",
+              color: "#fff",
+              fontSize: 15,
+              fontWeight: 500,
+              border: "none",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 10,
+              textDecoration: "none",
+            }}
+          >
+            Güne Başla
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M3 8h10M9 4l4 4-4 4"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </Link>
+          <Link
+            href={`/simulasyon/${scenarioId}/seviye`}
+            style={{
+              height: 52,
+              padding: "0 20px",
+              borderRadius: 8,
+              background: "transparent",
+              border: "1px solid rgba(242,237,228,.14)",
+              color: "rgba(242,237,228,.45)",
+              fontSize: 14,
+              fontWeight: 500,
+              display: "inline-flex",
+              alignItems: "center",
+              textDecoration: "none",
+            }}
+          >
+            Seviyeyi Değiştir
+          </Link>
+        </div>
+
+        {/* Duration note */}
+        <div
+          style={{
+            marginTop: 20,
+            fontFamily: "monospace",
+            fontSize: 11,
+            color: "rgba(242,237,228,.25)",
+            letterSpacing: ".06em",
+          }}
+        >
+          Tahmini süre: ~{duration} dakika
+        </div>
+      </div>
+
+      {/* Keyframes for blink animation */}
+      <style>{`
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+      `}</style>
     </div>
   );
 }

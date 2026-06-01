@@ -1,67 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { Quote } from "lucide-react";
 import { useState } from "react";
 
 const fadeUp = {
-  initial: { opacity: 0, y: 24 },
+  initial: { opacity: 0, y: 20 },
   whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
+  viewport: { once: true, margin: "-40px" },
   transition: { duration: 0.6, ease: [0.32, 0.72, 0, 1] as number[] },
 };
-
-const timeline = [
-  {
-    date: "MART 2025",
-    title: "Fikir Doğuyor",
-    desc: "Eğitimde ezberci yaklaşımı yıkmak adına ilk simülasyon motorumuzun temellerini attık.",
-    align: "left" as const,
-  },
-  {
-    date: "EYLÜL 2025",
-    title: "Pilot Sektörler",
-    desc: "Bankacılık ve Teknoloji sektörleri için ilk 10 senaryo yayınlandı ve 1.000 analist adayıyla test edildi.",
-    align: "right" as const,
-  },
-  {
-    date: "OCAK 2026",
-    title: "Yapay Zeka Entegrasyonu",
-    desc: "Geri bildirim sistemimiz, adayların kararlarını etik ve stratejik açılardan değerlendiren bir yapay zeka ile güçlendi.",
-    align: "left" as const,
-  },
-  {
-    date: "MART 2026",
-    title: "Küresel Erişim",
-    desc: "Analistin İş Günü platformu, 5 dilde tüm dünyaya açılarak analist adaylarının global standardı haline geldi.",
-    align: "right" as const,
-  },
-];
-
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const team = [
-  {
-    name: "Barış Ceylan",
-    role: "KURUCU VE ÜRETİM LİDERİ",
-    bio: "15 yıllık strateji ve analiz tecrübesini platformun kalbine yerleştiriyor.",
-    initials: "BC",
-    gradient: "from-[#1B3A2D] to-[#2D5A3D]",
-  },
-  {
-    name: "İsmail Tayşi",
-    role: "TEKNOLOJİ DİREKTÖRÜ",
-    bio: "Simülasyon motorunun arkasındaki kompleks algoritmaların mimarı.",
-    initials: "İT",
-    gradient: "from-[#232924] to-[#32533B]",
-  },
-  {
-    name: "Yaren Yurdakul",
-    role: "DENEYİM TASARIMCISI",
-    bio: "Adayların simülasyonda geçirdiği her dakikanın akıcı ve anlamlı olmasını sağlıyor.",
-    initials: "YY",
-    gradient: "from-[#2D3A2E] to-[#4A6B52]",
-  },
-];
 
 export default function HakkimizdaPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -73,238 +21,559 @@ export default function HakkimizdaPage() {
   }
 
   return (
-    <div className="bg-background-warm">
-      {/* ── HERO ──────────────────────────────────────────────────────── */}
-      <header className="mx-auto max-w-7xl px-6 pb-24 pt-20 text-center">
-        <motion.div {...fadeUp}>
-          <span className="mb-6 block font-sans text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-            HİKAYEMİZ
-          </span>
-          <h1 className="mx-auto mb-16 max-w-4xl font-serif text-display-lg font-semibold italic leading-tight text-on-surface">
-            İş analisti olmak, sınava girmek değil.
-            <br />
-            Bir gün geçirmek.
-          </h1>
-        </motion.div>
-
-        <motion.div
-          className="relative mx-auto h-[360px] w-full max-w-5xl select-none overflow-hidden rounded-xl md:h-[480px]"
+    <>
+      {/* ── ARTICLE HERO ─────────────────────────────────────────────────── */}
+      <section
+        style={{
+          position: "relative",
+          zIndex: 1,
+          padding: "140px 48px 80px",
+          maxWidth: 1320,
+          margin: "0 auto",
+          color: "#FAF8F3",
+        }}
+      >
+        {/* Breadcrumb */}
+        <div
           style={{
-            background: "linear-gradient(135deg, #1B3A2D 0%, #32533B 55%, #232924 100%)",
+            display: "flex",
+            alignItems: "center",
+            gap: 14,
+            fontFamily: "monospace",
+            fontSize: 11,
+            color: "rgba(242,238,230,0.5)",
+            letterSpacing: "0.06em",
+            marginBottom: 40,
+          }}
+        >
+          <Link href="/" style={{ color: "inherit", textDecoration: "none" }}>
+            Anasayfa
+          </Link>
+          <span style={{ color: "rgba(242,238,230,0.25)" }}>/</span>
+          <span style={{ color: "#FAF8F3" }}>Hakkımızda</span>
+        </div>
+
+        {/* Hero grid */}
+        <motion.div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "1fr 1fr",
+            gap: 64,
+            alignItems: "end",
           }}
           {...fadeUp}
         >
-          <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-10 font-sans text-[10px] uppercase tracking-[0.25em] text-white/15">
-            <div className="flex flex-wrap gap-8">
-              <span>Requirements Doc</span>
-              <span>Stakeholder Interview</span>
-              <span>User Story Mapping</span>
-            </div>
-            <div className="flex flex-wrap justify-end gap-8">
-              <span>Sprint Retrospective</span>
-              <span>Gap Analysis</span>
-              <span>Process Flow</span>
-            </div>
-          </div>
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="text-center text-white">
-              <p className="mb-3 font-serif text-3xl font-semibold italic md:text-5xl">
-                Bir günün içinde
-              </p>
-              <p className="font-sans text-xs uppercase tracking-[0.35em] text-white/50">
-                iş analistinin gerçek dünyası
-              </p>
-            </div>
-          </div>
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-black/20 to-transparent" />
-        </motion.div>
-      </header>
-
-      {/* ── MİSYON ────────────────────────────────────────────────────── */}
-      <section className="reading-column mb-32 px-6">
-        <motion.div className="space-y-7" {...fadeUp}>
-          <p className="font-sans text-body-lg leading-relaxed text-on-surface">
-            İş analistliği dünyasına adım atmak isteyen herkes için en büyük engel, teorik bilginin
-            pratik hayatla buluşamamasıydı. Biz, Analistin İş Günü olarak, bu boşluğu kapatmak için
-            yola çıktık. Amacımız sadece öğretmek değil, yaşatmak.
-          </p>
-          <p className="font-sans text-body-lg leading-relaxed text-on-surface">
-            Gerçek senaryolar, kriz anları ve belirsizliklerle dolu simülasyonlarımızla, adayların
-            sadece yetkinliklerini değil, bir günün stresini ve heyecanını da deneyimlemelerini
-            sağlıyoruz.
-          </p>
-          <p className="font-sans text-body-lg leading-relaxed text-on-surface">
-            Çünkü iyi bir iş analisti; doğru cevabı ezberleyen değil, doğru soruyu soran,
-            belirsizlikte yön bulan, paydaşlarla köprü kuran kişidir. Bu beceri ancak deneyimle
-            kazanılır.
-          </p>
+          <h1
+            style={{
+              fontFamily: "var(--font-fraunces), serif",
+              fontSize: "clamp(44px, 6vw, 88px)",
+              lineHeight: 0.95,
+              letterSpacing: "-0.04em",
+              fontWeight: 600,
+              color: "#FAF8F3",
+            }}
+          >
+            İş analisti olmak,
+            <br />
+            sınava girmek değil.
+            <br />
+            Bir <em style={{ fontStyle: "italic", color: "var(--terracotta-300)" }}>gün</em>{" "}
+            geçirmek.
+          </h1>
         </motion.div>
       </section>
 
-      {/* ── ALINTI ────────────────────────────────────────────────────── */}
-      <section className="mb-32 bg-background-tint py-24">
-        <motion.div className="reading-column px-6 text-center" {...fadeUp}>
-          <Quote size={40} className="mx-auto mb-6 text-primary opacity-25" />
-          <blockquote className="font-serif text-h1 font-semibold italic leading-tight text-primary">
-            &ldquo;Doğru cevabı buldurmak değil, düşünme biçimini ortaya çıkarmak.&rdquo;
-          </blockquote>
-        </motion.div>
-      </section>
-
-      {/* ── TİMELİNE ──────────────────────────────────────────────────── */}
-      <section className="mx-auto mb-32 max-w-3xl px-6">
-        <motion.h2
-          className="mb-16 text-center font-serif text-h2 font-semibold italic"
+      {/* ── FEATURED IMAGE ──────────────────────────────────────────────── */}
+      <div
+        style={{
+          position: "relative",
+          zIndex: 1,
+          maxWidth: 1320,
+          margin: "0 auto",
+          padding: "0 48px 100px",
+        }}
+      >
+        <motion.div
+          style={{
+            width: "100%",
+            aspectRatio: "21 / 9",
+            background:
+              "radial-gradient(ellipse at 40% 50%, rgba(74,107,82,0.4) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #2F4636 60%, #4A6B52 100%)",
+            position: "relative",
+            overflow: "hidden",
+          }}
           {...fadeUp}
         >
-          Yolculuğumuz
-        </motion.h2>
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: "linear-gradient(180deg, rgba(14,19,17,0.1) 0%, rgba(14,19,17,0.5) 100%)",
+            }}
+          />
+          <span
+            style={{
+              position: "absolute",
+              bottom: 16,
+              left: 16,
+              fontFamily: "monospace",
+              fontSize: 10,
+              color: "rgba(255,255,255,0.45)",
+              letterSpacing: "0.06em",
+              zIndex: 1,
+            }}
+          >
+            [ kurucu masası · 2026 ]
+          </span>
+        </motion.div>
+      </div>
 
-        <div className="relative">
-          {/* center line — desktop */}
-          <div className="absolute bottom-0 left-1/2 top-0 hidden w-px -translate-x-1/2 bg-border-soft md:block" />
-          {/* left line — mobile */}
-          <div className="absolute bottom-0 left-3 top-0 w-px bg-border-soft md:hidden" />
-
-          <div className="space-y-16">
-            {timeline.map((item, i) => (
-              <motion.div
-                key={item.date}
-                className="relative md:grid md:grid-cols-2 md:gap-16"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{
-                  duration: 0.5,
-                  delay: i * 0.05,
-                  ease: [0.32, 0.72, 0, 1] as number[],
-                }}
-              >
-                {/* dot */}
-                <div className="absolute left-3 top-2 z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-primary ring-4 ring-background-warm md:left-1/2" />
-
-                {item.align === "left" ? (
-                  <>
-                    <div className="pl-10 md:pl-0 md:text-right">
-                      <time className="mb-2 block font-sans text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-                        {item.date}
-                      </time>
-                      <h3 className="mb-2 font-serif text-h2 font-semibold italic text-on-surface">
-                        {item.title}
-                      </h3>
-                      <p className="font-sans text-sm leading-relaxed text-on-surface-variant">
-                        {item.desc}
-                      </p>
-                    </div>
-                    <div className="hidden md:block" />
-                  </>
-                ) : (
-                  <>
-                    <div className="hidden md:block" />
-                    <div className="pl-10 md:pl-0">
-                      <time className="mb-2 block font-sans text-xs font-semibold uppercase tracking-[0.2em] text-secondary">
-                        {item.date}
-                      </time>
-                      <h3 className="mb-2 font-serif text-h2 font-semibold italic text-on-surface">
-                        {item.title}
-                      </h3>
-                      <p className="font-sans text-sm leading-relaxed text-on-surface-variant">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </>
-                )}
-              </motion.div>
-            ))}
+      {/* ── SECTION 01 — MİSYON ─────────────────────────────────────────── */}
+      <section className="ed-art-section">
+        <div className="ed-art-inner">
+          <div className="ed-art-num">01</div>
+          <div className="ed-art-body">
+            <motion.div className="ed-art-eyebrow" {...fadeUp}>
+              Misyon
+            </motion.div>
+            <motion.h2 className="ed-art-h2" {...fadeUp}>
+              Tohum, bir <em>mülakat dönüşünde</em> atıldı.
+            </motion.h2>
+            <motion.div {...fadeUp}>
+              <p>
+                Bir arkadaşım mülakattan döndü.{" "}
+                <strong>&ldquo;Tüm kavramları biliyordum,&rdquo;</strong> dedi, &ldquo;ama o soru
+                gelince donup kaldım: &lsquo;Bir iş gününüzü anlatın.&rsquo;&rdquo; Hazırlıksızdı —
+                çünkü hiç yaşamamıştı.
+              </p>
+              <p>
+                İşte o an bu platformun tohumu atıldı. İş analisti olmayı öğretmek için doğru soru
+                şu değil: <em>&ldquo;Nedir bir iş analisti?&rdquo;</em> Doğru soru şu:{" "}
+                <strong>&ldquo;Bir iş analistinin günü nasıl geçer?&rdquo;</strong>
+              </p>
+              <p>
+                Ve bu soruya en doğru cevap, bir ders videosu ya da kitap değil — gerçek zamanlı bir
+                simülasyon. Inbox&apos;ı yönet. Paydaşları dengele. Kriz altında karar ver.
+              </p>
+              <blockquote className="pull-quote">
+                &ldquo;Doğru cevabı buldurmak değil,
+                <br />
+                <em>düşünme biçimini ortaya çıkarmak.</em>&rdquo;
+              </blockquote>
+              <p>
+                Bu felsefe platformun her tasarım kararını şekillendiriyor. Senaryolar doğru/yanlış
+                mantığıyla kurgulanmıyor. Kararlarının neden öyle olduğu, farklı bağlamlarda nasıl
+                değişeceği — bunlar değerlendiriliyor.
+              </p>
+            </motion.div>
           </div>
         </div>
       </section>
 
-      {/* ── İLETİŞİM ──────────────────────────────────────────────────── */}
-      <section className="bg-background-tint py-32">
-        <div className="reading-column px-6">
-          <motion.div className="mb-12 text-center" {...fadeUp}>
-            <h2 className="mb-4 font-serif text-h1 font-semibold italic text-on-surface">
-              Bizimle İletişime Geçin
-            </h2>
-            <p className="font-sans text-on-surface-variant">
-              Sorularınız veya iş birliği önerileriniz için formumuzu doldurun.
-            </p>
-          </motion.div>
+      {/* ── SECTION 02 — FELSEFE ─────────────────────────────────────────── */}
+      <section className="ed-art-section dark">
+        <div className="ed-art-inner">
+          <div className="ed-art-num">02</div>
+          <div className="ed-art-body">
+            <motion.div className="ed-art-eyebrow" {...fadeUp}>
+              Felsefe
+            </motion.div>
+            <motion.h2 className="ed-art-h2" {...fadeUp}>
+              Neden <em>böyle</em> yaptık?
+            </motion.h2>
+            <motion.div {...fadeUp}>
+              <p>
+                Mülakat hazırlık platformları genellikle iki yoldan birini seçer: soru–cevap arşivi
+                ya da video ders serisi. Her ikisi de önemli. Ama ikisi de şunu kaçırıyor:{" "}
+                <strong>bağlam içinde pratik.</strong>
+              </p>
+              <p>
+                Bir iş analistinin değeri, bildiği kavramlardan değil, anlık karar verme biçiminden
+                geliyor. Hangi paydaşı önce yanıtlarsın? Teknik belirsizliği kim netleştirir? PM ile
+                geliştirici çelişince arabulucu mu olursun, yönlendirici mi? Bunlar sınav sorusu
+                değil — bunlar bir <em>iş günü</em>.
+              </p>
+              <p>Biz bunu simüle etmeye çalıştık.</p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
 
-          <motion.div {...fadeUp}>
-            {sent ? (
-              <div className="py-16 text-center">
-                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                  <svg
-                    className="h-8 w-8 text-primary"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
-                </div>
-                <p className="font-serif text-xl italic text-on-surface">
-                  Mesajınız alındı, en kısa sürede döneceğiz.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      {/* ── SECTION 03 — SÜREÇ / TIMELINE ───────────────────────────────── */}
+      <section className="ed-art-section">
+        <div className="ed-art-inner">
+          <div className="ed-art-num">03</div>
+          <div className="ed-art-body">
+            <motion.div className="ed-art-eyebrow" {...fadeUp}>
+              Süreç
+            </motion.div>
+            <motion.h2 className="ed-art-h2" {...fadeUp}>
+              Nasıl <em>buraya</em> geldik?
+            </motion.h2>
+            <motion.div className="timeline" {...fadeUp}>
+              {[
+                {
+                  date: "Mart · 2025",
+                  title: "Konsept Doğdu",
+                  body: 'Mülakat hazırlığında yaşanan "biliyorum ama yapamıyorum" paradoksunu çözmek için simülasyon fikri ortaya çıktı.',
+                },
+                {
+                  date: "Haziran · 2025",
+                  title: "İlk Prototip",
+                  body: "Fintech senaryosu ilk kez 12 aday ile test edildi. Feedback'ler tasarımı köklü biçimde değiştirdi.",
+                },
+                {
+                  date: "Ekim · 2025",
+                  title: "Üç Senaryo, Üç Seviye",
+                  body: "E-ticaret ve sağlık senaryoları eklendi. Stajyer / Mid / Senior seviye sistemi tasarlandı ve test edildi.",
+                },
+                {
+                  date: "Mayıs · 2026",
+                  title: "Lansman",
+                  body: "Platform kamuya açıldı. İlk ayda 400+ aday simülasyonu tamamladı.",
+                },
+              ].map((item) => (
+                <div key={item.date} className="timeline-item">
+                  <div className="timeline-date">{item.date}</div>
                   <div>
-                    <label className="mb-2 block font-sans text-xs font-semibold tracking-[0.15em] text-on-surface-variant">
-                      İSİM
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full rounded-lg border border-border-soft bg-background-warm px-4 py-3 text-sm text-on-surface outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary"
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-2 block font-sans text-xs font-semibold tracking-[0.15em] text-on-surface-variant">
-                      E-POSTA
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      className="w-full rounded-lg border border-border-soft bg-background-warm px-4 py-3 text-sm text-on-surface outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary"
-                    />
+                    <div className="timeline-title">{item.title}</div>
+                    <div className="timeline-body">{item.body}</div>
                   </div>
                 </div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SECTION 04 — EKOSİSTEM ──────────────────────────────────────── */}
+      <section className="ed-art-section">
+        <div className="ed-art-inner">
+          <div className="ed-art-num">04</div>
+          <div className="ed-art-body">
+            <motion.div className="ed-art-eyebrow" {...fadeUp}>
+              Ekosistem
+            </motion.div>
+            <motion.h2 className="ed-art-h2" {...fadeUp}>
+              Daha geniş bir <em>resim</em>.
+            </motion.h2>
+            <motion.div {...fadeUp}>
+              <p>
+                Analist Rehberi, mulakatsorulari.com.tr ekosisteminin bir parçası. Aynı ekibin
+                mulakatsorulari.com.tr&apos;si mülakat soruları ve model cevaplar sunarken, bu
+                platform bütün bir iş günü deneyimini simüle eder.
+              </p>
+              <p>
+                İki platform birbirini tamamlar: <strong>önce bilgi, sonra pratik.</strong>
+              </p>
+
+              <a
+                href="https://mulakatsorulari.com.tr"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr auto",
+                  gap: 48,
+                  alignItems: "center",
+                  marginTop: 32,
+                  padding: 56,
+                  background: "#14181a",
+                  color: "#FAF8F3",
+                  textDecoration: "none",
+                  border: "1px solid rgba(242,238,230,0.08)",
+                  transition: "background 0.3s",
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLAnchorElement).style.background = "#1c2a23";
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLAnchorElement).style.background = "#14181a";
+                }}
+              >
                 <div>
-                  <label className="mb-2 block font-sans text-xs font-semibold tracking-[0.15em] text-on-surface-variant">
-                    MESAJINIZ
-                  </label>
-                  <textarea
-                    rows={5}
-                    required
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    className="w-full resize-none rounded-lg border border-border-soft bg-background-warm px-4 py-3 text-sm text-on-surface outline-none transition-all focus:border-primary focus:ring-1 focus:ring-primary"
-                  />
+                  <div
+                    style={{
+                      fontSize: 10,
+                      fontWeight: 700,
+                      letterSpacing: "0.24em",
+                      textTransform: "uppercase",
+                      color: "var(--terracotta-300)",
+                      marginBottom: 16,
+                    }}
+                  >
+                    Ekosistem Ürünü
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "var(--font-fraunces), serif",
+                      fontSize: 32,
+                      fontWeight: 600,
+                      letterSpacing: "-0.02em",
+                      marginBottom: 12,
+                    }}
+                  >
+                    mulakatsorulari.com.tr
+                  </div>
+                  <p
+                    style={{
+                      fontSize: 14,
+                      lineHeight: 1.65,
+                      color: "rgba(242,238,230,0.65)",
+                      maxWidth: 480,
+                      marginBottom: 24,
+                    }}
+                  >
+                    İş analisti mülakat soruları, model cevaplar ve kariyer tavsiyeleri. Teori için
+                    başlangıç noktası.
+                  </p>
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 14,
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: "0.2em",
+                      textTransform: "uppercase",
+                      color: "var(--terracotta-300)",
+                    }}
+                  >
+                    Siteyi Ziyaret Et{" "}
+                    <span
+                      style={{
+                        width: 64,
+                        height: 1,
+                        background: "currentColor",
+                        display: "inline-block",
+                      }}
+                    />
+                    →
+                  </span>
                 </div>
-                <button
-                  type="submit"
-                  className="w-full rounded-lg bg-primary py-4 font-sans text-sm font-semibold text-white transition-colors duration-200 hover:bg-primary-light"
+                <div
+                  style={{
+                    width: 140,
+                    height: 140,
+                    background: "rgba(199,123,92,0.1)",
+                    border: "1px solid rgba(199,123,92,0.2)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexShrink: 0,
+                  }}
                 >
-                  Gönder
-                </button>
-              </form>
-            )}
+                  <span
+                    style={{
+                      fontFamily: "var(--font-fraunces), serif",
+                      fontSize: 11,
+                      fontWeight: 600,
+                      color: "var(--terracotta-300)",
+                      textAlign: "center",
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    mulakat
+                    <br />
+                    sorulari
+                    <br />
+                    .com.tr
+                  </span>
+                </div>
+              </a>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SECTION 05 — İLETİŞİM ───────────────────────────────────────── */}
+      <section className="ed-art-section dark">
+        <div className="ed-art-inner">
+          <div className="ed-art-num">05</div>
+          <div className="ed-art-body">
+            <motion.div className="ed-art-eyebrow" {...fadeUp}>
+              İletişim
+            </motion.div>
+            <motion.h2 className="ed-art-h2" {...fadeUp}>
+              Bize <em>ulaş</em>.
+            </motion.h2>
+            <motion.div {...fadeUp}>
+              <p>
+                Görüş, öneri ya da soru — yazmak istediğin neyse, bize ulaş. Çoğunlukla 48 saat
+                içinde yanıt veriyoruz.
+              </p>
+
+              {sent ? (
+                <div
+                  style={{
+                    marginTop: 32,
+                    padding: 32,
+                    border: "1px solid var(--terracotta-300)",
+                    color: "var(--terracotta-300)",
+                    fontSize: 15,
+                    textAlign: "center",
+                  }}
+                >
+                  Mesajın alındı. En kısa sürede geri döneceğiz.
+                </div>
+              ) : (
+                <form onSubmit={handleSubmit} style={{ maxWidth: 480, marginTop: 24 }}>
+                  {[
+                    { label: "İsim", id: "name", type: "text", placeholder: "Adın soyadın" },
+                    { label: "E-posta", id: "email", type: "email", placeholder: "adin@email.com" },
+                  ].map((field) => (
+                    <div key={field.id} style={{ marginBottom: 24 }}>
+                      <label
+                        htmlFor={field.id}
+                        style={{
+                          display: "block",
+                          fontSize: 10,
+                          fontWeight: 700,
+                          letterSpacing: "0.2em",
+                          textTransform: "uppercase",
+                          color: "rgba(242,238,230,0.55)",
+                          marginBottom: 12,
+                        }}
+                      >
+                        {field.label}
+                      </label>
+                      <input
+                        id={field.id}
+                        type={field.type}
+                        placeholder={field.placeholder}
+                        required
+                        value={(form as Record<string, string>)[field.id]}
+                        onChange={(e) => setForm({ ...form, [field.id]: e.target.value })}
+                        style={{
+                          width: "100%",
+                          padding: "14px 0",
+                          background: "transparent",
+                          border: "none",
+                          borderBottom: "1px solid rgba(242,238,230,0.2)",
+                          fontFamily: "var(--font-inter), sans-serif",
+                          fontSize: 16,
+                          color: "#FAF8F3",
+                          outline: "none",
+                        }}
+                      />
+                    </div>
+                  ))}
+                  <div style={{ marginBottom: 32 }}>
+                    <label
+                      htmlFor="message"
+                      style={{
+                        display: "block",
+                        fontSize: 10,
+                        fontWeight: 700,
+                        letterSpacing: "0.2em",
+                        textTransform: "uppercase",
+                        color: "rgba(242,238,230,0.55)",
+                        marginBottom: 12,
+                      }}
+                    >
+                      Mesaj
+                    </label>
+                    <textarea
+                      id="message"
+                      placeholder="Yazmaya başla..."
+                      required
+                      rows={4}
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      style={{
+                        width: "100%",
+                        padding: "14px 0",
+                        background: "transparent",
+                        border: "none",
+                        borderBottom: "1px solid rgba(242,238,230,0.2)",
+                        fontFamily: "var(--font-inter), sans-serif",
+                        fontSize: 16,
+                        color: "#FAF8F3",
+                        outline: "none",
+                        resize: "vertical",
+                      }}
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 14,
+                      padding: "18px 32px",
+                      background: "#FAF8F3",
+                      color: "#1A1A1A",
+                      border: "none",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      letterSpacing: "0.2em",
+                      textTransform: "uppercase",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Gönder →
+                  </button>
+                </form>
+              )}
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── FINAL CTA ────────────────────────────────────────────────────── */}
+      <section className="ed-section" style={{ background: "#FAF8F3" }}>
+        <div className="ed-inner" style={{ padding: "160px 48px" }}>
+          <motion.div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "1.4fr 1fr",
+              gap: 64,
+              alignItems: "end",
+            }}
+            {...fadeUp}
+          >
+            <h2
+              style={{
+                fontFamily: "var(--font-fraunces), serif",
+                fontSize: "clamp(44px, 6vw, 88px)",
+                lineHeight: 0.95,
+                letterSpacing: "-0.035em",
+                fontWeight: 600,
+                color: "#1A1A1A",
+              }}
+            >
+              Hazır mısın?
+              <br />
+              Bir <em style={{ fontStyle: "italic", color: "var(--terracotta-500)" }}>gün</em> yaşa.
+              <br />
+              Sonra karar ver.
+            </h2>
+            <div>
+              <p
+                style={{
+                  fontSize: 16,
+                  lineHeight: 1.65,
+                  color: "rgba(26,26,26,0.65)",
+                  marginBottom: 32,
+                }}
+              >
+                Anlatım yok, video yok. Sadece bir Pazartesi sabahı, bir gelen kutusu ve sen.
+              </p>
+              <Link href="/simulasyon" className="btn-editorial">
+                Simülasyona Başla <span>→</span>
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>
-    </div>
+
+      {/* Page chrome */}
+      <div className="page-indicator">
+        <span className="now">03</span>
+        <span>—</span>
+        <span>05</span>
+      </div>
+      <div className="vert-text-fixed">HAKKIMIZDA · 2026</div>
+    </>
   );
 }

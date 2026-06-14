@@ -157,6 +157,18 @@
   align-items: center;
   justify-content: space-between;
   color: rgba(242, 238, 230, 0.85);
+  transition:
+    background 0.3s ease,
+    padding 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.top-chrome--scrolled {
+  background: rgba(11, 15, 13, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  padding-top: 16px;
+  padding-bottom: 16px;
+  box-shadow: 0 1px 0 rgba(242, 238, 230, 0.06);
 }
 .tc-logo {
   font-family: var(--font-fraunces), serif;

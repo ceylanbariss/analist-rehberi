@@ -35,6 +35,13 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Barış Ceylan" }],
   creator: "Analist Rehberi",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: "/apple-touch-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "tr_TR",
@@ -43,6 +50,7 @@ export const metadata: Metadata = {
     title: "Analist Rehberi | İş Analisti Simülasyon Platformu",
     description:
       "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa.",
+    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Analist Rehberi" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -50,6 +58,7 @@ export const metadata: Metadata = {
     description:
       "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa.",
     creator: "@analistrehberi",
+    images: ["/icon-512.png"],
   },
   robots: {
     index: true,

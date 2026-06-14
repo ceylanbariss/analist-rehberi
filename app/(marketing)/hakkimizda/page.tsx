@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { useState } from "react";
-
 const fadeUp = {
   initial: { opacity: 0, y: 20 },
   whileInView: { opacity: 1, y: 0 },
@@ -12,14 +10,6 @@ const fadeUp = {
 };
 
 export default function HakkimizdaPage() {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
-  const [sent, setSent] = useState(false);
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSent(true);
-  }
-
   return (
     <>
       {/* ── ARTICLE HERO ─────────────────────────────────────────────────── */}
@@ -458,140 +448,6 @@ export default function HakkimizdaPage() {
                   </span>
                 </div>
               </a>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 05 — İLETİŞİM ───────────────────────────────────────── */}
-      <section className="ed-art-section dark">
-        <div className="ed-art-inner">
-          <div className="ed-art-num">05</div>
-          <div className="ed-art-body">
-            <motion.div className="ed-art-eyebrow" {...fadeUp}>
-              İletişim
-            </motion.div>
-            <motion.h2 className="ed-art-h2" {...fadeUp}>
-              Bize <em>ulaş</em>.
-            </motion.h2>
-            <motion.div {...fadeUp}>
-              <p>
-                Görüş, öneri ya da soru — yazmak istediğin neyse, bize ulaş. Çoğunlukla 48 saat
-                içinde yanıt veriyoruz.
-              </p>
-
-              {sent ? (
-                <div
-                  style={{
-                    marginTop: 32,
-                    padding: 32,
-                    border: "1px solid var(--terracotta-300)",
-                    color: "var(--terracotta-300)",
-                    fontSize: 15,
-                    textAlign: "center",
-                  }}
-                >
-                  Mesajın alındı. En kısa sürede geri döneceğiz.
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} style={{ maxWidth: 480, marginTop: 24 }}>
-                  {[
-                    { label: "İsim", id: "name", type: "text", placeholder: "Adın soyadın" },
-                    { label: "E-posta", id: "email", type: "email", placeholder: "adin@email.com" },
-                  ].map((field) => (
-                    <div key={field.id} style={{ marginBottom: 24 }}>
-                      <label
-                        htmlFor={field.id}
-                        style={{
-                          display: "block",
-                          fontSize: 10,
-                          fontWeight: 700,
-                          letterSpacing: "0.2em",
-                          textTransform: "uppercase",
-                          color: "rgba(242,238,230,0.55)",
-                          marginBottom: 12,
-                        }}
-                      >
-                        {field.label}
-                      </label>
-                      <input
-                        id={field.id}
-                        type={field.type}
-                        placeholder={field.placeholder}
-                        required
-                        value={(form as Record<string, string>)[field.id]}
-                        onChange={(e) => setForm({ ...form, [field.id]: e.target.value })}
-                        style={{
-                          width: "100%",
-                          padding: "14px 0",
-                          background: "transparent",
-                          border: "none",
-                          borderBottom: "1px solid rgba(242,238,230,0.2)",
-                          fontFamily: "var(--font-inter), sans-serif",
-                          fontSize: 16,
-                          color: "#FAF8F3",
-                          outline: "none",
-                        }}
-                      />
-                    </div>
-                  ))}
-                  <div style={{ marginBottom: 32 }}>
-                    <label
-                      htmlFor="message"
-                      style={{
-                        display: "block",
-                        fontSize: 10,
-                        fontWeight: 700,
-                        letterSpacing: "0.2em",
-                        textTransform: "uppercase",
-                        color: "rgba(242,238,230,0.55)",
-                        marginBottom: 12,
-                      }}
-                    >
-                      Mesaj
-                    </label>
-                    <textarea
-                      id="message"
-                      placeholder="Yazmaya başla..."
-                      required
-                      rows={4}
-                      value={form.message}
-                      onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      style={{
-                        width: "100%",
-                        padding: "14px 0",
-                        background: "transparent",
-                        border: "none",
-                        borderBottom: "1px solid rgba(242,238,230,0.2)",
-                        fontFamily: "var(--font-inter), sans-serif",
-                        fontSize: 16,
-                        color: "#FAF8F3",
-                        outline: "none",
-                        resize: "vertical",
-                      }}
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 14,
-                      padding: "18px 32px",
-                      background: "#FAF8F3",
-                      color: "#1A1A1A",
-                      border: "none",
-                      fontSize: 11,
-                      fontWeight: 700,
-                      letterSpacing: "0.2em",
-                      textTransform: "uppercase",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Gönder →
-                  </button>
-                </form>
-              )}
             </motion.div>
           </div>
         </div>

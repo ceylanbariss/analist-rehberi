@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "@/components/auth/AuthProvider";
+import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, X, LogOut } from "lucide-react";
@@ -18,7 +19,17 @@ export function Navbar() {
   const { user, loading, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > 40);
+    }
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -46,9 +57,24 @@ export function Navbar() {
 
   return (
     <>
-      <header className="top-chrome">
-        <Link href="/" className="tc-logo">
-          Analist<em>Rehberi</em>
+      <header className={`top-chrome${scrolled ? "top-chrome--scrolled" : ""}`}>
+        <Link href="/" className="tc-logo" style={{ alignItems: "center", gap: "10px" }}>
+          <Logo variant="icon" className="h-9 w-9 shrink-0" />
+          <span
+            className="hidden md:inline"
+            style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em" }}
+          >
+            Analist{" "}
+            <span
+              style={{
+                fontWeight: 400,
+                fontStyle: "italic",
+                color: "rgba(242, 239, 233, 0.55)",
+              }}
+            >
+              Rehberi
+            </span>
+          </span>
         </Link>
 
         <nav className="tc-nav hidden md:flex">

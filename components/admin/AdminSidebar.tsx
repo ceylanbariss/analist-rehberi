@@ -1,6 +1,7 @@
 "use client";
 
 import { useAdminAuth } from "@/components/admin/AdminGuard";
+import { Logo } from "@/components/ui/Logo";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
 import { BarChart2, FileText, Home, LogOut, Menu, Users, X } from "lucide-react";
@@ -44,9 +45,7 @@ export function AdminSidebar() {
     <div className="flex h-full w-64 flex-col border-r border-[#E8E2D4] bg-white">
       {/* Logo */}
       <div className="flex items-center gap-2 border-b border-[#E8E2D4] px-6 py-5">
-        <span className="font-newsreader text-lg font-semibold text-[#32533B]">
-          Analist Rehberi
-        </span>
+        <Logo variant="full" className="h-7 w-auto" />
         <span className="rounded bg-[#C77B5C] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
           Admin
         </span>

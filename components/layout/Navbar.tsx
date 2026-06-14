@@ -57,7 +57,9 @@ export function Navbar() {
 
   return (
     <>
-      <header className={`top-chrome${scrolled ? "top-chrome--scrolled" : ""}`}>
+      <header
+        className={["top-chrome", scrolled && "top-chrome--scrolled"].filter(Boolean).join(" ")}
+      >
         <Link href="/" className="tc-logo" style={{ alignItems: "center", gap: "10px" }}>
           <Logo variant="icon" className="h-9 w-9 shrink-0" />
           <span

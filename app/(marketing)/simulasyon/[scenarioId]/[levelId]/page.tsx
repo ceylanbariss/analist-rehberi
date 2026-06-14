@@ -190,7 +190,7 @@ export default async function GirisPage({
         style={{
           position: "relative",
           overflow: "hidden",
-          background: "#050A07",
+          background: "transparent",
           display: "flex",
           flexDirection: "column",
           justifyContent: "flex-end",
@@ -198,13 +198,13 @@ export default async function GirisPage({
           minHeight: "calc(100vh - 72px)",
         }}
       >
-        {/* Atmospheric gradient */}
+        {/* Atmospheric gradient — semi-transparent so page-bg shows through */}
         <div
           style={{
             position: "absolute",
             inset: 0,
             background:
-              "radial-gradient(ellipse 80% 60% at 30% 40%, rgba(74,107,82,.12) 0%, transparent 65%), radial-gradient(ellipse 60% 80% at 70% 20%, rgba(196,122,90,.08) 0%, transparent 60%), linear-gradient(160deg, #050A07 0%, #0A1510 40%, #060C08 100%)",
+              "radial-gradient(ellipse 80% 60% at 30% 40%, rgba(74,107,82,.18) 0%, transparent 65%), radial-gradient(ellipse 60% 80% at 70% 20%, rgba(196,122,90,.1) 0%, transparent 60%), linear-gradient(160deg, rgba(5,10,7,.55) 0%, rgba(10,21,16,.55) 40%, rgba(6,12,8,.55) 100%)",
           }}
         />
 
@@ -491,7 +491,7 @@ export default async function GirisPage({
             backdropFilter: "blur(2px)",
             WebkitBackdropFilter: "blur(2px)",
             background:
-              "linear-gradient(to top, rgba(5,10,7,.98) 0%, rgba(5,10,7,.95) 35%, rgba(5,10,7,.6) 65%, transparent 100%)",
+              "linear-gradient(to top, rgba(8,13,10,.96) 0%, rgba(8,13,10,.92) 35%, rgba(8,13,10,.55) 65%, transparent 100%)",
             zIndex: 1,
           }}
         />
@@ -550,7 +550,7 @@ export default async function GirisPage({
           flexDirection: "column",
           justifyContent: "center",
           padding: "64px 72px",
-          background: "#111814",
+          background: "rgba(11,17,14,0.82)",
           borderLeft: "1px solid rgba(242,237,228,.08)",
           overflowY: "auto",
           minHeight: "calc(100vh - 72px)",

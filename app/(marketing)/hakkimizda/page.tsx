@@ -53,34 +53,98 @@ export default function HakkimizdaPage() {
           <span style={{ color: "#FAF8F3" }}>Hakkımızda</span>
         </div>
 
-        {/* Hero grid */}
-        <motion.div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 64,
-            alignItems: "end",
-          }}
-          {...fadeUp}
-        >
-          <h1
+        {/* Hero: staggered full-width headline */}
+        <div style={{ paddingTop: 8 }}>
+          {/* Overline */}
+          <motion.div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 16,
+              fontSize: 11,
+              fontWeight: 700,
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              color: "rgba(242,238,230,0.35)",
+              marginBottom: 52,
+            }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <span
+              style={{
+                width: 32,
+                height: 1,
+                background: "rgba(242,238,230,0.2)",
+                display: "inline-block",
+                flexShrink: 0,
+              }}
+            />
+            03 · Hakkımızda
+          </motion.div>
+
+          {/* Line 1 — sol, dolgu */}
+          <motion.h1
             style={{
               fontFamily: "var(--font-fraunces), serif",
-              fontSize: "clamp(44px, 6vw, 88px)",
-              lineHeight: 0.95,
-              letterSpacing: "-0.04em",
               fontWeight: 600,
+              fontSize: "clamp(42px, 5.8vw, 92px)",
+              lineHeight: 1.0,
+              letterSpacing: "-0.04em",
               color: "#FAF8F3",
+              margin: 0,
             }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.05, ease: [0.32, 0.72, 0, 1] }}
           >
             İş analisti olmak,
-            <br />
-            sınava girmek değil.
-            <br />
-            Bir <em style={{ fontStyle: "italic", color: "var(--terracotta-300)" }}>gün</em>{" "}
-            geçirmek.
-          </h1>
-        </motion.div>
+          </motion.h1>
+
+          {/* Line 2 — sağ, kontur */}
+          <motion.div
+            style={{ textAlign: "right" }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.12, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <span
+              style={{
+                fontFamily: "var(--font-fraunces), serif",
+                fontWeight: 600,
+                fontSize: "clamp(42px, 5.8vw, 92px)",
+                lineHeight: 1.0,
+                letterSpacing: "-0.04em",
+                color: "transparent",
+                WebkitTextStroke: "1.5px rgba(242,238,230,0.55)",
+              }}
+            >
+              sınava girmek değil.
+            </span>
+          </motion.div>
+
+          {/* Line 3 — sol + açıklama sağda */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.19, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <span
+              style={{
+                fontFamily: "var(--font-fraunces), serif",
+                fontWeight: 600,
+                fontSize: "clamp(42px, 5.8vw, 92px)",
+                lineHeight: 1.0,
+                letterSpacing: "-0.04em",
+                color: "#FAF8F3",
+              }}
+            >
+              Bir <em style={{ fontStyle: "italic", color: "var(--terracotta-300)" }}>gün</em>{" "}
+              geçirmek.
+            </span>
+          </motion.div>
+        </div>
       </section>
 
       {/* ── FEATURED IMAGE ──────────────────────────────────────────────── */}
@@ -96,19 +160,32 @@ export default function HakkimizdaPage() {
         <motion.div
           style={{
             width: "100%",
-            aspectRatio: "21 / 9",
-            background:
-              "radial-gradient(ellipse at 40% 50%, rgba(74,107,82,0.4) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #2F4636 60%, #4A6B52 100%)",
+            aspectRatio: "16 / 7",
+            background: "#0e1311",
             position: "relative",
             overflow: "hidden",
+            borderRadius: 2,
           }}
           {...fadeUp}
         >
+          <img
+            src="/app-preview.jpg"
+            alt=""
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: "center top",
+            }}
+          />
           <div
             style={{
               position: "absolute",
               inset: 0,
-              background: "linear-gradient(180deg, rgba(14,19,17,0.1) 0%, rgba(14,19,17,0.5) 100%)",
+              background:
+                "linear-gradient(180deg, rgba(14,19,17,0.05) 0%, rgba(14,19,17,0.25) 100%)",
             }}
           />
           <span

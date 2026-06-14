@@ -4,7 +4,43 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+interface HomeScenario {
+  id: string;
+  slug: string;
+  title: string;
+  sector: string;
+  thumbnailUrl?: string | null;
+  thumbnailColor?: string | null;
+}
+
+const SECTOR_GRADIENTS: Record<string, string> = {
+  FİNTECH:
+    "radial-gradient(ellipse at 40% 30%, rgba(141,171,148,.45) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #3D5B44 70%, #4A6B52 100%)",
+  "E-TİCARET":
+    "radial-gradient(ellipse at 60% 40%, rgba(224,168,146,.45) 0%, transparent 60%), linear-gradient(135deg, #2a1810 0%, #3D2A22 70%, #6B4838 100%)",
+  SAĞLIK:
+    "radial-gradient(ellipse at 50% 50%, rgba(107,138,170,.4) 0%, transparent 60%), linear-gradient(135deg, #162028 0%, #2A3D50 70%, #4A5560 100%)",
+  "SAĞLIK TECH":
+    "radial-gradient(ellipse at 50% 50%, rgba(107,138,170,.4) 0%, transparent 60%), linear-gradient(135deg, #162028 0%, #2A3D50 70%, #4A5560 100%)",
+  ÜRETİM:
+    "radial-gradient(ellipse at 30% 60%, rgba(122,155,130,.5) 0%, transparent 60%), linear-gradient(135deg, #2F4636 0%, #4A6B52 70%, #7A9B82 100%)",
+  LOJİSTİK:
+    "radial-gradient(ellipse at 70% 40%, rgba(199,123,92,.35) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #3D4836 70%, #6B7338 100%)",
+  EĞİTİM:
+    "radial-gradient(ellipse at 50% 40%, rgba(107,138,170,.45) 0%, transparent 60%), linear-gradient(135deg, #1a2030 0%, #2D5564 70%, #5A8590 100%)",
+};
+
+const SECTOR_LABELS: Record<string, string> = {
+  FİNTECH: "— Fintech",
+  "E-TİCARET": "— E-Ticaret",
+  SAĞLIK: "— Sağlık",
+  "SAĞLIK TECH": "— Sağlık",
+  ÜRETİM: "— Üretim",
+  LOJİSTİK: "— Lojistik",
+  EĞİTİM: "— Eğitim",
+};
 
 // ── DATA ──────────────────────────────────────────────────────────────────────
 
@@ -77,6 +113,16 @@ const fadeUp = {
 
 export default function HomePage() {
   const [openFaq, setOpenFaq] = useState<string>("");
+  const [homeScenarios, setHomeScenarios] = useState<HomeScenario[]>([]);
+  const [scenariosLoading, setScenariosLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/scenarios")
+      .then((r) => r.json())
+      .then((data) => setHomeScenarios(data.scenarios ?? []))
+      .catch(() => {})
+      .finally(() => setScenariosLoading(false));
+  }, []);
 
   return (
     <>
@@ -521,83 +567,104 @@ export default function HomePage() {
             </h2>
           </motion.div>
 
-          {[
-            {
-              sector: "— Fintech",
-              title: "TechCorp A.Ş.\nKriz Sabahı",
-              meta: ["Dashboard", "Pressure Event"],
-              img: "radial-gradient(ellipse at 40% 30%, rgba(141,171,148,0.45) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #3D5B44 70%, #4A6B52 100%)",
-              label: "fintech · trading floor",
-            },
-            {
-              sector: "— E-Ticaret",
-              title: "ShopWave\nKampanya Gecesi",
-              meta: ["Conversion", "Stakeholder"],
-              img: "radial-gradient(ellipse at 60% 40%, rgba(224,168,146,0.45) 0%, transparent 60%), linear-gradient(135deg, #2a1810 0%, #3D2A22 70%, #6B4838 100%)",
-              label: "e-ticaret · neon ofis",
-            },
-            {
-              sector: "— Sağlık",
-              title: "MedTrack\nSüreç Aksıyor",
-              meta: ["Süreç", "Koordinasyon"],
-              img: "radial-gradient(ellipse at 50% 50%, rgba(107,138,170,0.4) 0%, transparent 60%), linear-gradient(135deg, #162028 0%, #2A3D50 70%, #4A5560 100%)",
-              label: "sağlık · klinik akış",
-            },
-          ].map((row, i) => (
-            <motion.div
-              key={i}
-              className="scn-row"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.6, delay: i * 0.08, ease: [0.32, 0.72, 0, 1] }}
-            >
-              <div className="scn-left">
-                <div>
-                  <div className="scn-num" style={{ color: "rgba(242,238,230,0.45)" }}>
-                    {row.sector}
+          {scenariosLoading
+            ? [0, 1, 2].map((i) => (
+                <div key={i} className="scn-row" style={{ opacity: 0.35, pointerEvents: "none" }}>
+                  <div className="scn-left">
+                    <div>
+                      <div
+                        className="scn-num"
+                        style={{
+                          color: "rgba(242,238,230,0.2)",
+                          background: "rgba(242,238,230,0.08)",
+                          borderRadius: 2,
+                          width: 80,
+                          height: 12,
+                        }}
+                      />
+                      <div
+                        className="scn-title"
+                        style={{
+                          background: "rgba(242,238,230,0.08)",
+                          borderRadius: 2,
+                          width: 200,
+                          height: 40,
+                          marginTop: 12,
+                        }}
+                      />
+                    </div>
                   </div>
-                  <h3 className="scn-title" style={{ whiteSpace: "pre-line", color: "#FAF8F3" }}>
-                    {row.title}
-                  </h3>
+                  <div className="scn-right">
+                    <div
+                      style={{
+                        flex: 1,
+                        minHeight: 200,
+                        background: "rgba(242,238,230,0.05)",
+                        borderRadius: 2,
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="scn-meta" style={{ color: "rgba(242,238,230,0.45)" }}>
-                  {row.meta.map((m) => (
-                    <span key={m}>{m}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="scn-right">
-                <div
-                  style={{
-                    flex: 1,
-                    minHeight: 200,
-                    background: row.img,
-                    borderRadius: 2,
-                    position: "relative",
-                    overflow: "hidden",
-                  }}
-                >
-                  <span
-                    style={{
-                      position: "absolute",
-                      bottom: 12,
-                      left: 12,
-                      fontFamily: "monospace",
-                      fontSize: 9,
-                      color: "rgba(255,255,255,0.45)",
-                      letterSpacing: "0.06em",
-                    }}
+              ))
+            : homeScenarios.map((scenario, i) => {
+                const bg = SECTOR_GRADIENTS[scenario.sector] ?? SECTOR_GRADIENTS["FİNTECH"];
+                const sectorLabel = SECTOR_LABELS[scenario.sector] ?? `— ${scenario.sector}`;
+                return (
+                  <motion.div
+                    key={scenario.id}
+                    className="scn-row"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-40px" }}
+                    transition={{ duration: 0.6, delay: i * 0.08, ease: [0.32, 0.72, 0, 1] }}
                   >
-                    [ {row.label} placeholder ]
-                  </span>
-                </div>
-                <Link href="/simulasyon" className="scn-cta" style={{ color: "#FAF8F3" }}>
-                  Senaryoyu Aç <span className="line" style={{ background: "#FAF8F3" }} /> →
-                </Link>
-              </div>
-            </motion.div>
-          ))}
+                    <div className="scn-left">
+                      <div>
+                        <div className="scn-num" style={{ color: "rgba(242,238,230,0.45)" }}>
+                          {sectorLabel}
+                        </div>
+                        <h3 className="scn-title" style={{ color: "#FAF8F3" }}>
+                          {scenario.title}
+                        </h3>
+                      </div>
+                    </div>
+                    <div className="scn-right">
+                      <div
+                        style={{
+                          flex: 1,
+                          minHeight: 200,
+                          borderRadius: 2,
+                          position: "relative",
+                          overflow: "hidden",
+                          ...(scenario.thumbnailUrl
+                            ? {
+                                backgroundImage: `url(${scenario.thumbnailUrl})`,
+                                backgroundSize: "cover",
+                                backgroundPosition: "center",
+                              }
+                            : { background: bg }),
+                        }}
+                      >
+                        <div
+                          style={{
+                            position: "absolute",
+                            inset: 0,
+                            background:
+                              "linear-gradient(180deg, transparent 0%, rgba(14,19,17,0.5) 100%)",
+                          }}
+                        />
+                      </div>
+                      <Link
+                        href={`/simulasyon/${scenario.slug}/seviye`}
+                        className="scn-cta"
+                        style={{ color: "#FAF8F3" }}
+                      >
+                        Senaryoyu Aç <span className="line" style={{ background: "#FAF8F3" }} /> →
+                      </Link>
+                    </div>
+                  </motion.div>
+                );
+              })}
         </div>
       </section>
 

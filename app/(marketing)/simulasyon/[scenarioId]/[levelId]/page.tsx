@@ -488,8 +488,8 @@ export default async function GirisPage({
             left: 0,
             right: 0,
             height: "70%",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
             background:
               "linear-gradient(to top, rgba(5,10,7,.98) 0%, rgba(5,10,7,.95) 35%, rgba(5,10,7,.6) 65%, transparent 100%)",
             zIndex: 1,

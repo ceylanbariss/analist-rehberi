@@ -189,7 +189,6 @@ html {
   color: var(--terracotta-300);
 }
 .tc-nav {
-  display: flex;
   gap: 40px;
 }
 .tc-nav a {

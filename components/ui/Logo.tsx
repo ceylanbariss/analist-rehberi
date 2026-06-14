@@ -17,7 +17,7 @@ export function Logo({ variant = "full", darkBg = false, className }: LogoProps)
         aria-label="Analist Rehberi"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <circle cx="36" cy="36" r="30" fill="#2E5D4B" />
+        <circle cx="36" cy="36" r="30" fill="#1A3D2B" />
         <path d="M36 12 L41 31 L60 36 L41 41 L36 60 L31 41 L12 36 L31 31 Z" fill="#F2EFE9" />
         <path d="M36 12 L41 31 L36 36 Z" fill="#C0633A" />
       </svg>
@@ -32,7 +32,7 @@ export function Logo({ variant = "full", darkBg = false, className }: LogoProps)
       aria-label="Analist Rehberi"
       xmlns="http://www.w3.org/2000/svg"
     >
-      <circle cx="36" cy="36" r="30" fill="#2E5D4B" />
+      <circle cx="36" cy="36" r="30" fill="#1A3D2B" />
       <path d="M36 12 L41 31 L60 36 L41 41 L36 60 L31 41 L12 36 L31 31 Z" fill="#F2EFE9" />
       <path d="M36 12 L41 31 L36 36 Z" fill="#C0633A" />
       <text

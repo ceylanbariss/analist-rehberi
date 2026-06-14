@@ -232,7 +232,9 @@ export function Navbar() {
             position: "fixed",
             inset: 0,
             zIndex: 49,
-            background: "#080d0b",
+            background: "rgba(6,10,8,0.78)",
+            backdropFilter: "blur(20px)",
+            WebkitBackdropFilter: "blur(20px)",
             display: "flex",
             flexDirection: "column",
           }}

@@ -304,7 +304,6 @@ export default async function SimulasyonPage() {
         <span>—</span>
         <span>05</span>
       </div>
-      <div className="vert-text-fixed">SENARYO · KATALOG · 2026</div>
     </>
   );
 }

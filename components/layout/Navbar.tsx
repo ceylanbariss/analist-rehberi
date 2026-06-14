@@ -72,26 +72,9 @@ export function Navbar() {
             left: "50%",
             transform: "translateX(-50%)",
             textDecoration: "none",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 1,
             pointerEvents: "auto",
           }}
         >
-          <span
-            style={{
-              fontFamily: "monospace",
-              fontSize: 9,
-              fontWeight: 700,
-              letterSpacing: "0.28em",
-              textTransform: "uppercase",
-              color: "rgba(242,238,230,0.28)",
-              lineHeight: 1,
-            }}
-          >
-            ✦ EST. 2026 ✦
-          </span>
           <span
             style={{
               fontFamily: "var(--font-fraunces), serif",

@@ -508,7 +508,6 @@ export default function HakkimizdaPage() {
         <span>—</span>
         <span>05</span>
       </div>
-      <div className="vert-text-fixed">HAKKIMIZDA · 2026</div>
     </>
   );
 }

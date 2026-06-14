@@ -1188,6 +1188,27 @@ html {
     grid-template-columns: 1fr !important;
     gap: 32px !important;
   }
+  /* Level giris (senaryo başlangıç) sayfası */
+  .level-giris-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .level-giris-left {
+    min-height: 48vh !important;
+    padding: 24px 24px 32px !important;
+  }
+  .level-giris-right {
+    padding: 32px 24px 48px !important;
+    min-height: auto !important;
+    justify-content: flex-start !important;
+    border-left: none !important;
+    border-top: 1px solid rgba(242, 237, 228, 0.08) !important;
+  }
+  .level-giris-brand {
+    display: none !important;
+  }
+  .level-giris-cta {
+    flex-wrap: wrap !important;
+  }
   /* Hakkımızda ekosistem card */
   .ekosistem-card {
     grid-template-columns: 1fr !important;

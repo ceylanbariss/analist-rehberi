@@ -174,6 +174,7 @@ export default async function GirisPage({
 
   return (
     <div
+      className="level-giris-grid"
       style={{
         position: "relative",
         zIndex: 1,
@@ -185,6 +186,7 @@ export default async function GirisPage({
     >
       {/* ── LEFT — CINEMATIC VISUAL ─────────────────────────────────────── */}
       <div
+        className="level-giris-left"
         style={{
           position: "relative",
           overflow: "hidden",
@@ -534,6 +536,7 @@ export default async function GirisPage({
 
       {/* ── RIGHT — CONTENT ─────────────────────────────────────────────── */}
       <div
+        className="level-giris-right"
         style={{
           display: "flex",
           flexDirection: "column",
@@ -577,6 +580,7 @@ export default async function GirisPage({
             Senaryo Seçimine Dön
           </Link>
           <div
+            className="level-giris-brand"
             style={{
               fontFamily: "var(--font-fraunces), serif",
               fontSize: 15,
@@ -734,7 +738,7 @@ export default async function GirisPage({
         </div>
 
         {/* CTA */}
-        <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <div className="level-giris-cta" style={{ display: "flex", gap: 12, alignItems: "center" }}>
           <Link
             href={`/simulasyon/${scenarioId}/${levelId}/calis`}
             style={{

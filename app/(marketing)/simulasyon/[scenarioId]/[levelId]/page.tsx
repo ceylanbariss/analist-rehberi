@@ -271,6 +271,7 @@ export default async function GirisPage({
 
         {/* Monitor mockup */}
         <div
+          className="level-giris-deco"
           style={{
             position: "absolute",
             top: "12%",
@@ -360,6 +361,7 @@ export default async function GirisPage({
 
         {/* Notepad */}
         <div
+          className="level-giris-deco"
           style={{
             position: "absolute",
             top: "40%",
@@ -400,6 +402,7 @@ export default async function GirisPage({
 
         {/* Clock */}
         <div
+          className="level-giris-deco"
           style={{
             position: "absolute",
             bottom: "30%",
@@ -436,6 +439,7 @@ export default async function GirisPage({
 
         {/* Alert */}
         <div
+          className="level-giris-deco"
           style={{
             position: "absolute",
             top: "30%",

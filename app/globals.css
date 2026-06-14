@@ -1206,6 +1206,9 @@ html {
   .level-giris-brand {
     display: none !important;
   }
+  .level-giris-deco {
+    display: none !important;
+  }
   .level-giris-cta {
     flex-wrap: wrap !important;
   }

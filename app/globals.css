@@ -2,6 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  overflow-x: hidden;
+}
+
 @layer base {
   :root {
     --background: 44 29% 97%;
@@ -1073,13 +1077,6 @@
 @media (max-width: 900px) {
   .top-chrome {
     padding: 20px 24px;
-  }
-  .tc-nav {
-    gap: 16px;
-  }
-  .tc-nav a {
-    font-size: 10px;
-    letter-spacing: 0.1em;
   }
   .ed-inner {
     padding: 80px 24px;

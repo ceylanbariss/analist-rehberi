@@ -63,7 +63,7 @@ export function Navbar() {
         <Link href="/" className="tc-logo" style={{ alignItems: "center", gap: "10px" }}>
           <Logo variant="icon" className="h-9 w-9 shrink-0" />
           <span
-            className="hidden md:inline"
+            className="hidden lg:inline"
             style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em" }}
           >
             Analist{" "}
@@ -79,7 +79,7 @@ export function Navbar() {
           </span>
         </Link>
 
-        <nav className="tc-nav hidden md:flex">
+        <nav className="tc-nav hidden lg:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -210,7 +210,7 @@ export function Navbar() {
 
         {/* Mobile hamburger */}
         <button
-          className="md:hidden"
+          className="lg:hidden"
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Menüyü aç/kapat"
           style={{
@@ -225,41 +225,111 @@ export function Navbar() {
         </button>
       </header>
 
-      {/* Mobile menu */}
+      {/* Mobile / tablet full-screen overlay menu */}
       {mobileOpen && (
         <div
           style={{
             position: "fixed",
-            top: 72,
-            left: 0,
-            right: 0,
+            inset: 0,
             zIndex: 49,
-            background: "#0b0f0d",
-            borderBottom: "1px solid rgba(242,238,230,0.08)",
-            padding: "24px 24px 32px",
+            background: "#080d0b",
             display: "flex",
             flexDirection: "column",
-            gap: 20,
           }}
         >
-          {navLinks.map((link) => (
+          {/* Top bar replica — keeps layout consistent */}
+          <div
+            style={{
+              flexShrink: 0,
+              height: 72,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "0 24px",
+            }}
+          >
             <Link
-              key={link.href}
-              href={link.href}
+              href="/"
               onClick={() => setMobileOpen(false)}
+              className="tc-logo"
+              style={{ alignItems: "center", gap: 10 }}
+            >
+              <Logo variant="icon" className="h-9 w-9 shrink-0" />
+            </Link>
+            <button
+              onClick={() => setMobileOpen(false)}
+              aria-label="Menüyü kapat"
               style={{
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
-                color: pathname === link.href ? "var(--terracotta-300)" : "rgba(242,238,230,0.75)",
-                textDecoration: "none",
+                background: "transparent",
+                border: "none",
+                color: "rgba(242,238,230,0.85)",
+                cursor: "pointer",
+                padding: 4,
               }}
             >
-              {link.label}
-            </Link>
-          ))}
-          <div style={{ borderTop: "1px solid rgba(242,238,230,0.08)", paddingTop: 20 }}>
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* Nav links — editorial numbered */}
+          <nav
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              padding: "0 32px",
+            }}
+          >
+            {navLinks.map((link, i) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                style={{
+                  display: "block",
+                  padding: "20px 0",
+                  borderBottom: "1px solid rgba(242,238,230,0.06)",
+                  textDecoration: "none",
+                }}
+              >
+                <span
+                  style={{
+                    display: "block",
+                    fontFamily: "monospace",
+                    fontSize: 10,
+                    fontWeight: 700,
+                    letterSpacing: "0.2em",
+                    color: "rgba(242,238,230,0.28)",
+                    marginBottom: 6,
+                  }}
+                >
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span
+                  style={{
+                    fontFamily: "var(--font-fraunces), serif",
+                    fontSize: "clamp(28px, 8vw, 44px)",
+                    fontWeight: 600,
+                    letterSpacing: "-0.025em",
+                    lineHeight: 1,
+                    color: pathname === link.href ? "var(--terracotta-300)" : "#FAF8F3",
+                  }}
+                >
+                  {link.label}
+                </span>
+              </Link>
+            ))}
+          </nav>
+
+          {/* Auth — bottom */}
+          <div
+            style={{
+              flexShrink: 0,
+              padding: "24px 32px 48px",
+              borderTop: "1px solid rgba(242,238,230,0.06)",
+            }}
+          >
             {user ? (
               <button
                 onClick={() => {
@@ -269,12 +339,12 @@ export function Navbar() {
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 8,
-                  fontSize: 12,
+                  gap: 10,
+                  fontSize: 11,
                   fontWeight: 700,
-                  letterSpacing: "0.12em",
+                  letterSpacing: "0.16em",
                   textTransform: "uppercase",
-                  color: "rgba(242,238,230,0.6)",
+                  color: "rgba(242,238,230,0.45)",
                   background: "transparent",
                   border: "none",
                   cursor: "pointer",
@@ -288,15 +358,27 @@ export function Navbar() {
                 href="/giris"
                 onClick={() => setMobileOpen(false)}
                 style={{
-                  fontSize: 12,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 14,
+                  fontSize: 11,
                   fontWeight: 700,
-                  letterSpacing: "0.18em",
+                  letterSpacing: "0.2em",
                   textTransform: "uppercase",
                   color: "var(--terracotta-300)",
                   textDecoration: "none",
                 }}
               >
-                Giriş Yap →
+                Giriş Yap
+                <span
+                  style={{
+                    width: 40,
+                    height: 1,
+                    background: "currentColor",
+                    display: "inline-block",
+                  }}
+                />
+                →
               </Link>
             )}
           </div>

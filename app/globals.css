@@ -1193,8 +1193,8 @@ html {
     grid-template-columns: 1fr !important;
   }
   .level-giris-left {
-    min-height: 48vh !important;
-    padding: 24px 24px 32px !important;
+    min-height: 54vh !important;
+    padding: 24px 24px 36px !important;
   }
   .level-giris-right {
     padding: 32px 24px 48px !important;

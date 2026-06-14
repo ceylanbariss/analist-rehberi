@@ -480,15 +480,19 @@ export default async function GirisPage({
           </div>
         </div>
 
-        {/* Bottom overlay */}
+        {/* Blur + gradient veil — blurs decoratives, creates solid base for text */}
         <div
           style={{
             position: "absolute",
             bottom: 0,
             left: 0,
             right: 0,
-            height: "50%",
-            background: "linear-gradient(to top, rgba(5,10,7,.95) 0%, transparent 100%)",
+            height: "70%",
+            backdropFilter: "blur(16px)",
+            WebkitBackdropFilter: "blur(16px)",
+            background:
+              "linear-gradient(to top, rgba(5,10,7,.98) 0%, rgba(5,10,7,.95) 35%, rgba(5,10,7,.6) 65%, transparent 100%)",
+            zIndex: 1,
           }}
         />
 
@@ -528,7 +532,7 @@ export default async function GirisPage({
           <p
             style={{
               fontSize: 14,
-              color: "rgba(242,237,228,.55)",
+              color: "rgba(242,237,228,.8)",
               lineHeight: "22px",
               maxWidth: 360,
             }}

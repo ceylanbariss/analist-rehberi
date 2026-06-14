@@ -62,20 +62,57 @@ export function Navbar() {
       >
         <Link href="/" className="tc-logo" style={{ alignItems: "center", gap: "10px" }}>
           <Logo variant="icon" className="h-9 w-9 shrink-0" />
+        </Link>
+
+        {/* Centered brand */}
+        <Link
+          href="/"
+          style={{
+            position: "absolute",
+            left: "50%",
+            transform: "translateX(-50%)",
+            textDecoration: "none",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 1,
+            pointerEvents: "auto",
+          }}
+        >
           <span
-            className="hidden lg:inline"
-            style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em" }}
+            style={{
+              fontFamily: "monospace",
+              fontSize: 9,
+              fontWeight: 700,
+              letterSpacing: "0.28em",
+              textTransform: "uppercase",
+              color: "rgba(242,238,230,0.28)",
+              lineHeight: 1,
+            }}
+          >
+            ✦ EST. 2026 ✦
+          </span>
+          <span
+            style={{
+              fontFamily: "var(--font-fraunces), serif",
+              fontSize: 20,
+              fontWeight: 600,
+              letterSpacing: "-0.03em",
+              lineHeight: 1.1,
+              color: "#F2EDE4",
+              whiteSpace: "nowrap",
+            }}
           >
             Analist{" "}
-            <span
+            <em
               style={{
-                fontWeight: 400,
                 fontStyle: "italic",
-                color: "rgba(242, 239, 233, 0.55)",
+                fontWeight: 400,
+                color: "rgba(242,237,228,0.45)",
               }}
             >
               Rehberi
-            </span>
+            </em>
           </span>
         </Link>
 

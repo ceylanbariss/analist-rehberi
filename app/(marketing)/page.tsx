@@ -128,11 +128,11 @@ export default function HomePage() {
     <>
       {/* ── HERO STAGE ─────────────────────────────────────────────────── */}
       <section
+        className="hero-stage"
         style={{
           position: "relative",
           zIndex: 1,
           minHeight: "100vh",
-          padding: "96px 48px 48px",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -143,17 +143,14 @@ export default function HomePage() {
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.8, ease: [0.32, 0.72, 0, 1] }}
+          className="hero-card"
           style={{
             position: "relative",
             width: "100%",
             maxWidth: 1320,
-            aspectRatio: "16 / 9",
-            maxHeight: "calc(100vh - 144px)",
             borderRadius: 6,
             overflow: "hidden",
             boxShadow: "0 60px 120px rgba(0,0,0,0.55), 0 20px 40px rgba(0,0,0,0.35)",
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
             background: "#0e1311",
           }}
         >
@@ -352,6 +349,7 @@ export default function HomePage() {
 
             {/* Card-level nav (top-right) */}
             <nav
+              className="hero-card-nav"
               style={{
                 position: "absolute",
                 top: 32,
@@ -407,12 +405,10 @@ export default function HomePage() {
 
           {/* MASSIVE WORD OVERLAY */}
           <div
+            className="hero-word-overlay"
             style={{
               position: "absolute",
               inset: 0,
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              alignItems: "center",
               pointerEvents: "none",
               zIndex: 5,
             }}
@@ -449,6 +445,7 @@ export default function HomePage() {
 
         {/* Fixed page chrome */}
         <div
+          className="hero-scroll-hint"
           style={{
             position: "fixed",
             left: 48,
@@ -719,7 +716,8 @@ export default function HomePage() {
           </motion.div>
 
           <motion.div
-            style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 0 }}
+            className="levels-grid"
+            style={{ gap: 0 }}
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
@@ -1015,12 +1013,8 @@ export default function HomePage() {
             <div className="ed-overline">06 · Başla</div>
           </motion.div>
           <motion.div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "1fr 1fr",
-              gap: 80,
-              alignItems: "end",
-            }}
+            className="cta-grid"
+            style={{ alignItems: "end" }}
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}

@@ -1036,6 +1036,39 @@
   inset: 0;
 }
 
+/* ─── Hakkimizda page ───────────────────────────────────────────────── */
+.hakkimizda-hero {
+  padding: 140px 48px 80px;
+}
+.hakkimizda-featured {
+  padding: 0 48px 100px;
+}
+
+/* ─── Layout classes for inline-style elements ──────────────────────── */
+.hero-stage {
+  padding: 96px 48px 48px;
+}
+.hero-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  aspect-ratio: 16 / 9;
+  max-height: calc(100vh - 144px);
+}
+.hero-word-overlay {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+}
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.cta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+}
+
 /* ─── Responsive ────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .top-chrome {
@@ -1102,5 +1135,108 @@
   }
   .ed-scn-num {
     font-size: 36px;
+  }
+}
+
+/* ─── Mobile (≤ 768px) ──────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .hakkimizda-hero {
+    padding: 100px 20px 48px !important;
+  }
+  .hakkimizda-featured {
+    padding: 0 20px 60px !important;
+  }
+  .hero-stage {
+    padding: 80px 20px 32px !important;
+  }
+  .hero-card {
+    grid-template-columns: 1fr !important;
+    aspect-ratio: auto !important;
+    max-height: none !important;
+  }
+  /* give each hero pane an explicit height when stacked */
+  .hero-card > div:first-child {
+    min-height: 42vh;
+  }
+  .hero-card > div:nth-child(2) {
+    min-height: 52vh;
+  }
+  .hero-card-nav {
+    display: none !important;
+  }
+  .hero-word-overlay {
+    grid-template-columns: 1fr !important;
+    align-content: space-around;
+  }
+  .hero-word-overlay > span {
+    justify-self: center !important;
+  }
+  .hero-scroll-hint {
+    display: none !important;
+  }
+  .levels-grid {
+    grid-template-columns: 1fr !important;
+  }
+  /* remove right border when seviyeler goes to 1-col */
+  .levels-grid > div {
+    border-right: none !important;
+    border-bottom: 1px solid rgba(242, 238, 230, 0.12);
+  }
+  .levels-grid > div:last-child {
+    border-bottom: none;
+  }
+  .cta-grid {
+    grid-template-columns: 1fr !important;
+    gap: 32px !important;
+  }
+}
+
+/* ─── Small mobile (≤ 640px) ────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .top-chrome {
+    padding: 14px 18px;
+  }
+  .ed-inner {
+    padding: 60px 20px;
+  }
+  .ed-art-section {
+    padding: 72px 0;
+  }
+  .ed-art-inner {
+    padding: 0 20px;
+  }
+  .ed-footer {
+    padding: 60px 20px 32px;
+  }
+  .ed-footer-inner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .npc-strip {
+    grid-template-columns: 1fr;
+  }
+  .npc-cell {
+    border-right: none;
+    border-bottom: 1px solid rgba(26, 26, 26, 0.12);
+    min-height: auto;
+    padding: 32px 20px;
+  }
+  .npc-cell:last-child {
+    border-bottom: none;
+  }
+  .page-indicator {
+    display: none;
+  }
+  .scn-left,
+  .scn-right {
+    padding: 20px 0;
+  }
+  .ed-scn {
+    padding: 32px 0;
+    gap: 16px;
+  }
+  .ed-footer-bottom {
+    flex-direction: column;
+    gap: 8px;
   }
 }

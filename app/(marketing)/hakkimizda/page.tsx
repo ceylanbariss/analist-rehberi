@@ -14,10 +14,10 @@ export default function HakkimizdaPage() {
     <>
       {/* ── ARTICLE HERO ─────────────────────────────────────────────────── */}
       <section
+        className="hakkimizda-hero"
         style={{
           position: "relative",
           zIndex: 1,
-          padding: "140px 48px 80px",
           maxWidth: 1320,
           margin: "0 auto",
           color: "#FAF8F3",
@@ -139,12 +139,12 @@ export default function HakkimizdaPage() {
 
       {/* ── FEATURED IMAGE ──────────────────────────────────────────────── */}
       <div
+        className="hakkimizda-featured"
         style={{
           position: "relative",
           zIndex: 1,
           maxWidth: 1320,
           margin: "0 auto",
-          padding: "0 48px 100px",
         }}
       >
         <motion.div

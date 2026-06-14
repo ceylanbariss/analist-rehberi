@@ -132,6 +132,7 @@ export default function SeviyePage({ params }: { params: { scenarioId: string } 
     >
       {/* Content */}
       <div
+        className="seviye-content"
         style={{
           maxWidth: 1320,
           margin: "0 auto",
@@ -166,6 +167,7 @@ export default function SeviyePage({ params }: { params: { scenarioId: string } 
 
         {/* Two-column layout */}
         <div
+          className="seviye-two-col"
           style={{
             display: "grid",
             gridTemplateColumns: "1fr 1fr",
@@ -411,6 +413,7 @@ export default function SeviyePage({ params }: { params: { scenarioId: string } 
 
       {/* Fixed bottom bar */}
       <div
+        className="seviye-bottom-bar"
         style={{
           position: "fixed",
           bottom: 0,

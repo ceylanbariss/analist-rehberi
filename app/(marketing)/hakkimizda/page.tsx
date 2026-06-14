@@ -338,6 +338,7 @@ export default function HakkimizdaPage() {
                 href="https://mulakatsorulari.com.tr"
                 target="_blank"
                 rel="noopener noreferrer"
+                className="ekosistem-card"
                 style={{
                   display: "grid",
                   gridTemplateColumns: "1fr auto",
@@ -457,6 +458,7 @@ export default function HakkimizdaPage() {
       <section className="ed-section" style={{ background: "#FAF8F3" }}>
         <div className="ed-inner" style={{ padding: "160px 48px" }}>
           <motion.div
+            className="hakkimizda-cta"
             style={{
               display: "grid",
               gridTemplateColumns: "1.4fr 1fr",

@@ -75,6 +75,7 @@ export default async function SimulasyonPage() {
     <>
       {/* ── PAGE HERO ────────────────────────────────────────────────────── */}
       <section
+        className="simulasyon-hero"
         style={{
           position: "relative",
           zIndex: 1,
@@ -109,6 +110,7 @@ export default async function SimulasyonPage() {
         </div>
 
         <div
+          className="simulasyon-hero-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "1.5fr 1fr",
@@ -154,6 +156,7 @@ export default async function SimulasyonPage() {
 
       {/* ── FILTER BAR ───────────────────────────────────────────────────── */}
       <div
+        className="simulasyon-filter"
         style={{
           position: "relative",
           zIndex: 1,

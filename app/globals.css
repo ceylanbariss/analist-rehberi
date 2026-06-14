@@ -1189,6 +1189,45 @@
     grid-template-columns: 1fr !important;
     gap: 32px !important;
   }
+  /* Hakkımızda ekosistem card */
+  .ekosistem-card {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+    padding: 24px 20px !important;
+  }
+  .ekosistem-card > div:last-child {
+    display: none !important;
+  }
+  /* Hakkımızda final CTA grid */
+  .hakkimizda-cta {
+    grid-template-columns: 1fr !important;
+    gap: 32px !important;
+  }
+  /* Simulasyon list page */
+  .simulasyon-hero {
+    padding: 100px 20px 48px !important;
+  }
+  .simulasyon-hero-grid {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important;
+  }
+  .simulasyon-filter {
+    padding: 0 20px 24px !important;
+  }
+  .simulasyon-list {
+    padding: 0 20px !important;
+  }
+  /* Seviye selection page */
+  .seviye-content {
+    padding: 0 20px !important;
+  }
+  .seviye-two-col {
+    grid-template-columns: 1fr !important;
+    gap: 32px !important;
+  }
+  .seviye-bottom-bar {
+    padding: 16px 20px !important;
+  }
 }
 
 /* ─── Small mobile (≤ 640px) ────────────────────────────────────────── */

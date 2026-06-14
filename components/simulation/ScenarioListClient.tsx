@@ -48,6 +48,7 @@ export function ScenarioListClient({ scenarios }: Props) {
     <>
       {/* Scenario rows */}
       <main
+        className="simulasyon-list"
         style={{
           position: "relative",
           zIndex: 1,

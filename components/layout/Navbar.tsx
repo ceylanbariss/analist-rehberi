@@ -11,6 +11,7 @@ const navLinks = [
   { href: "/hakkimizda", label: "Hakkımızda" },
   { href: "/simulasyon", label: "Senaryolar" },
   { href: "/#karakterler", label: "Karakterler" },
+  { href: "/#sss", label: "SSS" },
 ];
 
 export function Navbar() {

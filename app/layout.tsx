@@ -50,7 +50,14 @@ export const metadata: Metadata = {
     title: "Analist Rehberi | İş Analisti Simülasyon Platformu",
     description:
       "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa.",
-    images: [{ url: "/icon-512.png", width: 512, height: 512, alt: "Analist Rehberi" }],
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Analist Rehberi - İş Analisti Simülasyon Platformu",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -58,7 +65,7 @@ export const metadata: Metadata = {
     description:
       "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa.",
     creator: "@analistrehberi",
-    images: ["/icon-512.png"],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,

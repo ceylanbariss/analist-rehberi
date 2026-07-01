@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { NPCCard } from "@/components/admin/scenarios/editor/NPCCard";
 import { createEmptyNPC, type AdminScenario, type ScenarioNPC } from "@/types/admin";
@@ -115,7 +115,7 @@ export function NPCSection({ data, onChange }: Props) {
           <div className="w-full max-w-md rounded-xl border border-[#E8E2D4] bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-newsreader flex items-center gap-2 text-lg font-semibold text-[#1A1A1A]">
-                <Sparkles size={16} className="text-[#C77B5C]" />
+                <Sparkles size={16} className="text-[#4A6B52]" />
                 AI ile NPC Oluştur
               </h3>
               <button
@@ -144,7 +144,7 @@ export function NPCSection({ data, onChange }: Props) {
               <button
                 onClick={generateNPC}
                 disabled={!aiDescription.trim() || aiLoading}
-                className="flex items-center gap-2 rounded-lg bg-[#C77B5C] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg bg-[#4A6B52] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
               >
                 {aiLoading && <Loader2 size={13} className="animate-spin" />}
                 Oluştur

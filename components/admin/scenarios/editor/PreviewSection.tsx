@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useAdminAuth } from "@/components/admin/AdminGuard";
 import {
@@ -102,7 +102,7 @@ export function PreviewSection({ scenario, saving, onSave, onPublish, onStatusCh
                 onClick={onPublish}
                 disabled={!complete || saving}
                 title={!complete ? "Yayınlamak için tüm alanları doldurun" : undefined}
-                className="rounded-lg bg-[#C77B5C] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
+                className="rounded-lg bg-[#4A6B52] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
               >
                 Yayınla
               </button>

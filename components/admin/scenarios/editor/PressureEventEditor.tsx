@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { PressureEvent, PressureEventOption, ScenarioNPC } from "@/types/admin";
 import { Plus, Trash2 } from "lucide-react";
@@ -32,7 +32,7 @@ export function PressureEventEditor({ event: ev, npcs, onChange }: Props) {
       <div>
         <label className="mb-2 block text-sm font-medium text-[#1A1A1A]">
           Tetiklenme Zamanı — ana görevin{" "}
-          <span className="font-bold text-[#C77B5C]">%{ev.triggerAt}</span>&apos;inde
+          <span className="font-bold text-[#4A6B52]">%{ev.triggerAt}</span>&apos;inde
         </label>
         <input
           type="range"
@@ -41,7 +41,7 @@ export function PressureEventEditor({ event: ev, npcs, onChange }: Props) {
           step={5}
           value={ev.triggerAt}
           onChange={(e) => update({ triggerAt: Number(e.target.value) })}
-          className="w-full accent-[#C77B5C]"
+          className="w-full accent-[#4A6B52]"
         />
         <div className="mt-1 flex justify-between text-xs text-[#A0A0A0]">
           <span>%10</span>

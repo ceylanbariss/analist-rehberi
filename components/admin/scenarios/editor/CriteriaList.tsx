@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { EvaluationCriterion } from "@/types/admin";
 import { Plus, Trash2 } from "lucide-react";
@@ -99,7 +99,7 @@ export function CriteriaList({ criteria, onChange }: Props) {
         </button>
         <div
           className={`flex items-center gap-1.5 text-sm font-medium ${
-            totalWeight === 100 ? "text-green-600" : "text-[#C77B5C]"
+            totalWeight === 100 ? "text-green-600" : "text-[#4A6B52]"
           }`}
         >
           Toplam ağırlık: {totalWeight}/100

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { AdminScenario } from "@/types/admin";
 
@@ -105,7 +105,7 @@ export function EditorSidebar({ scenario, activeSection }: Props) {
                 onClick={() => scrollTo(item.id)}
                 className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
                   isActive
-                    ? "border-l-2 border-[#C77B5C] bg-white font-medium text-[#32533B]"
+                    ? "border-l-2 border-[#4A6B52] bg-white font-medium text-[#32533B]"
                     : "text-[#4A4A4A] hover:bg-white hover:text-[#32533B]"
                 }`}
               >

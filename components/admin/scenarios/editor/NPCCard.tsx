@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { ScenarioNPC } from "@/types/admin";
 import { ChevronDown, ChevronUp, Trash2, X } from "lucide-react";
@@ -6,7 +6,7 @@ import { useState } from "react";
 
 const AVATAR_COLORS = [
   "#32533B",
-  "#C77B5C",
+  "#4A6B52",
   "#5C7BC7",
   "#7B5CC7",
   "#C75C7B",

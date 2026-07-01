@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import "driver.js/dist/driver.css";
 import { useEffect, useRef, useCallback, useState } from "react";
@@ -217,9 +217,9 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
           transition: all .15s !important;
         }
         .driver-popover-navigation-btns button:hover {
-          background: rgba(196,122,90,.12) !important;
-          border-color: rgba(196,122,90,.3) !important;
-          color: #D89878 !important;
+          background: rgba(127,195,172,.12) !important;
+          border-color: rgba(127,195,172,.3) !important;
+          color: #8dab94 !important;
         }
         #driver-popover-btn-next,
         #driver-popover-done-btn {
@@ -283,7 +283,7 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
               style={{
                 width: 16,
                 height: 16,
-                border: "2px solid #C47A5A",
+                border: "2px solid #4A6B52",
                 borderTopColor: "transparent",
                 borderRadius: "50%",
                 animation: "guide-spin .8s linear infinite",

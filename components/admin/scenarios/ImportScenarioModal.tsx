@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useAdminAuth } from "@/components/admin/AdminGuard";
 import { checkSlugConflicts, importScenarios } from "@/lib/scenarios/import-utils";
@@ -232,7 +232,7 @@ function ScenarioPreviewCard({ result }: { result: ScenarioValidationResult }) {
           <span>
             Seviyeler:{" "}
             {(["stajyer", "mid", "senior"] as const).map((k) => (
-              <span key={k} className={levelOk(k) ? "text-[#32533B]" : "text-[#C77B5C]"}>
+              <span key={k} className={levelOk(k) ? "text-[#32533B]" : "text-[#4A6B52]"}>
                 {k}
                 {k !== "senior" ? " " : ""}
               </span>
@@ -345,7 +345,7 @@ function OverwriteDialog({
               type="checkbox"
               checked={selected.has(slug)}
               onChange={() => toggle(slug)}
-              className="accent-[#C77B5C]"
+              className="accent-[#4A6B52]"
             />
             <span className="font-mono text-xs">{slug}</span>
             <span className="text-[#767676]">üzerine yaz</span>
@@ -363,7 +363,7 @@ function OverwriteDialog({
         <button
           type="button"
           onClick={() => onConfirm(selected)}
-          className="rounded-lg bg-[#C77B5C] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+          className="rounded-lg bg-[#4A6B52] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
         >
           Devam et
         </button>
@@ -899,7 +899,7 @@ Visual requirements:
                   type="button"
                   onClick={handleImport}
                   disabled={!canImport}
-                  className="flex items-center gap-2 rounded-lg bg-[#C77B5C] px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
+                  className="flex items-center gap-2 rounded-lg bg-[#4A6B52] px-5 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-40"
                 >
                   {importing && (
                     <span className="h-3.5 w-3.5 animate-spin rounded-full border border-white border-t-transparent" />

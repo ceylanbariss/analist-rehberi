@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -151,7 +151,7 @@ export function ScenarioDrawer({ scenario, onClose }: Props) {
                 fontWeight: 700,
                 letterSpacing: ".24em",
                 textTransform: "uppercase",
-                color: "#C77B5C",
+                color: "#4A6B52",
                 marginBottom: 12,
                 display: "flex",
                 alignItems: "center",
@@ -276,7 +276,7 @@ export function ScenarioDrawer({ scenario, onClose }: Props) {
               fontWeight: 700,
               letterSpacing: ".24em",
               textTransform: "uppercase",
-              color: "#C77B5C",
+              color: "#4A6B52",
               marginBottom: 24,
               display: "flex",
               alignItems: "center",
@@ -310,7 +310,7 @@ export function ScenarioDrawer({ scenario, onClose }: Props) {
                     cursor: "pointer",
                     position: "relative",
                     background: isActive
-                      ? "linear-gradient(90deg, rgba(199,123,92,.08), transparent)"
+                      ? "linear-gradient(90deg, rgba(127,195,172,.08), transparent)"
                       : "transparent",
                     transition: "padding-left .25s cubic-bezier(0.32,0.72,0,1)",
                   }}
@@ -324,7 +324,7 @@ export function ScenarioDrawer({ scenario, onClose }: Props) {
                         top: "20%",
                         bottom: "20%",
                         width: 2,
-                        background: "#C77B5C",
+                        background: "#4A6B52",
                       }}
                     />
                   )}
@@ -336,7 +336,7 @@ export function ScenarioDrawer({ scenario, onClose }: Props) {
                       fontSize: 32,
                       fontWeight: 600,
                       letterSpacing: "-.03em",
-                      color: isActive ? "#C77B5C" : "rgba(26,26,26,.25)",
+                      color: isActive ? "#4A6B52" : "rgba(26,26,26,.25)",
                       lineHeight: 1,
                       transition: "color .2s",
                     }}
@@ -367,7 +367,7 @@ export function ScenarioDrawer({ scenario, onClose }: Props) {
                             fontWeight: 700,
                             letterSpacing: ".18em",
                             textTransform: "uppercase",
-                            background: "#C77B5C",
+                            background: "#4A6B52",
                             color: "#FAF8F3",
                             padding: "3px 8px",
                             fontFamily: "var(--font-inter), sans-serif",

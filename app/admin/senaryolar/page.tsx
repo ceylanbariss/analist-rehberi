@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { ScenarioFilters } from "@/components/admin/scenarios/ScenarioFilters";
 import { ScenarioTable } from "@/components/admin/scenarios/ScenarioTable";
@@ -83,7 +83,7 @@ export default function SenaryolarPage() {
           </button>
           <Link
             href="/admin/senaryolar/yeni"
-            className="flex items-center gap-2 rounded-lg bg-[#C77B5C] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
+            className="flex items-center gap-2 rounded-lg bg-[#4A6B52] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
           >
             <Plus size={15} />
             Yeni Senaryo

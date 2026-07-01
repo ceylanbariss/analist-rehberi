@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { AdminScenario, ScenarioDifficulty } from "@/types/admin";
 import { slugify } from "@/types/admin";
@@ -13,7 +13,7 @@ const DIFFICULTIES: { value: ScenarioDifficulty; label: string }[] = [
   { value: "zor", label: "Zor" },
 ];
 
-const THUMBNAIL_COLORS = ["#32533B", "#C77B5C", "#5C7BC7", "#7B5CC7", "#C75C7B", "#5CC77B"];
+const THUMBNAIL_COLORS = ["#32533B", "#4A6B52", "#5C7BC7", "#7B5CC7", "#C75C7B", "#5CC77B"];
 
 interface Props {
   scenarioId?: string;

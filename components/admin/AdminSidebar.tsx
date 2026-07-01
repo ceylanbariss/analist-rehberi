@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useAdminAuth } from "@/components/admin/AdminGuard";
 import { Logo } from "@/components/ui/Logo";
@@ -46,7 +46,7 @@ export function AdminSidebar() {
       {/* Logo */}
       <div className="flex items-center gap-2 border-b border-[#E8E2D4] px-6 py-5">
         <Logo variant="full" className="h-7 w-auto" />
-        <span className="rounded bg-[#C77B5C] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+        <span className="rounded bg-[#4A6B52] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
           Admin
         </span>
       </div>
@@ -61,7 +61,7 @@ export function AdminSidebar() {
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                   isActive(href)
-                    ? "border-l-2 border-[#C77B5C] bg-[#FAF8F3] text-[#32533B]"
+                    ? "border-l-2 border-[#4A6B52] bg-[#FAF8F3] text-[#32533B]"
                     : "text-[#4A4A4A] hover:bg-[#FAF8F3] hover:text-[#32533B]"
                 }`}
               >
@@ -79,7 +79,7 @@ export function AdminSidebar() {
                   onClick={() => setMobileOpen(false)}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                     isActive(href)
-                      ? "border-l-2 border-[#C77B5C] bg-[#FAF8F3] text-[#32533B]"
+                      ? "border-l-2 border-[#4A6B52] bg-[#FAF8F3] text-[#32533B]"
                       : "text-[#4A4A4A] hover:bg-[#FAF8F3] hover:text-[#32533B]"
                   }`}
                 >
@@ -118,7 +118,7 @@ export function AdminSidebar() {
           <button
             onClick={handleSignOut}
             title="Çıkış"
-            className="rounded p-1 text-[#767676] transition-colors hover:bg-[#FAF8F3] hover:text-[#C77B5C]"
+            className="rounded p-1 text-[#767676] transition-colors hover:bg-[#FAF8F3] hover:text-[#4A6B52]"
           >
             <LogOut size={15} />
           </button>

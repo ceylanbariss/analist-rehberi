@@ -45,9 +45,19 @@ export const metadata: Metadata = {
   description:
     "Fintech, e-ticaret ve sağlık tech senaryolarından birini seç. İş analisti olarak gerçek bir iş gününü yaşa, paydaşlarla çalış, analiz sun.",
   openGraph: {
+    type: "website",
+    locale: "tr_TR",
     title: "Senaryo Seç | Analist Rehberi",
     description: "3 farklı sektör, 3 zorluk seviyesi. İş analisti simülasyonuna hemen başla.",
     url: "https://analistrehberi.com/simulasyon",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Analist Rehberi - İş Analisti Simülasyon Platformu",
+      },
+    ],
   },
 };
 
@@ -291,7 +301,7 @@ export default async function SimulasyonPage() {
           style={{
             color: "var(--terracotta-300)",
             textDecoration: "none",
-            borderBottom: "1px solid rgba(224,168,146,0.4)",
+            borderBottom: "1px solid rgba(159,216,194,0.4)",
           }}
         >
           Önerilerini bizimle paylaş →

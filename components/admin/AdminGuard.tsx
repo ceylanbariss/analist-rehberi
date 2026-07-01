@@ -34,7 +34,7 @@ export function AdminGuard({ children, requireRole }: Props) {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      router.replace("/admin/login");
+      router.replace("/giris");
       return;
     }
     if (!role || role === "member") {

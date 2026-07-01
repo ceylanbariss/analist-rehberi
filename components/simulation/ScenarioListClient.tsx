@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import type { PublishedScenario } from "@/lib/scenarios/firestore";
@@ -9,13 +9,13 @@ const SECTOR_GRADIENTS: Record<string, string> = {
   FİNTECH:
     "radial-gradient(ellipse at 40% 30%, rgba(141,171,148,.45) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #3D5B44 70%, #4A6B52 100%)",
   "E-TİCARET":
-    "radial-gradient(ellipse at 60% 40%, rgba(224,168,146,.45) 0%, transparent 60%), linear-gradient(135deg, #2a1810 0%, #3D2A22 70%, #6B4838 100%)",
+    "radial-gradient(ellipse at 60% 40%, rgba(127,195,172,.45) 0%, transparent 60%), linear-gradient(135deg, #0F2A22 0%, #1A3D2B 70%, #2E5D4B 100%)",
   SAĞLIK:
     "radial-gradient(ellipse at 50% 50%, rgba(107,138,170,.4) 0%, transparent 60%), linear-gradient(135deg, #162028 0%, #2A3D50 70%, #4A5560 100%)",
   ÜRETİM:
     "radial-gradient(ellipse at 30% 60%, rgba(122,155,130,.5) 0%, transparent 60%), linear-gradient(135deg, #2F4636 0%, #4A6B52 70%, #7A9B82 100%)",
   LOJİSTİK:
-    "radial-gradient(ellipse at 70% 40%, rgba(199,123,92,.35) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #3D4836 70%, #6B7338 100%)",
+    "radial-gradient(ellipse at 70% 40%, rgba(127,195,172,.35) 0%, transparent 60%), linear-gradient(135deg, #1F2D24 0%, #3D4836 70%, #6B7338 100%)",
   EĞİTİM:
     "radial-gradient(ellipse at 50% 40%, rgba(107,138,170,.45) 0%, transparent 60%), linear-gradient(135deg, #1a2030 0%, #2D5564 70%, #5A8590 100%)",
 };
@@ -29,7 +29,7 @@ const DIFFICULTY_LABELS: Record<string, string> = {
 const DIFFICULTY_DOT_COLORS: Record<string, string> = {
   kolay: "#7A9B82",
   orta: "#D4A04A",
-  zor: "#E0A892",
+  zor: "#8dab94",
 };
 
 interface Props {

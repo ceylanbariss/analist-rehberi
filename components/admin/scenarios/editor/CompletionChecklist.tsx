@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import type { AdminScenario } from "@/types/admin";
 
@@ -68,7 +68,7 @@ export function CompletionChecklist({ scenario }: Props) {
       <ul className="space-y-2">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-2 text-sm">
-            <span className={item.ok ? "text-green-500" : "text-[#C77B5C]"}>
+            <span className={item.ok ? "text-green-500" : "text-[#4A6B52]"}>
               {item.ok ? "✅" : "⚠️"}
             </span>
             <span className={item.ok ? "text-[#1A1A1A]" : "text-[#767676]"}>{item.label}</span>

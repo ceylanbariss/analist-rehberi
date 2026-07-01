@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { StatusBadge } from "@/components/admin/scenarios/StatusBadge";
 import { useAdminAuth } from "@/components/admin/AdminGuard";
@@ -14,7 +14,7 @@ import { uploadScenarioThumbnail } from "@/lib/scenarios/upload-thumbnail";
 
 const sectorColors: Record<string, string> = {
   fintech: "bg-[#E8F5E9] text-[#2E7D32]",
-  "e-ticaret": "bg-[#FBE9E7] text-[#C77B5C]",
+  "e-ticaret": "bg-[#f0f4f1] text-[#3d5b44]",
   "sağlık tech": "bg-[#E3F2FD] text-[#1565C0]",
   eğitim: "bg-[#F3E5F5] text-[#6A1B9A]",
   lojistik: "bg-[#FFF3E0] text-[#E65100]",
@@ -222,7 +222,7 @@ export function ScenarioTable({ scenarios, onRefresh }: Props) {
         <p className="mt-1 text-sm text-[#767676]">İlk senaryonu oluşturarak başla.</p>
         <Link
           href="/admin/senaryolar/yeni"
-          className="mt-6 flex items-center gap-2 rounded-lg bg-[#C77B5C] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
+          className="mt-6 flex items-center gap-2 rounded-lg bg-[#4A6B52] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
         >
           + İlk Senaryonu Oluştur
         </Link>

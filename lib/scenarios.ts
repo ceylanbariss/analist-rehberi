@@ -32,9 +32,9 @@ export const scenarios: Scenario[] = [
   {
     id: "fintech-kriz",
     sector: "FİNTECH",
-    title: "TechCorp A.Ş.: Kriz Sabahı",
+    title: "TechCorp: Raporlama Krizi",
     description:
-      "Canlıya çıkacak dashboard hatalı. PM bekliyor, yönetici soruyor, kullanıcılar şikâyet ediyor. Öncelikleri doğru sıralayabilecek misin?",
+      "47 yatırım danışmanı her Pazartesi saatlerce Excel'de rapor hazırlıyor, hatalar müşteriye yansımış ve konu CFO'ya çıkmış. API kısıtları, kapsam baskısı ve sabırsız bir müşteri arasında doğru gereksinimi çıkarabilecek misin?",
     difficulty: "ORTA SEVİYE",
     duration: "20–40 dk",
     gradient: "from-[#1B3A2D] to-[#2D5A3D]",
@@ -44,44 +44,47 @@ export const scenarios: Scenario[] = [
     company: "TechCorp A.Ş.",
     thumbnailUrl: "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80",
     brief:
-      "Sabah 09:00. TechCorp'un yeni raporlama modülü bugün canlıya çıkacaktı. Ancak son dakika testlerinde kritik bir veri tutarsızlığı tespit edildi. PM Ahmet seni acil toplantıya çağırıyor, yönetici Hakan Bey rapor bekliyor.",
+      "Pazartesi sabahı. TechCorp'un yatırım danışmanları müşteri portföy raporlarını hâlâ Excel'de elle hazırlıyor; son 3 ayda 12 raporlama hatası oluştu ve şikayet CFO'ya kadar çıktı. Gün boyunca PM, geliştirici, veri analisti ve müşteriden mesajlar gelecek.",
     objectives: [
-      "Veri tutarsızlığının kök nedenini belirle ve ekibe net bir problem tanımı sun.",
-      "Paydaş beklentilerini öncelik sırasına göre yönet.",
+      "Danışmanların gerçek ihtiyacını teknik kısıtlarla (API limiti, veri kalitesi) birlikte netleştir.",
+      "Gün içinde gelen kapsam taleplerini önceliklendir ve kapsamı MVP'de tut.",
+      "Teslim saatinden önce seviyene uygun çıktını tamamla.",
     ],
     deliverables: [
-      "Durum Değerlendirme Notu (Yönetim için)",
-      "Aksiyon Planı ve Sorumluluk Matrisi",
+      "Stajyer: kritik karar anları",
+      "Mid: fonksiyonel gereksinim özeti",
+      "Senior: bölümlü BRD",
     ],
   },
   {
     id: "ecommerce-kampanya",
     sector: "E-TİCARET",
-    title: "ShopWave: Kampanya Gecesi",
+    title: "ShopWave: İade Krizi",
     description:
-      "Black Friday öncesi conversion rate düşüyor. Veri yorumla, stakeholder'lara sunum yap, aksiyon öner. Saatler sayıyor.",
+      "İade talepleri 5,8 günde çözülüyor, çağrıların %38'i iadeyle ilgili ve şikayetler sosyal medyaya taştı. Üstüne CEO 'Anında İade' kampanyası istiyor. Süreci yeniden tasarla.",
     difficulty: "ZOR",
     duration: "25–45 dk",
     gradient: "from-[#5C3A1E] to-[#8B5E3C]",
-    label: "e-ticaret / conversion",
+    label: "e-ticaret / iade süreci",
     npcIds: ["ahmet-pm", "selin-dev", "mert-data"],
-    time: "Cuma, 22:00",
+    time: "Salı, 09:00",
     company: "ShopWave",
     thumbnailUrl: "/scenario-shopwave.jpg",
     brief:
-      "Gece 22:00. Black Friday 48 saat sonra başlıyor ve checkout conversion rate son 3 günde %23 düşmüş. Tüm ekip senden acil analiz ve aksiyon planı bekliyor. Zaman daralıyor.",
+      "ShopWave'de iade süreci müşterileri de müşteri hizmetlerini de bunaltıyor: onay tamamen manuel, durum görünmüyor, tek kargo firması var. Gün içinde veri, teknik engeller ve üst yönetimden gelen kampanya baskısıyla karşılaşacaksın.",
     objectives: [
-      "Conversion rate düşüşünün olası nedenlerini veriyle destekle.",
-      "Black Friday öncesi uygulanabilecek kısa vadeli aksiyonları önceliklendir.",
+      "As-Is süreçteki darboğazları veriyle tespit et.",
+      "Müşteri deneyimi, operasyon ve teknik borç arasında dengeli bir To-Be öner.",
+      "Kampanya ve teknik engel baskısında kapsamı koru.",
     ],
-    deliverables: ["Kök Neden Analizi Raporu", "Öncelikli Aksiyon Listesi (48 saatlik)"],
+    deliverables: ["Stajyer: kritik karar anları", "Mid: To-Be süreç özeti", "Senior: bölümlü BRD"],
   },
   {
     id: "saglik-randevu",
     sector: "SAĞLIK TECH",
-    title: "MedTrack: Süreç Optimizasyonu",
+    title: "MedTrack: Hastane Entegrasyonu",
     description:
-      "Farklı hastane yönetim sistemlerinin tek bir merkezi randevu platformuna entegrasyonu için gereksinimleri analiz et.",
+      "Bir hastane zinciri MedTrack'in randevu sistemine geçiyor ama eski HIS sistemi, KVKK gereksinimleri ve 3 aylık sözleşme takvimi çatışıyor. Gereksinimleri netleştir, gerçekçi bir yol haritası çiz.",
     difficulty: "BAŞLANGIÇ",
     duration: "30 dk",
     gradient: "from-[#2D3A2E] to-[#4A6B52]",
@@ -91,12 +94,17 @@ export const scenarios: Scenario[] = [
     company: "MedTrack",
     thumbnailUrl: "/scenario-medtrack.jpg",
     brief:
-      "MedTrack 3 farklı hastane yönetim sistemini tek bir randevu platformunda birleştirmek istiyor. Teknik ekip hazır, ancak iş gereksinimleri henüz netleşmedi. Senden bir gereksinim analizi belgesi bekliyorlar.",
+      "Hastanede randevular telefon, gişe ve online kanalda ayrı ayrı alınıyor; çakışmalar yüzünden günde ~70 randevu iptal ediliyor. Sözleşme imzalandı, 3 ayda canlı bekleniyor. Gün boyunca teknik seçenekler, hukuk uyarıları ve müşteri baskısı gelecek.",
     objectives: [
-      "Mevcut sistemler arasındaki entegrasyon boşluklarını tespit et.",
-      "Kullanıcı iş akışını randevu yönetimi perspektifinden belgele.",
+      "Entegrasyonun iş gerekçesini veriyle ortaya koy.",
+      "Teknik seçenekleri (FHIR / REST) süre, maliyet ve risk açısından karşılaştır.",
+      "KVKK gereksinimlerini ve kapsam taleplerini doğru konumlandır.",
     ],
-    deliverables: ["Gereksinim Analiz Dokümanı", "Entegrasyon Boşluk Raporu"],
+    deliverables: [
+      "Stajyer: kritik karar anları",
+      "Mid: entegrasyon gereksinim taslağı",
+      "Senior: BRD ve entegrasyon stratejisi",
+    ],
   },
 ];
 
@@ -106,28 +114,28 @@ export const levels: LevelConfig[] = [
     label: "STAJYER",
     title: "Rehberli Deneyim",
     description:
-      "Yeni başlayanlar için optimize edilmiş, adım adım yönlendirmeler ve ipuçları içeren kontrollü bir süreç.",
+      "Gün ilerledikçe açılan çoktan seçmeli karar anları. Her seçimin anında geri bildirim alırsın; sınırsız coach desteği var.",
     duration: "~20 dakika",
-    detail: "Destekli analiz",
+    detail: "Karar soruları",
   },
   {
     id: "mid-level",
     label: "MID-LEVEL",
-    title: "Serbest Cevap",
+    title: "Kısa Rapor",
     description:
-      "Kritik noktalarda geri bildirim alarak, kendi stratejini oluşturabileceğin dengeli bir meydan okuma.",
+      "Paydaşlarla yazışarak bilgi topla, baskı anlarını yönet ve gün sonunda 200-500 kelimelik yapılandırılmış bir rapor teslim et.",
     duration: "~40 dakika",
-    detail: "Kısmi otomasyon",
+    detail: "Kısa rapor",
     recommended: true,
   },
   {
     id: "senior",
     label: "SENIOR",
-    title: "Tam Simülasyon",
+    title: "Bölümlü BRD",
     description:
-      "Hiçbir yardım almadan gerçek dünya stresini ve karmaşıklığını deneyimleyeceğin en üst düzey mod.",
+      "Çatışan paydaşlar, kapsam talepleri ve kritik uyarılar arasında bölüm bölüm bir Business Requirements Document hazırla. Coach hakkın sadece 2.",
     duration: "~75 dakika",
-    detail: "Sıfır yönlendirme",
+    detail: "Tam BRD",
   },
 ];
 

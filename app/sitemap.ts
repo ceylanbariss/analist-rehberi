@@ -1,3 +1,4 @@
+export const revalidate = 3600;
 import type { MetadataRoute } from "next";
 import { getPublishedScenarios } from "@/lib/scenarios/firestore";
 

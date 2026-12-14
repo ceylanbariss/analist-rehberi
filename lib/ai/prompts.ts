@@ -15,6 +15,7 @@ interface ActionLogEntry {
   type: string;
   mailId: string;
   timestamp: number;
+  virtualTime?: string;
   payload: Record<string, unknown>;
 }
 
@@ -26,6 +27,47 @@ export interface EvaluationPromptContext {
   deliverable: string;
   expectedKeyPoints?: string[];
   actionLog?: ActionLogEntry[];
+  levelKey?: "stajyer" | "mid" | "senior";
+  taskKind?: "multiple-choice" | "short-report" | "brd";
+  taskTitle?: string;
+  evaluationCriteria?: string[];
+  pressure?: { subject: string; body: string; reply?: string; choice?: string };
+  timeline?: string[];
+}
+
+const LEVEL_EXPECTATION: Record<string, string> = {
+  stajyer:
+    "Stajyer seviyesi: temel BA refleksleri yeterlidir; doğru soruyu doğru kişiye sorma, önceliklendirme farkındalığı. Puanlarken cömert ama dürüst ol.",
+  mid: "Mid-level: veriye dayalı, yapılandırılmış ve test edilebilir gereksinimler; kapsam sınırı ve teknik kısıtların analize yansıması beklenir.",
+  senior:
+    "Senior: çatışan paydaşları dengeleme, MoSCoW/kapsam kararları, risk ve azaltma planı, yönetici özetinin teknik olmayan okuyucuya hitap etmesi beklenir. Yüzeysel bölümleri sert puanla.",
+};
+
+function describeAction(e: ActionLogEntry): string {
+  const p = e.payload as Record<string, string>;
+  const t = e.virtualTime ? `[${e.virtualTime}] ` : "";
+  switch (e.type) {
+    case "reply":
+      return `${t}Yanıt (${p.to ?? "paydaş"}): "${String(p.text ?? "").slice(0, 160)}"`;
+    case "escalate":
+      return `${t}Eskale: "${p.target}" kişisine "${p.reason}" gerekçesiyle eskale edildi`;
+    case "create_task":
+      return `${t}Görev oluşturuldu: "${p.title}" — Atanan: ${p.assignee}${p.description ? ` — ${p.description}` : ""}`;
+    case "ask_coach":
+      return `${t}Coach'a soruldu`;
+    case "meeting_accept":
+      return `${t}Toplantı kabul edildi: ${p.topic ?? ""}`;
+    case "meeting_decline":
+      return `${t}Toplantı reddedildi: ${p.topic ?? ""}`;
+    case "meeting_reschedule":
+      return `${t}Toplantı ertelendi: ${p.topic ?? ""}`;
+    case "pressure_choice":
+      return `${t}Baskı anı seçimi: "${p.text ?? ""}"`;
+    case "pressure_reply":
+      return `${t}Baskı anı yanıtı: "${String(p.text ?? "").slice(0, 200)}"`;
+    default:
+      return "";
+  }
 }
 
 export function buildNPCPrompt(ctx: NPCPromptContext): string {
@@ -58,29 +100,39 @@ export function buildEvaluationPrompt(ctx: EvaluationPromptContext): string {
     : "";
 
   const actionLogSection = ctx.actionLog?.length
-    ? `\nKULLANICI AKSİYON LOGU:\n${ctx.actionLog
-        .map((e) => {
-          if (e.type === "escalate") {
-            const p = e.payload as Record<string, string>;
-            return `- Eskale: "${p.target}" kişisine "${p.reason}" gerekçesiyle eskale edildi`;
-          }
-          if (e.type === "create_task") {
-            const p = e.payload as Record<string, string>;
-            return `- Görev Oluşturuldu: "${p.title}" — Atanan: ${p.assignee}${p.description ? ` — Açıklama: ${p.description}` : ""}`;
-          }
-          if (e.type === "ask_coach") return `- Coach'a soruldu`;
-          return "";
-        })
+    ? `\nKULLANICI AKSİYON LOGU (sanal saatle):\n${ctx.actionLog
+        .map(describeAction)
         .filter(Boolean)
         .join("\n")}`
     : "\nKULLANICI AKSİYON LOGU:\nSimülasyon sırasında hiç aksiyon alınmadı.";
+
+  const criteriaSection = ctx.evaluationCriteria?.length
+    ? `\nSENARYOYA ÖZEL DEĞERLENDİRME KRİTERLERİ:\n${ctx.evaluationCriteria.map((c) => `- ${c}`).join("\n")}`
+    : "";
+
+  const pressureSection = ctx.pressure
+    ? `\nGÜN İÇİNDEKİ BASKI ANI: "${ctx.pressure.subject}" — ${ctx.pressure.body}\nKullanıcının tepkisi: ${
+        ctx.pressure.choice ? `Seçim: "${ctx.pressure.choice}". ` : ""
+      }${ctx.pressure.reply ? `Yanıt: "${ctx.pressure.reply}"` : ctx.pressure.choice ? "" : "Yanıt vermedi."}\nBaskı anını çıktıda (kapsam/risk/iletişim) nasıl ele aldığını da puanlamaya yansıt.`
+    : "";
+
+  const timelineSection = ctx.timeline?.length
+    ? `\nGÜNÜN AKIŞI:\n${ctx.timeline.map((t) => `- ${t}`).join("\n")}`
+    : "";
+
+  const levelSection = ctx.levelKey
+    ? `\nSEVİYE BEKLENTİSİ: ${LEVEL_EXPECTATION[ctx.levelKey]}`
+    : "";
+  const kindSection = ctx.taskKind
+    ? `\nÇIKTI TÜRÜ: ${ctx.taskKind === "brd" ? "Bölümlü BRD (her bölümü ayrı değerlendir, boş/zayıf bölümler puanı düşürür)" : ctx.taskKind === "short-report" ? "Kısa rapor" : "Çoktan seçmeli kararlar"}${ctx.taskTitle ? ` — ${ctx.taskTitle}` : ""}`
+    : "";
 
   return `Sen deneyimli bir iş analizi eğitmenisin. Aşağıdaki iş analizi çıktısını ve kullanıcının simülasyon sırasında aldığı aksiyonları değerlendir.
 
 SENARYO: ${ctx.scenarioTitle}
 GÖREV SEVİYESİ: ${ctx.levelTitle}
 GÖREV AÇIKLAMASI: ${ctx.levelDescription}
-ÇIKTI TİPİ: ${ctx.taskDescription}${keyPointsSection}${actionLogSection}
+GÖREV BAĞLAMI: ${ctx.taskDescription}${levelSection}${kindSection}${keyPointsSection}${criteriaSection}${pressureSection}${timelineSection}${actionLogSection}
 
 ÖĞRENCİ ÇIKTISI:
 ${ctx.deliverable}

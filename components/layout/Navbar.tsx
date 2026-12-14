@@ -184,6 +184,20 @@ export function Navbar() {
                       {user.email}
                     </p>
                   </div>
+                  <Link
+                    href="/gecmis"
+                    onClick={() => setDropdownOpen(false)}
+                    style={{
+                      display: "block",
+                      padding: "12px 16px",
+                      fontSize: 12,
+                      color: "rgba(26,26,26,0.8)",
+                      textDecoration: "none",
+                      borderBottom: "1px solid rgba(26,26,26,0.08)",
+                    }}
+                  >
+                    Simülasyon Geçmişim
+                  </Link>
                   <button
                     onClick={handleLogout}
                     style={{
@@ -353,6 +367,24 @@ export function Navbar() {
               borderTop: "1px solid rgba(242,238,230,0.06)",
             }}
           >
+            {user && (
+              <Link
+                href="/gecmis"
+                onClick={() => setMobileOpen(false)}
+                style={{
+                  display: "block",
+                  marginBottom: 18,
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: "0.16em",
+                  textTransform: "uppercase",
+                  color: "rgba(242,238,230,0.75)",
+                  textDecoration: "none",
+                }}
+              >
+                Simülasyon Geçmişim
+              </Link>
+            )}
             {user ? (
               <button
                 onClick={() => {

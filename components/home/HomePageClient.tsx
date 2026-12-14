@@ -599,7 +599,7 @@ export function HomePageClient({ initialScenarios }: { initialScenarios: HomeSce
                 desc: "Görevler net, kararlar sana kalmış. Açık uçlu sorular, gerçek yazma alanı. Asıl deneyim burada başlar.",
                 time: "~40 dk",
                 features: [
-                  "Açık uçlu yazma görevleri",
+                  "Kısa rapor (200-500 kelime)",
                   "Zaman baskısı aktif",
                   "Yorum sonrası feedback",
                 ],
@@ -612,7 +612,7 @@ export function HomePageClient({ initialScenarios }: { initialScenarios: HomeSce
                 desc: "Pressure event'ler, çelişen paydaş beklentileri, eksik bilgi. Kariyer değerlendirmesine hazır deneyim.",
                 time: "~75 dk",
                 features: [
-                  "Rich text editor",
+                  "Bölümlü BRD editörü",
                   "Beklenmedik pressure event'ler",
                   "Radar chart analiz",
                 ],

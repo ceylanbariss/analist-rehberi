@@ -83,7 +83,10 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
       prevBtnText: "← Geri",
       doneBtnText: "Başla ✓",
       showProgress: true,
-      onDestroyed: markCompleted,
+      onDestroyed: () => {
+        document.dispatchEvent(new CustomEvent("guide:end"));
+        markCompleted();
+      },
       steps: validSteps.map((s) => ({
         element: s.target,
         popover: {
@@ -96,6 +99,7 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
     });
 
     driverRef.current = d;
+    document.dispatchEvent(new CustomEvent("guide:start"));
     d.drive();
   }, [markCompleted]);
 

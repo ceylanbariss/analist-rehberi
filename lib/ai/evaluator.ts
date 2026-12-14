@@ -44,7 +44,7 @@ export async function evaluateDeliverable(ctx: EvaluationPromptContext): Promise
     safetySettings,
     generationConfig: {
       temperature: 0.3,
-      maxOutputTokens: 1024,
+      maxOutputTokens: 8192,
       responseMimeType: "application/json",
     },
   });

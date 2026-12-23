@@ -32,6 +32,10 @@ const CHAINS = {
   ],
 };
 
+/** Bir model takılırsa beklemeden sıradakine geçilir; toplam süre rotaların sınırını aşmaz. */
+const TIMEOUT_MS = { chat: 9_000, quality: 20_000 };
+const BUDGET_MS = { chat: 25_000, quality: 52_000 };
+
 /** GEMINI_MODEL tanımlıysa ilk o denenir. */
 function modelChain(tier: keyof typeof CHAINS): string[] {
   const primary = process.env.GEMINI_MODEL?.trim();
@@ -60,26 +64,41 @@ export async function generateText(
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new AIUnavailableError("config", "GEMINI_API_KEY tanımlı değil");
   const genAI = new GoogleGenerativeAI(key);
+  const tier = opts.tier ?? "chat";
+  const started = Date.now();
   let lastErr: unknown = null;
-  for (const name of modelChain(opts.tier ?? "chat")) {
+  for (const name of modelChain(tier)) {
+    const left = BUDGET_MS[tier] - (Date.now() - started);
+    if (left < 3_000) break;
     try {
-      const model = genAI.getGenerativeModel({
-        model: name,
-        safetySettings,
-        generationConfig: {
-          temperature: opts.temperature ?? 0.7,
-          maxOutputTokens: opts.maxOutputTokens ?? 2048,
-          topP: opts.topP,
-          ...(opts.json ? { responseMimeType: "application/json" } : {}),
+      const generationConfig = {
+        temperature: opts.temperature ?? 0.7,
+        maxOutputTokens: opts.maxOutputTokens ?? 2048,
+        topP: opts.topP,
+        ...(opts.json ? { responseMimeType: "application/json" } : {}),
+        // Uzun düşünme yanıtı geciktiriyor; bu işler için kısa düşünme yeterli
+        ...(/^gemini-3/.test(name) ? { thinkingConfig: { thinkingLevel: "low" } } : {}),
+      };
+      const model = genAI.getGenerativeModel(
+        {
+          model: name,
+          safetySettings,
+          generationConfig,
         },
-      });
+        { timeout: Math.min(TIMEOUT_MS[tier], left) }
+      );
       const res = await model.generateContent(prompt);
       const text = res.response.text().trim();
       if (!text) throw new Error("Boş yanıt");
       if (opts.json) JSON.parse(text.match(/\{[\s\S]*\}/)?.[0] ?? "");
+      console.info(`[ai] ${tier} ${name} ${Date.now() - started}ms`);
       return text;
     } catch (err) {
       lastErr = err;
+      console.warn(
+        `[ai] ${tier} ${name} olmadı:`,
+        err instanceof Error ? err.message.slice(0, 160) : err
+      );
       // Kredi bitmişse ya da anahtar geçersizse öteki modeller de yanıt vermez
       const reason = classifyAIError(err);
       if (reason === "billing" || reason === "config") break;

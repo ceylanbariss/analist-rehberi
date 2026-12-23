@@ -78,6 +78,13 @@ const DOC_NOUN =
 const DOC_VERB =
   /göremiyorum|bulamıyorum|göremedim|paylaş|gönder|ilet|nerede|nerde|atar mısın|eki/i;
 const isDocAsk = (t: string) => DOC_NOUN.test(t) && DOC_VERB.test(t);
+/** Cümle ortasında kesmeden kısaltır */
+const clip = (t: string, max = 220) => {
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  return end > 60 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+};
 const stripGreeting = (t: string) =>
   t
     .split("\n")
@@ -98,8 +105,10 @@ export function personaFallbackReply(opts: {
   deadline: string;
   ownEvents: SimEvent[];
   doc?: GeneratedDoc | null;
+  /** Bu kişinin gönderdiği, Dokümanlar'da duran belgelerin başlıkları */
+  docTitles?: string[];
 }): string {
-  const { npc, level, userText, turn, deadline, ownEvents, doc } = opts;
+  const { npc, level, userText, turn, deadline, ownEvents, doc, docTitles = [] } = opts;
   const tr = traits(npc);
   const you = tr.formal ? "siz" : "sen";
   const pick = <T>(arr: T[]) => arr[turn % arr.length];
@@ -125,10 +134,19 @@ export function personaFallbackReply(opts: {
         .join(" ");
       return `${tr.formal ? "Raporu paylaştım, Dokümanlar sekmesinde tam hâli var." : "Raporu attım, Dokümanlar sekmesinde duruyor."} Öne çıkan kısım şu: ${highlights.slice(0, 380)}${level === "senior" ? " Yorumunu bekliyorum." : ""}`;
     }
+    if (docTitles.length) {
+      const names = docTitles
+        .slice(0, 2)
+        .map((t) => `"${t}"`)
+        .join(" ve ");
+      return tr.formal
+        ? `${names} Dokümanlar sekmesinde, tamamını oradan açabilirsiniz. Orada bulamadığınız bir rakam olursa hangisi olduğunu yazın.`
+        : `${names} Dokümanlar sekmesinde, tamamı orada. İçinde bulamadığın bir rakam olursa hangisi olduğunu yaz, bakayım.`;
+    }
     const mine = ownEvents[0];
     return tr.formal
-      ? `Paylaştığım bilgilerin özeti şöyle: ${(mine ? stripGreeting(mine.body).slice(0, 220) : undefined) ?? "elimdeki veriler henüz derlenmedi."} Belirli bir metrik veya kırılım gerekiyorsa hangisi olduğunu yazın, ona göre ileteyim.`
-      : `Elimdeki özet şu: ${(mine ? stripGreeting(mine.body).slice(0, 220) : undefined) ?? "veriler hâlâ derleniyor."} Hangi metrik ya da kırılım lazım, onu yaz; ona göre göndereyim.`;
+      ? `Paylaştığım bilgilerin özeti şöyle: ${(mine ? clip(stripGreeting(mine.body)) : undefined) ?? "elimdeki veriler henüz derlenmedi."} Belirli bir metrik veya kırılım gerekiyorsa hangisi olduğunu yazın, ona göre ileteyim.`
+      : `Elimdeki özet şu: ${(mine ? clip(stripGreeting(mine.body)) : undefined) ?? "veriler hâlâ derleniyor."} Hangi metrik ya da kırılım lazım, onu yaz; ona göre göndereyim.`;
   }
 
   if (/ne zaman|saat|deadline|teslim|bugün/i.test(userText)) {

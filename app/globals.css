@@ -169,3 +169,15 @@
 select {
   background-color: #fff;
 }
+
+/* Dar şeritlerde kalın Windows kaydırma çubuğu görünmesin; şerit yine kaydırılır */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #9ca8a9 transparent;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}

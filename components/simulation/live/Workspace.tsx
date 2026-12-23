@@ -499,7 +499,8 @@ export function Workspace({
           }),
         });
         const data = (await res.json()) as { response?: string; aiUnavailable?: string };
-        if (!data.response && data.aiUnavailable) noteAiDown(data.aiUnavailable);
+        if (data.response) setAiDown(null);
+        else if (data.aiUnavailable) noteAiDown(data.aiUnavailable);
         const local = coachInputRef.current ? ruleCoach(coachInputRef.current, opts.question) : "";
         setCoachMessages((prev) =>
           prev.map((m) =>
@@ -632,6 +633,7 @@ export function Workspace({
       });
       const data = (await res.json()) as { response?: string; aiUnavailable?: string };
       let reply = data.response;
+      if (reply) setAiDown(null);
       if (!reply) {
         if (data.aiUnavailable) noteAiDown(data.aiUnavailable);
         const own = delivered.filter((e) => e.npcId === ev.npcId);
@@ -644,6 +646,9 @@ export function Workspace({
               deadline: rt.deadline,
               ownEvents: own,
               doc: own.map((e) => generatedDocs[e.id]).find(Boolean) ?? null,
+              docTitles: rt.documents
+                .filter((d) => own.some((e) => e.id === d.eventId))
+                .map((d) => d.title),
             })
           : "Mesajını aldım, birazdan dönerim.";
       }
@@ -1064,7 +1069,7 @@ export function Workspace({
           {unread} yeni
         </span>
       </div>
-      <div className="flex gap-1 overflow-x-auto border-b border-border-soft px-3 py-2">
+      <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-border-soft px-3 py-2">
         {filters.map((f) => {
           const count =
             f.id === "all" ? delivered.length : delivered.filter((e) => e.channel === f.id).length;
@@ -1303,7 +1308,7 @@ export function Workspace({
 
       {active.npcId && (
         <div className="flex-shrink-0 border-t border-border-soft bg-white/60">
-          <div id="guide-actions" className="flex gap-1.5 overflow-x-auto px-4 py-2">
+          <div id="guide-actions" className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2">
             {[
               {
                 label: "Eskale Et",
@@ -1710,7 +1715,7 @@ export function Workspace({
           </div>
           <div
             id="guide-task-tabs"
-            className="flex flex-shrink-0 gap-5 overflow-x-auto border-b border-border-soft bg-white/30 px-5"
+            className="no-scrollbar flex flex-shrink-0 gap-5 overflow-x-auto border-b border-border-soft bg-white/30 px-5"
           >
             {(
               [

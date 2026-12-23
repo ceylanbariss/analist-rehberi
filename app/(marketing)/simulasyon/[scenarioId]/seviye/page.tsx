@@ -1,3 +1,4 @@
+import { WindowLight } from "@/components/site/WindowLight";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -46,6 +47,7 @@ export default async function ScenarioPage({ params }: Props) {
 
   return (
     <div className="site-page">
+      <WindowLight className="is-page" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

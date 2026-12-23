@@ -14,7 +14,7 @@ function Block({ block }: { block: DocBlock }) {
       return <h3 className="pt-2 text-base font-semibold">{block.text}</h3>;
     case "note":
       return (
-        <p className="max-w-[68ch] bg-[#FFF3C4] px-4 py-3 text-sm leading-relaxed text-[#4A3B06]">
+        <p className="max-w-[68ch] bg-[#FBEFC9] px-4 py-3 text-sm leading-relaxed text-[#4A3B06]">
           {block.text}
         </p>
       );
@@ -87,7 +87,7 @@ function Block({ block }: { block: DocBlock }) {
                   <span className="truncate">{label}</span>
                   <span className="relative h-5 bg-border-soft/50">
                     <span
-                      className={`absolute inset-y-0 left-0 ${over ? "bg-[#C8452F]" : "bg-primary"}`}
+                      className={`absolute inset-y-0 left-0 ${over ? "bg-[#A63A28]" : "bg-primary"}`}
                       style={{ width: `${(v / max) * 100}%` }}
                     />
                     {block.limit && (
@@ -120,7 +120,7 @@ function Block({ block }: { block: DocBlock }) {
               <li key={s.title} className="grid grid-cols-[20px_1fr_auto] gap-x-3 text-sm">
                 <span className="flex flex-col items-center">
                   <span
-                    className={`mt-1 h-3 w-3 shrink-0 rounded-full ${s.problem ? "bg-[#C8452F]" : "bg-primary"}`}
+                    className={`mt-1 h-3 w-3 shrink-0 rounded-full ${s.problem ? "bg-[#A63A28]" : "bg-primary"}`}
                   />
                   {i < block.steps.length - 1 && <span className="w-0.5 flex-1 bg-border-soft" />}
                 </span>

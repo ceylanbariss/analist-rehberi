@@ -50,7 +50,7 @@ export function RadarChart({
         <polygon
           points={poly(compare)}
           fill="rgba(142,77,49,0.08)"
-          stroke="#A63F2A"
+          stroke="#9A4A24"
           strokeWidth={1.2}
           strokeDasharray="4 3"
         />
@@ -58,12 +58,12 @@ export function RadarChart({
       <polygon
         points={poly(axes.map((a) => a.value))}
         fill="rgba(50,83,59,0.18)"
-        stroke="#0F6B52"
+        stroke="#2C5A66"
         strokeWidth={2}
       />
       {axes.map((a, i) => {
         const [x, y] = pt(i, a.value);
-        return <circle key={i} cx={x} cy={y} r={3.5} fill="#0F6B52" />;
+        return <circle key={i} cx={x} cy={y} r={3.5} fill="#2C5A66" />;
       })}
       {axes.map((a, i) => {
         const ang = angle(i);
@@ -82,7 +82,7 @@ export function RadarChart({
               textAnchor={anchor}
               fontSize={11}
               fontWeight={700}
-              fill="#0F6B52"
+              fill="#2C5A66"
             >
               {a.value.toFixed(1)}
             </text>

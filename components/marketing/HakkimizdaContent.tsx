@@ -1,8 +1,10 @@
+import { WindowLight } from "@/components/site/WindowLight";
 import Link from "next/link";
 
 export function HakkimizdaContent() {
   return (
     <div className="site-page">
+      <WindowLight className="is-page" />
       <div className="site-wrap about">
         <h1 className="site-h1">Bir iş gününüzü anlatın</h1>
         <div className="about-text">

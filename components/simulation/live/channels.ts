@@ -3,7 +3,7 @@ import type { Channel, Priority } from "@/lib/simulation/types";
 export const CHANNEL_META: Record<Channel, { label: string; icon: string; tone: string }> = {
   email: { label: "Mail", icon: "✉", tone: "bg-primary/10 text-primary" },
   slack: { label: "Slack", icon: "#", tone: "bg-[#4A154B]/10 text-[#4A154B]" },
-  meeting: { label: "Toplantı", icon: "◷", tone: "bg-[#0B6E99]/10 text-[#0B6E99]" },
+  meeting: { label: "Toplantı", icon: "◷", tone: "bg-[#35616E]/10 text-[#35616E]" },
   alert: { label: "Uyarı", icon: "!", tone: "bg-amber-100 text-amber-800" },
   task: { label: "Görev", icon: "✓", tone: "bg-primary/10 text-primary" },
   document: { label: "Doküman", icon: "▤", tone: "bg-border-soft text-on-surface-variant" },

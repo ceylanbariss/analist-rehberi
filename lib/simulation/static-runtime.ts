@@ -22,10 +22,10 @@ import type {
 } from "./types";
 
 export const NPC_COLORS: Record<string, string> = {
-  "ahmet-pm": "#1F5C8A",
-  "selin-dev": "#6A4BA3",
-  "mert-data": "#B0472F",
-  "hakan-musteri": "#8A6A12",
+  "ahmet-pm": "#35616E",
+  "selin-dev": "#5D5478",
+  "mert-data": "#A4532F",
+  "hakan-musteri": "#8A6A2C",
 };
 
 const JSONS: Record<ScenarioExtras["jsonId"], JsonScenario> = {
@@ -191,7 +191,7 @@ export function buildStaticRuntime(
       id,
       name: n?.name ?? id,
       role: extras.roles?.[id]?.role ?? n?.role ?? "Ekip Üyesi",
-      color: NPC_COLORS[id] ?? "#32533B",
+      color: NPC_COLORS[id] ?? "#2C5A66",
       systemPrompt: [n?.system_prompt, extras.roles?.[id]?.context].filter(Boolean).join("\n\n"),
       personality: n?.personality,
       tone: n?.tone,

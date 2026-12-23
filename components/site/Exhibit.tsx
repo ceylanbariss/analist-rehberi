@@ -39,21 +39,21 @@ const EXHIBITS: Record<string, ExhibitDef> = {
   "lojistik-onceliklendirme": {
     question: "Kapasite kâğıt üzerinde yetiyor. Siparişler neden gecikiyor?",
     caption: "Zamanında teslim oranı, son üç ay",
-    tone: "#DCEBF3",
+    tone: "#E3EBED",
     art: (
       <>
         <path d="M0 88H400" stroke="currentColor" strokeDasharray="3 5" opacity=".5" />
         <T x={0} y={108} size={13}>
           Sözleşmelerin alt sınırı %85
         </T>
-        <path d="M46 38 L200 55 L354 110" fill="none" stroke="#1F5C8A" strokeWidth="5" />
+        <path d="M46 38 L200 55 L354 110" fill="none" stroke="#35616E" strokeWidth="5" />
         {[
           [46, 38, "%94"],
           [200, 55, "%91"],
           [354, 110, "%81"],
         ].map(([x, y, l]) => (
           <g key={l as string}>
-            <circle cx={x as number} cy={y as number} r="7" fill="#1F5C8A" />
+            <circle cx={x as number} cy={y as number} r="7" fill="#35616E" />
             <T
               x={x as number}
               y={(y as number) + (l === "%81" ? 36 : -16)}
@@ -71,7 +71,7 @@ const EXHIBITS: Record<string, ExhibitDef> = {
   "egitim-tech-degisim-yonetimi": {
     question: "Teknoloji çalışıyor. Eğitmenler neden istemiyor?",
     caption: "Pilot memnuniyeti, 5 üzerinden",
-    tone: "#F8E7B5",
+    tone: "#F6EACB",
     art: (
       <>
         {(
@@ -88,7 +88,7 @@ const EXHIBITS: Record<string, ExhibitDef> = {
             </T>
             <path d="M130 0H345" stroke="currentColor" opacity=".25" />
             <path d={`M130 0H${130 + v * 43}`} stroke="currentColor" strokeWidth="3" />
-            <circle cx={130 + v * 43} cy="0" r="8" fill={i ? "#B0472F" : "#0F6B52"} />
+            <circle cx={130 + v * 43} cy="0" r="8" fill={i ? "#A4532F" : "#2C5A66"} />
             <T x={400} y={6} anchor="end" bold size={18}>
               {v.toFixed(1).replace(".", ",")}
             </T>
@@ -100,15 +100,15 @@ const EXHIBITS: Record<string, ExhibitDef> = {
   "ecommerce-kampanya": {
     question: "Yönetim anında iade istiyor. İadelerin nedeni bu ekranda mı?",
     caption: "Ayda 8.400 iadenin nedenleri",
-    tone: "#F6D9CE",
+    tone: "#F0E1D8",
     art: (
       <>
         {(
           [
-            ["Yanlış ürün", 31, "#B0472F"],
-            ["Açıklamayla uyuşmuyor", 28, "#D07A5C"],
-            ["Fikir değişikliği", 22, "#8FA39B"],
-            ["Hasarlı", 19, "#5E746B"],
+            ["Yanlış ürün", 31, "#A4532F"],
+            ["Açıklamayla uyuşmuyor", 28, "#C98562"],
+            ["Fikir değişikliği", 22, "#8FA0A3"],
+            ["Hasarlı", 19, "#5B7076"],
           ] as const
         ).map(([l, v, c], i, a) => {
           const x = a.slice(0, i).reduce((s, r) => s + r[1], 0) * 4;
@@ -131,7 +131,7 @@ const EXHIBITS: Record<string, ExhibitDef> = {
   "saglik-randevu": {
     question: "Kardiyoloji daha az randevuyla neden daha çok iptal yaşıyor?",
     caption: "Çakışma nedeniyle günlük iptal",
-    tone: "#D9EADF",
+    tone: "#E1E9E8",
     art: (
       <>
         {(
@@ -155,7 +155,7 @@ const EXHIBITS: Record<string, ExhibitDef> = {
                 y="-3"
                 width="8"
                 height="26"
-                fill={i ? "#5E8F78" : "#B0472F"}
+                fill={i ? "#5F8791" : "#A4532F"}
               />
             ))}
             <T x={400} y={18} anchor="end" bold size={20}>
@@ -169,7 +169,7 @@ const EXHIBITS: Record<string, ExhibitDef> = {
   "fintech-kriz": {
     question: "Raporu otomatikleştirmek on iki hatanın hepsini çözer mi?",
     caption: "Son üç aydaki raporlama hataları",
-    tone: "#E3E0F1",
+    tone: "#E6E4EC",
     art: (
       <>
         {Array.from({ length: 12 }, (_, i) => (
@@ -179,7 +179,7 @@ const EXHIBITS: Record<string, ExhibitDef> = {
             y={Math.floor(i / 6) * 48 + 4}
             width="40"
             height="40"
-            fill={i < 10 ? "#5A4A94" : "#B0472F"}
+            fill={i < 10 ? "#5D5478" : "#A4532F"}
           />
         ))}
         <T x={0} y={130}>

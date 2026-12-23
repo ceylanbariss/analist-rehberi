@@ -11,13 +11,13 @@ const config: Config = {
     extend: {
       colors: {
         // Backgrounds
-        "background-warm": "#F3F7F6",
-        "background-tint": "#E6EEEB",
+        "background-warm": "#E9EDEC",
+        "background-tint": "#DCE2E1",
 
         // Brand — Forest Green
-        primary: "#0F6B52",
-        "primary-light": "#14805F",
-        "primary-container": "#14805F",
+        primary: "#2C5A66",
+        "primary-light": "#35707E",
+        "primary-container": "#35707E",
         "on-primary": "#ffffff",
         "on-primary-container": "#c5eacb",
         "primary-fixed": "#c7eccc",
@@ -27,8 +27,8 @@ const config: Config = {
         "inverse-primary": "#abcfb1",
 
         // Accent — Terracotta
-        secondary: "#A63F2A",
-        "secondary-dark": "#7E2C1B",
+        secondary: "#9A4A24",
+        "secondary-dark": "#74351A",
         "on-secondary": "#ffffff",
         "secondary-container": "#ffaa88",
         "secondary-fixed": "#ffdbce",
@@ -38,7 +38,7 @@ const config: Config = {
         "on-secondary-container": "#793c22",
 
         // Surfaces
-        surface: "#F3F7F6",
+        surface: "#E9EDEC",
         "surface-bright": "#faf9f5",
         "surface-dim": "#dadad6",
         "surface-container-lowest": "#ffffff",
@@ -50,14 +50,14 @@ const config: Config = {
         "surface-tint": "#45664d",
 
         // Text
-        "on-surface": "#10261F",
-        "on-surface-variant": "#46554F",
+        "on-surface": "#1C2426",
+        "on-surface-variant": "#4B585A",
         "on-background": "#1a1c1a",
         "inverse-surface": "#2f312e",
         "inverse-on-surface": "#f1f1ed",
 
         // Borders
-        "border-soft": "#D2DDD9",
+        "border-soft": "#CBD3D3",
         outline: "#727972",
         "outline-variant": "#c2c8c0",
 
@@ -110,15 +110,15 @@ const config: Config = {
         ring: "hsl(var(--ring))",
       },
       fontFamily: {
-        serif: ["Archivo Variable", "Arial", "sans-serif"],
-        sans: ["Archivo Variable", "Arial", "sans-serif"],
-        h1: ["Archivo Variable", "Arial", "sans-serif"],
-        h2: ["Archivo Variable", "Arial", "sans-serif"],
-        "display-xl": ["Archivo Variable", "Arial", "sans-serif"],
-        "display-lg": ["Archivo Variable", "Arial", "sans-serif"],
-        "body-md": ["Archivo Variable", "Arial", "sans-serif"],
-        "body-lg": ["Archivo Variable", "Arial", "sans-serif"],
-        "label-caps": ["Archivo Variable", "Arial", "sans-serif"],
+        serif: ["Hanken Grotesk Variable", "Arial", "sans-serif"],
+        sans: ["Hanken Grotesk Variable", "Arial", "sans-serif"],
+        h1: ["Hanken Grotesk Variable", "Arial", "sans-serif"],
+        h2: ["Hanken Grotesk Variable", "Arial", "sans-serif"],
+        "display-xl": ["Hanken Grotesk Variable", "Arial", "sans-serif"],
+        "display-lg": ["Hanken Grotesk Variable", "Arial", "sans-serif"],
+        "body-md": ["Hanken Grotesk Variable", "Arial", "sans-serif"],
+        "body-lg": ["Hanken Grotesk Variable", "Arial", "sans-serif"],
+        "label-caps": ["Hanken Grotesk Variable", "Arial", "sans-serif"],
       },
       fontSize: {
         "display-xl": ["72px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "600" }],

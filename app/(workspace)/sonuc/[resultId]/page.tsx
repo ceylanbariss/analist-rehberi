@@ -17,10 +17,10 @@ const SHORT: Record<keyof Dimensions, string> = {
 const ORDER: (keyof Dimensions)[] = ["analitik", "paydas", "oncelik", "iletisim", "zaman"];
 
 const GRADE_COLOR: Record<string, string> = {
-  A: "#0F6B52",
-  B: "#2C7A8C",
+  A: "#2C5A66",
+  B: "#35707E",
   C: "#9A7B2F",
-  D: "#A63F2A",
+  D: "#9A4A24",
   F: "#9B2C2C",
 };
 

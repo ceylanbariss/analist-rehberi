@@ -1,3 +1,4 @@
+import { WindowLight } from "@/components/site/WindowLight";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,6 +27,7 @@ export default async function BriefingPage({ params }: Props) {
 
   return (
     <div className="site-page">
+      <WindowLight className="is-page" />
       <div className="site-wrap briefing">
         <div className="briefing-main">
           <Link href={`/simulasyon/${s.slug}/seviye`} className="site-back">

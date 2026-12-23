@@ -166,9 +166,9 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
       <style>{`
         .guide-popover-dark {
           background: #ffffff !important;
-          border: 1px solid rgba(242,237,228,.14) !important;
-          border-radius: 12px !important;
-          box-shadow: 0 20px 60px rgba(0,0,0,.6) !important;
+          border: 1px solid #9FB3AC !important;
+          border-radius: 6px !important;
+          box-shadow: 0 16px 40px rgba(16,38,31,.28) !important;
           color: #10261F !important;
           font-family: inherit !important;
           max-width: 320px !important;
@@ -188,7 +188,7 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
           margin-bottom: 16px !important;
         }
         .guide-popover-dark .driver-popover-footer {
-          border-top: 1px solid rgba(242,237,228,.08) !important;
+          border-top: 1px solid #D2DDD9 !important;
           padding-top: 12px !important;
           margin-top: 0 !important;
           display: flex !important;
@@ -199,14 +199,14 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
         .guide-popover-dark .driver-popover-progress-text {
           font-size: 11px !important;
           color: #46554F !important;
-          font-family: monospace !important;
+          font-variant-numeric: tabular-nums !important;
         }
         .guide-popover-dark .driver-popover-btn-disabled {
           display: none !important;
         }
         .driver-popover-navigation-btns button {
           background: transparent !important;
-          border: 1px solid rgba(242,237,228,.14) !important;
+          border: 1px solid #9FB3AC !important;
           color: #10261F !important;
           border-radius: 6px !important;
           padding: 6px 14px !important;

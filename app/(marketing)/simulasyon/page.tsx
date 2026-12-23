@@ -1,3 +1,4 @@
+import { WindowLight } from "@/components/site/WindowLight";
 import type { Metadata } from "next";
 import { getScenarioCards } from "@/lib/scenarios/cards";
 import { ScenarioList } from "@/components/site/ScenarioList";
@@ -14,6 +15,7 @@ export default async function SimulasyonPage() {
   const items = await getScenarioCards();
   return (
     <div className="site-page">
+      <WindowLight className="is-page" />
       <div className="site-wrap">
         <h1 className="site-h1">Senaryolar</h1>
         <p className="site-lead">

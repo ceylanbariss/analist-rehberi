@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { AuthProvider } from "@/components/auth/AuthProvider";
-import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource-variable/hanken-grotesk/index.css";
 import "./globals.css";
 import "./site.css";
 

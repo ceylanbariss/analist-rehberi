@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   motion,
+  useMotionTemplate,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -12,7 +13,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { IREM_ANSWER, MESSAGES, REPLY, REPORT, SCENES, TIME_KEYS } from "./film-data";
-import { Skyline } from "./Skyline";
+import { WindowLight } from "./WindowLight";
 
 const WORLD_W = 1200;
 const WORLD_H = 750;
@@ -37,14 +38,14 @@ const SHOTS_WIDE: Shot[] = [
   [1, 600, 375, 1],
 ];
 const SHOTS_NARROW: Shot[] = [
-  [0, 320, 300, 1.9],
-  [0.09, 320, 300, 1.9],
-  [0.14, 165, 190, 3.5],
-  [0.23, 165, 260, 3.5],
+  [0, 320, 0, 1.9],
+  [0.09, 320, 0, 1.9],
+  [0.14, 165, 0, 3.5],
+  [0.23, 165, 175, 3.5],
   [0.29, 510, 330, 2],
   [0.38, 510, 370, 2],
   [0.43, 510, 230, 2.9],
-  [0.53, 510, 320, 2.9],
+  [0.53, 510, 340, 2.9],
   [0.58, 600, 375, 1.86],
   [0.66, 600, 395, 1.86],
   [0.71, 940, 230, 2.6],
@@ -153,8 +154,8 @@ function World({ p }: { p: MotionValue<number> }) {
   const answer = useTransform(p, (v) => smooth(v, 0.51, 0.53));
   const alarm = useTransform(p, (v) => smooth(v, 0.555, 0.58) * (1 - smooth(v, 0.675, 0.69)));
   const alarmScale = useTransform(p, (v) => 1.25 - 0.25 * smooth(v, 0.555, 0.58));
-  const choice = useTransform(p, (v) => (v > 0.635 ? "#0F6B52" : "rgba(15,107,82,0)"));
-  const choiceColor = useTransform(p, (v) => (v > 0.635 ? "#ffffff" : "#17201C"));
+  const choice = useTransform(p, (v) => (v > 0.635 ? "#2C5A66" : "rgba(15,107,82,0)"));
+  const choiceColor = useTransform(p, (v) => (v > 0.635 ? "#ffffff" : "#1C2426"));
   const words = useTransform(p, (v) => {
     const typed = REPORT.slice(0, Math.round(clamp((v - 0.7) / 0.11, 0, 1) * REPORT.length));
     return `${typed.split(/\s+/).filter(Boolean).length} kelime`;
@@ -319,13 +320,13 @@ function World({ p }: { p: MotionValue<number> }) {
               key={r}
               points={RADAR.map((_, i) => radarPoint(i, r).join(",")).join(" ")}
               fill="none"
-              stroke="#BFD0CA"
+              stroke="#C4CDCD"
             />
           ))}
           <motion.polygon
             points={radar}
             fill="rgba(15,107,82,.22)"
-            stroke="#0F6B52"
+            stroke="#2C5A66"
             strokeWidth={2.5}
           />
           {RADAR_LABELS.map((l, i) => {
@@ -336,7 +337,7 @@ function World({ p }: { p: MotionValue<number> }) {
                 x={x}
                 y={y + 4}
                 fontSize={17}
-                fill="#17201C"
+                fill="#1C2426"
                 textAnchor={i === 0 ? "middle" : i < 3 ? "start" : "end"}
               >
                 {l}
@@ -399,29 +400,38 @@ export function DayFilm() {
     return `translate(${x}px, ${y}px) scale(${s})`;
   });
 
-  // Sabahtan akşama gökyüzü
-  const skyTop = useTransform(
-    p,
-    [0, 0.25, 0.5, 0.68, 0.85, 1],
-    ["#8FC3E0", "#A9D6EA", "#BFE0EC", "#F2C879", "#E58F63", "#2C3F6B"]
-  );
-  const skyLow = useTransform(
-    p,
-    [0, 0.25, 0.5, 0.68, 0.85, 1],
-    ["#F3E3C3", "#E6F3F5", "#EDF6F5", "#FBE8BE", "#F7C48D", "#D98A6A"]
-  );
-  const sky = useTransform(
-    [skyTop, skyLow],
-    ([a, b]) => `linear-gradient(180deg, ${a} 0%, ${b} 78%)`
-  );
-  const ink = useTransform(p, [0.9, 0.97], ["#10261F", "#FFFFFF"]);
-  const sunX = useTransform(p, (v) => (size.narrow ? `${90 + v * 6}%` : `${40 + v * 56}%`));
-  const sunY = useTransform(
-    p,
-    (v) =>
-      `${(size.narrow ? 46 : 60) - Math.sin(clamp(v, 0, 1) * Math.PI) * (size.narrow ? 26 : 49)}%`
-  );
-  const lights = useTransform(p, (v) => smooth(v, 0.78, 0.97));
+  // Sabahtan akşama duvar: ışığın açısı, rengi ve gölgelerin yönü saatle değişir
+  const T = [0, 0.25, 0.5, 0.68, 0.85, 1];
+  const wallTop = useTransform(p, T, [
+    "#E8EBEA",
+    "#EBEEED",
+    "#ECEEEC",
+    "#EADFD0",
+    "#C9A58D",
+    "#2B3A42",
+  ]);
+  const wallLow = useTransform(p, T, [
+    "#B9C1C2",
+    "#C6CDCD",
+    "#CBD0CE",
+    "#C6B39F",
+    "#8C6C63",
+    "#141C21",
+  ]);
+  const wall = useMotionTemplate`linear-gradient(160deg, ${wallTop} 0%, ${wallLow} 100%)`;
+  const ink = useTransform(p, [0.8, 0.9], ["#1C2426", "#FFFFFF"]);
+  const rot = useTransform(p, T, [20, 6, -5, -20, -31, -36]);
+  const skew = useTransform(p, T, [-14, -8, 4, 14, 20, 22]);
+  const lightX = useTransform(p, T, [24, 8, -6, -26, -42, -50]);
+  const lightY = useTransform(p, T, [0, -14, -20, -4, 16, 26]);
+  const beam = useMotionTemplate`translate(${lightX}vw, ${lightY}vh) rotate(${rot}deg) skewX(${skew}deg)`;
+  const white = useTransform(p, (v) => 1 - smooth(v, 0.55, 0.74));
+  const amber = useTransform(p, (v) => smooth(v, 0.55, 0.74) * (1 - 0.88 * smooth(v, 0.84, 0.97)));
+  const lamp = useTransform(p, (v) => smooth(v, 0.84, 0.97));
+  const shX = useTransform(p, T, [-26, -10, 4, 24, 40, 0]);
+  const shY = useTransform(p, T, [44, 30, 24, 34, 46, 30]);
+  const shA = useTransform(p, T, [0.4, 0.34, 0.3, 0.42, 0.5, 0.6]);
+  const shadow = useMotionTemplate`0 1px 2px rgba(28, 38, 42, 0.22), ${shX}px ${shY}px 60px -14px rgba(28, 38, 42, ${shA})`;
   const heroOpacity = useTransform(p, (v) => 1 - smooth(v, 0.06, 0.095));
   const heroVisibility = useTransform(heroOpacity, (o) => (o < 0.02 ? "hidden" : "visible"));
   const heroY = useTransform(p, [0, 0.1], [0, -60]);
@@ -467,7 +477,7 @@ export function DayFilm() {
 
   // Menü rengi gökyüzüne uysun
   useMotionValueEvent(scrollYProgress, "change", (v) => {
-    document.documentElement.dataset.sky = v > 0.93 ? "gece" : "gunduz";
+    document.documentElement.dataset.sky = v > 0.85 ? "gece" : "gunduz";
   });
   useEffect(
     () => () => {
@@ -480,9 +490,14 @@ export function DayFilm() {
 
   return (
     <section ref={section} className="film" aria-label="Simülasyonda bir iş günü">
-      <motion.div className="film-stage" style={{ background: sky, color: ink }}>
-        <motion.span aria-hidden className="film-sun" style={{ left: sunX, top: sunY }} />
-        <Skyline lights={lights} />
+      <motion.div className="film-stage" style={{ background: wall, color: ink }}>
+        <motion.div aria-hidden className="film-beam" style={{ transform: beam, opacity: white }}>
+          <WindowLight />
+        </motion.div>
+        <motion.div aria-hidden className="film-beam" style={{ transform: beam, opacity: amber }}>
+          <WindowLight className="is-amber" />
+        </motion.div>
+        <motion.div aria-hidden className="film-lamp" style={{ opacity: lamp }} />
 
         <motion.div
           style={{ opacity: heroOpacity, y: heroY, visibility: heroVisibility }}
@@ -514,11 +529,11 @@ export function DayFilm() {
           </div>
         </div>
 
-        <div ref={frame} className="film-frame" aria-hidden>
+        <motion.div ref={frame} style={{ boxShadow: shadow }} className="film-frame" aria-hidden>
           <motion.div style={{ transform }} className="film-camera">
             <World p={p} />
           </motion.div>
-        </div>
+        </motion.div>
 
         <div className="film-ruler">
           <button
@@ -563,6 +578,7 @@ export function DayFilm() {
 function StillDay() {
   return (
     <section className="still">
+      <WindowLight className="is-page" />
       <div className="site-wrap">
         <h1>İş analistinin bir gününü, işe başlamadan yaşa</h1>
         <p className="mt-5 max-w-[56ch] text-lg">

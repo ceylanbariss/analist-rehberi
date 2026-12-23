@@ -260,7 +260,7 @@ export function ToolsPanel({
                     .map((n) => (
                       <span
                         key={n.id}
-                        className="rounded bg-[#FFE27A] px-2 py-1 text-xs font-medium text-[#3B2F04]"
+                        className="rounded bg-[#F6DE9A] px-2 py-1 text-xs font-medium text-[#3B2F04]"
                       >
                         {n.name}
                       </span>
@@ -303,7 +303,7 @@ export function ToolsPanel({
                   {state.items
                     .filter((i) => i.bucket === b.id)
                     .map((it) => (
-                      <li key={it.id} className="bg-[#FFF3C4] p-2 text-sm text-[#3B2F04]">
+                      <li key={it.id} className="bg-[#FBEFC9] p-2 text-sm text-[#3B2F04]">
                         <span className="block">{it.text}</span>
                         <span className="mt-1.5 flex items-center gap-2">
                           <select

@@ -48,7 +48,7 @@ export interface ScenarioView extends ScenarioCard {
 }
 
 const LEVELS: LevelKey[] = ["stajyer", "mid", "senior"];
-const PEOPLE_COLORS = ["#1F5C8A", "#B0472F", "#6A4BA3", "#0F6B52", "#8A6A12"];
+const PEOPLE_COLORS = ["#35616E", "#A4532F", "#5D5478", "#2C5A66", "#8A6A2C"];
 const STATIC_CONTENT: Record<string, ScenarioExtras> = {
   "fintech-kriz": fintech,
   "ecommerce-kampanya": ecommerce,

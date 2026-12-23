@@ -582,7 +582,7 @@ export function Workspace({
       "reply",
       ev.id,
       { to: npc?.name ?? ev.npcId, text },
-      `${npc?.name ?? "Paydaş"}'a yanıt verdin`
+      `Yanıt verdin: ${npc?.name ?? "Paydaş"}`
     );
     try {
       const res = await fetch("/api/npc/respond", {
@@ -1188,7 +1188,7 @@ export function Workspace({
             >
               <span
                 aria-hidden
-                className="h-10 w-8 shrink-0 border border-border-soft bg-[#FFF3C4]"
+                className="h-10 w-8 shrink-0 border border-border-soft bg-[#FBEFC9]"
               />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold">{d.title}</span>
@@ -1234,8 +1234,8 @@ export function Workspace({
         )}
 
         {active.channel === "meeting" && (
-          <div className="rounded-md border border-[#0B6E99]/30 bg-[#0B6E99]/5 p-4">
-            <p className="text-xs font-bold text-[#0B6E99]">◷ {active.meeting?.topic}</p>
+          <div className="rounded-md border border-[#35616E]/30 bg-[#35616E]/5 p-4">
+            <p className="text-xs font-bold text-[#35616E]">◷ {active.meeting?.topic}</p>
             {active.meeting?.time && (
               <p className="text-xs text-on-surface-variant">
                 Önerilen saat: {active.meeting.time}
@@ -1253,13 +1253,13 @@ export function Workspace({
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={() => respondMeeting(active, "accept")}
-                  className="rounded-lg bg-[#0B6E99] px-3 py-1.5 text-xs font-semibold text-white"
+                  className="rounded-lg bg-[#35616E] px-3 py-1.5 text-xs font-semibold text-white"
                 >
                   Katıl
                 </button>
                 <button
                   onClick={() => respondMeeting(active, "reschedule")}
-                  className="rounded-lg border border-[#0B6E99]/40 px-3 py-1.5 text-xs font-semibold text-[#0B6E99]"
+                  className="rounded-lg border border-[#35616E]/40 px-3 py-1.5 text-xs font-semibold text-[#35616E]"
                 >
                   Ertele
                 </button>
@@ -1337,7 +1337,7 @@ export function Workspace({
                 }
               }}
               rows={2}
-              placeholder={`${senderName(active).split(" ")[0]}'a yanıtla… (Enter gönderir)`}
+              placeholder={`Yanıtını yaz… (Enter gönderir)`}
               disabled={replyingId !== null}
               className="flex-1 resize-none rounded-lg border border-border-soft bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
             />
@@ -1512,7 +1512,7 @@ export function Workspace({
               </span>
             </span>
             {!seenDocs.has(d.id) && (
-              <span className="shrink-0 bg-[#FFE27A] px-2 py-0.5 text-xs font-medium text-[#3B2F04]">
+              <span className="shrink-0 bg-[#F6DE9A] px-2 py-0.5 text-xs font-medium text-[#3B2F04]">
                 Yeni
               </span>
             )}

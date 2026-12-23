@@ -1,3 +1,4 @@
+import { WindowLight } from "@/components/site/WindowLight";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getScenarioCards } from "@/lib/scenarios/cards";
@@ -99,6 +100,7 @@ export default async function HomePage() {
       </section>
 
       <section className="site-dusk">
+        <WindowLight className="is-amber" />
         <div className="site-wrap">
           <h2>Yarın 08:45&apos;te masanda ol</h2>
           <p>Ya da şimdi. Senaryonu seç, ilk mesaj seni bekliyor.</p>

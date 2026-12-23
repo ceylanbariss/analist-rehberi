@@ -1,9 +1,7 @@
 export const dynamic = "force-dynamic";
 import { verifyAdminRequest } from "@/lib/firebase/auth-middleware";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { generateText } from "@/lib/ai/generate";
 import { NextRequest, NextResponse } from "next/server";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 export async function POST(req: NextRequest) {
   const auth = await verifyAdminRequest(req);
@@ -13,8 +11,6 @@ export async function POST(req: NextRequest) {
   if (!description?.trim()) {
     return NextResponse.json({ error: "description gerekli" }, { status: 400 });
   }
-
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
   const prompt = `Sen bir iş analisti simülasyon platformu için NPC karakteri oluşturuyorsun.
 
@@ -33,8 +29,13 @@ Bu tarife göre bir NPC karakteri oluştur ve SADECE aşağıdaki JSON formatın
 
 Sadece JSON döndür, başka hiçbir şey yazma.`;
 
-  const result = await model.generateContent(prompt);
-  const text = result.response.text().trim();
+  let text: string;
+  try {
+    text = await generateText(prompt, { maxOutputTokens: 4096, json: true });
+  } catch (err) {
+    console.error("[admin/generate-npc]", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Yapay zekâya şu an ulaşılamıyor" }, { status: 503 });
+  }
 
   try {
     const cleaned = text

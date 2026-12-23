@@ -25,7 +25,12 @@ export async function evaluateDeliverable(ctx: EvaluationPromptContext): Promise
 
   const { generateText } = await import("./generate");
   const prompt = buildEvaluationPrompt(ctx);
-  const raw = await generateText(prompt, { temperature: 0.3, maxOutputTokens: 8192, json: true });
+  const raw = await generateText(prompt, {
+    temperature: 0.3,
+    maxOutputTokens: 8192,
+    json: true,
+    tier: "quality",
+  });
 
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {

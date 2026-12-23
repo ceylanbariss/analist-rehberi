@@ -1,17 +1,13 @@
 export const dynamic = "force-dynamic";
 import { verifyAdminRequest } from "@/lib/firebase/auth-middleware";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { generateText } from "@/lib/ai/generate";
 import { NextRequest, NextResponse } from "next/server";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
 
 export async function POST(req: NextRequest) {
   const auth = await verifyAdminRequest(req);
   if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
   const { scenarioTitle, npcs, deliverable } = await req.json();
-
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
   const npcList =
     npcs?.map((n: { name: string; role: string }) => `${n.name} (${n.role})`).join(", ") ?? "";
@@ -32,8 +28,13 @@ Prompt şunları içermeli:
 
 Sadece prompt metnini döndür, başka hiçbir şey yazma.`;
 
-  const result = await model.generateContent(prompt);
-  const promptText = result.response.text().trim();
+  let promptText: string;
+  try {
+    promptText = await generateText(prompt, { maxOutputTokens: 4096 });
+  } catch (err) {
+    console.error("[admin/generate-evaluation-prompt]", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Yapay zekâya şu an ulaşılamıyor" }, { status: 503 });
+  }
 
   return NextResponse.json({ prompt: promptText });
 }

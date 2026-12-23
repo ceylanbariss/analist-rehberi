@@ -37,45 +37,45 @@ export function DeliverableEditor({ deliverable: d, onChange }: Props) {
   return (
     <div className="space-y-4">
       <div>
-        <label className="mb-1.5 block text-sm font-medium text-[#1A1A1A]">Çıktı Tipi</label>
+        <label className="mb-1.5 block text-sm font-medium text-[#1C2426]">Çıktı Tipi</label>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TYPES.map((t) => (
             <button
               key={t.value}
               type="button"
               onClick={() => update({ type: t.value })}
-              className={`rounded-lg border p-3 text-left transition-colors ${
+              className={`rounded border p-3 text-left transition-colors ${
                 d.type === t.value
-                  ? "border-[#32533B] bg-[#F0F7F0]"
-                  : "border-[#E8E2D4] hover:border-[#C8C0B0]"
+                  ? "border-[#2C5A66] bg-[#E3EBED]"
+                  : "border-[#CBD3D3] hover:border-[#9CA8A9]"
               }`}
             >
-              <p className="text-xs font-medium text-[#1A1A1A]">{t.label}</p>
-              <p className="text-xs text-[#A0A0A0]">{t.hint}</p>
+              <p className="text-xs font-medium text-[#1C2426]">{t.label}</p>
+              <p className="text-xs text-[#5F6C6E]">{t.hint}</p>
             </button>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-[#1A1A1A]">Başlık</label>
+        <label className="mb-1 block text-sm font-medium text-[#1C2426]">Başlık</label>
         <input
           type="text"
           value={d.title}
           onChange={(e) => update({ title: e.target.value })}
           placeholder="Öneri Dokümanı Hazırla"
-          className="w-full rounded-lg border border-[#E8E2D4] px-3 py-2.5 text-sm outline-none focus:border-[#32533B]"
+          className="w-full rounded border border-[#CBD3D3] px-3 py-2.5 text-sm outline-none focus:border-[#2C5A66]"
         />
       </div>
 
       <div>
-        <label className="mb-1 block text-sm font-medium text-[#1A1A1A]">Açıklama</label>
+        <label className="mb-1 block text-sm font-medium text-[#1C2426]">Açıklama</label>
         <textarea
           value={d.description}
           onChange={(e) => update({ description: e.target.value })}
           rows={2}
           placeholder="Kullanıcıdan beklenen çıktı açıklaması..."
-          className="w-full resize-none rounded-lg border border-[#E8E2D4] px-3 py-2.5 text-sm outline-none focus:border-[#32533B]"
+          className="w-full resize-none rounded border border-[#CBD3D3] px-3 py-2.5 text-sm outline-none focus:border-[#2C5A66]"
         />
       </div>
 
@@ -83,44 +83,44 @@ export function DeliverableEditor({ deliverable: d, onChange }: Props) {
       {d.type === "multiple_choice" && (
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium text-[#1A1A1A]">Seçenekler</label>
+            <label className="text-sm font-medium text-[#1C2426]">Seçenekler</label>
             <button
               type="button"
               onClick={addOption}
-              className="flex items-center gap-1 text-xs text-[#32533B] hover:underline"
+              className="flex items-center gap-1 text-xs text-[#2C5A66] hover:underline"
             >
               <Plus size={12} /> Seçenek Ekle
             </button>
           </div>
           {(d.options ?? []).map((o, i) => (
-            <div key={i} className="flex items-start gap-2 rounded-lg border border-[#E8E2D4] p-3">
+            <div key={i} className="flex items-start gap-2 rounded border border-[#CBD3D3] p-3">
               <input
                 type="text"
                 value={o.label}
                 onChange={(e) => updateOption(i, { label: e.target.value })}
                 placeholder="Etiket (A, B...)"
-                className="w-16 rounded border border-[#E8E2D4] px-2 py-1.5 text-xs outline-none"
+                className="w-16 rounded border border-[#CBD3D3] px-2 py-1.5 text-xs outline-none"
               />
               <textarea
                 value={o.text}
                 onChange={(e) => updateOption(i, { text: e.target.value })}
                 rows={2}
                 placeholder="Seçenek metni..."
-                className="flex-1 resize-none rounded border border-[#E8E2D4] px-2 py-1.5 text-xs outline-none"
+                className="flex-1 resize-none rounded border border-[#CBD3D3] px-2 py-1.5 text-xs outline-none"
               />
               <div className="flex flex-col items-center gap-1">
-                <label className="text-[10px] text-[#767676]">Doğru</label>
+                <label className="text-xs text-[#4B585A]">Doğru</label>
                 <input
                   type="checkbox"
                   checked={o.correct}
                   onChange={(e) => updateOption(i, { correct: e.target.checked })}
-                  className="accent-[#32533B]"
+                  className="accent-[#2C5A66]"
                 />
               </div>
               <button
                 type="button"
                 onClick={() => removeOption(i)}
-                className="rounded p-1 text-[#A0A0A0] hover:text-red-500"
+                className="rounded p-1 text-[#5F6C6E] hover:text-red-500"
               >
                 <Trash2 size={13} />
               </button>
@@ -131,9 +131,9 @@ export function DeliverableEditor({ deliverable: d, onChange }: Props) {
 
       {/* Metin limiti */}
       {(d.type === "short_text" || d.type === "long_text") && (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#767676]">Min Kelime</label>
+            <label className="mb-1 block text-xs font-medium text-[#4B585A]">Min Kelime</label>
             <input
               type="number"
               min={0}
@@ -141,11 +141,11 @@ export function DeliverableEditor({ deliverable: d, onChange }: Props) {
               onChange={(e) =>
                 update({ wordLimit: { min: Number(e.target.value), max: d.wordLimit?.max ?? 500 } })
               }
-              className="w-full rounded-lg border border-[#E8E2D4] px-3 py-2 text-sm outline-none focus:border-[#32533B]"
+              className="w-full rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#767676]">Max Kelime</label>
+            <label className="mb-1 block text-xs font-medium text-[#4B585A]">Max Kelime</label>
             <input
               type="number"
               min={0}
@@ -153,7 +153,7 @@ export function DeliverableEditor({ deliverable: d, onChange }: Props) {
               onChange={(e) =>
                 update({ wordLimit: { min: d.wordLimit?.min ?? 0, max: Number(e.target.value) } })
               }
-              className="w-full rounded-lg border border-[#E8E2D4] px-3 py-2 text-sm outline-none focus:border-[#32533B]"
+              className="w-full rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
             />
           </div>
         </div>
@@ -162,7 +162,7 @@ export function DeliverableEditor({ deliverable: d, onChange }: Props) {
       {/* Template */}
       {d.type === "rich_text" && (
         <div>
-          <label className="mb-1 block text-sm font-medium text-[#1A1A1A]">
+          <label className="mb-1 block text-sm font-medium text-[#1C2426]">
             Başlangıç Template&apos;i
           </label>
           <textarea
@@ -170,7 +170,7 @@ export function DeliverableEditor({ deliverable: d, onChange }: Props) {
             onChange={(e) => update({ template: e.target.value })}
             rows={6}
             placeholder="## Analiz\n\n## Öneriler\n\n## Sonuç"
-            className="w-full resize-none rounded-lg border border-[#E8E2D4] px-3 py-2.5 font-mono text-sm outline-none focus:border-[#32533B]"
+            className="w-full resize-none rounded border border-[#CBD3D3] px-3 py-2.5 font-mono text-sm outline-none focus:border-[#2C5A66]"
           />
         </div>
       )}

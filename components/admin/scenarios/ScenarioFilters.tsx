@@ -22,21 +22,23 @@ const statuses: { value: StatusFilter; label: string }[] = [
 
 export function ScenarioFilters({ search, status, onSearchChange, onStatusChange }: Props) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative">
-        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A0A0A0]" />
+    <>
+      <div className="relative col-span-2">
+        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#5F6C6E]" />
         <input
           type="text"
-          placeholder="Senaryo ara..."
+          placeholder="Senaryo ara"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="rounded-lg border border-[#E8E2D4] bg-white py-2 pl-8 pr-3 text-sm text-[#1A1A1A] placeholder-[#A0A0A0] outline-none focus:border-[#32533B]"
+          aria-label="Senaryo ara"
+          className="h-11 w-full rounded border border-[#CBD3D3] bg-white pl-8 pr-3 text-sm text-[#1C2426] placeholder-[#5F6C6E] outline-none focus:border-[#2C5A66]"
         />
       </div>
       <select
         value={status}
         onChange={(e) => onStatusChange(e.target.value as StatusFilter)}
-        className="rounded-lg border border-[#E8E2D4] bg-white px-3 py-2 text-sm text-[#1A1A1A] outline-none focus:border-[#32533B]"
+        aria-label="Duruma göre süz"
+        className="col-span-2 h-11 rounded border border-[#CBD3D3] bg-white px-3 text-sm text-[#1C2426] outline-none focus:border-[#2C5A66]"
       >
         {statuses.map((s) => (
           <option key={s.value} value={s.value}>
@@ -44,6 +46,6 @@ export function ScenarioFilters({ search, status, onSearchChange, onStatusChange
           </option>
         ))}
       </select>
-    </div>
+    </>
   );
 }

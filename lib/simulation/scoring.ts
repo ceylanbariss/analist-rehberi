@@ -150,7 +150,11 @@ export function assessTime(
           `Baskı anına ${pressureResponseVirtualMin} sanal dakikada yanıt verdin (beklenen: ${rt.pressure.responseWindowVirtualMin} dk).`
         );
       } else {
-        notes.push(`Baskı anına ${pressureResponseVirtualMin} sanal dakikada yanıt verdin.`);
+        notes.push(
+          pressureResponseVirtualMin < 1
+            ? "Baskı anına hemen yanıt verdin."
+            : `Baskı anına ${pressureResponseVirtualMin} sanal dakikada yanıt verdin.`
+        );
       }
     }
   }

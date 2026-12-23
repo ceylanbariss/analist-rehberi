@@ -10,6 +10,8 @@ interface GuideStep {
   target: string;
   title: string;
   description: string;
+  /** Telefonda bu adımda açılacak sekme */
+  tab: "gelen" | "gorev" | "coach";
 }
 
 type Level = "stajyer" | "mid" | "senior";
@@ -25,25 +27,34 @@ function stepsFor(level: Level): GuideStep[] {
   const steps: GuideStep[] = [
     {
       target: "#guide-timer",
+      tab: "gelen",
       title: "Gün bu saate göre akar",
       description:
         "Teslim saati altında yazar. Hızlandırabilir, duraklatabilir ya da sıradaki mesaja atlayabilirsin.",
     },
     {
       target: "#guide-inbox",
+      tab: "gelen",
       title: "Mesajlar gün boyunca gelir",
       description:
         "Mail, Slack, toplantı daveti ve uyarılar buraya düşer. Hepsi aynı derecede acil değil.",
     },
-    { target: "#guide-task", title: "Teslim edeceğin iş", description: TASK_TEXT[level] },
+    {
+      target: "#guide-task",
+      tab: "gorev",
+      title: "Teslim edeceğin iş",
+      description: TASK_TEXT[level],
+    },
     {
       target: "#guide-task-tabs",
+      tab: "gorev",
       title: "Belgeler ve araçlar",
       description:
         "Raporlar ve veri tabloları Dokümanlar'da. Not defteri, paydaş haritası ve önceliklendirme tablosu Araçlar'da.",
     },
     {
       target: "#guide-coach",
+      tab: "coach",
       title: "Takıldığında coach'a sor",
       description:
         level === "stajyer"
@@ -84,6 +95,17 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
     const validSteps = steps.filter((s) => !!document.querySelector(s.target));
     if (!validSteps.length) return;
 
+    const phone = window.innerWidth < 1024;
+    const openTab = (i: number) => {
+      const step = validSteps[i];
+      if (phone && step) document.dispatchEvent(new CustomEvent("guide:tab", { detail: step.tab }));
+    };
+    // Önce sekmeyi aç, öğe görünür olunca adıma geç
+    const go = (dir: 1 | -1) => {
+      openTab((d.getActiveIndex() ?? 0) + dir);
+      setTimeout(() => (dir === 1 ? d.moveNext() : d.movePrevious()), phone ? 60 : 0);
+    };
+
     const d = driver({
       animate: true,
       smoothScroll: true,
@@ -96,7 +118,10 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
       doneBtnText: "Güne başla",
       showProgress: true,
       progressText: "{{current}} / {{total}}",
+      onNextClick: () => go(1),
+      onPrevClick: () => go(-1),
       onDestroyed: () => {
+        if (phone) document.dispatchEvent(new CustomEvent("guide:tab", { detail: "gelen" }));
         document.dispatchEvent(new CustomEvent("guide:end"));
         markCompleted();
       },
@@ -113,6 +138,7 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
 
     driverRef.current = d;
     document.dispatchEvent(new CustomEvent("guide:start"));
+    openTab(0);
     d.drive();
   }, [markCompleted]);
 
@@ -142,7 +168,8 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
 
       // Sayfa yerleşsin
       setTimeout(() => {
-        if (!cancelled) startTour();
+        // Kayıtlı taslağı olan kişi arayüzü zaten biliyor
+        if (!cancelled && !document.querySelector("#taslak-sorusu")) startTour();
       }, 500);
     }
 
@@ -170,9 +197,14 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
           border-radius: 6px !important;
           box-shadow: 0 16px 40px rgba(16,38,31,.28) !important;
           color: #1C2426 !important;
-          font-family: inherit !important;
+          font-family: Hanken Grotesk Variable, Arial, sans-serif !important;
           max-width: 320px !important;
           padding: 20px !important;
+        }
+        .guide-popover-dark .driver-popover-title,
+        .guide-popover-dark .driver-popover-description,
+        .guide-popover-dark button {
+          font-family: inherit !important;
         }
         .guide-popover-dark .driver-popover-title {
           font-size: 15px !important;

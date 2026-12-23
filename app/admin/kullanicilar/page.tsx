@@ -56,16 +56,16 @@ function KullanicilarContent() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <h1 className="font-newsreader text-2xl font-semibold text-[#1A1A1A]">
-          Kullanıcı Yönetimi
-        </h1>
-        <span className="rounded-full bg-[#F2EEE6] px-2.5 py-1 text-xs font-medium text-[#767676]">
+        <h1 className="text-2xl font-semibold text-[#1C2426]">Kullanıcılar</h1>
+        <span className="rounded-full bg-[#DCE2E1] px-2.5 py-1 text-xs font-medium text-[#4B585A]">
           {users.length}
         </span>
       </div>
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-xl border border-[#E8E2D4] bg-white" />
+        <p className="rounded-md bg-white px-5 py-16 text-center text-sm text-[#4B585A]">
+          Kullanıcılar yükleniyor
+        </p>
       ) : (
         <UserTable
           users={users}

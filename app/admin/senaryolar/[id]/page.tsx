@@ -16,7 +16,14 @@ export default function EditSenaryoPage({ params }: { params: { id: string } }) 
 
   useEffect(() => {
     async function load() {
-      const snap = await getDoc(doc(db, "scenarios", id));
+      let snap;
+      try {
+        snap = await getDoc(doc(db, "scenarios", id));
+      } catch {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
       if (!snap.exists()) {
         setNotFound(true);
       } else {
@@ -30,16 +37,18 @@ export default function EditSenaryoPage({ params }: { params: { id: string } }) 
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#32533B] border-t-transparent" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2C5A66] border-t-transparent" />
       </div>
     );
   }
 
   if (notFound) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center">
-        <p className="text-lg font-medium text-[#1A1A1A]">Senaryo bulunamadı</p>
-        <p className="mt-1 text-sm text-[#767676]">ID: {id}</p>
+      <div className="flex h-64 flex-col items-center justify-center text-center">
+        <p className="text-lg font-medium text-[#1C2426]">Senaryo açılamadı</p>
+        <p className="mt-1 text-sm text-[#4B585A]">
+          Silinmiş olabilir ya da bağlantı kurulamadı. Sayfayı yenileyip tekrar dene.
+        </p>
       </div>
     );
   }
@@ -58,7 +67,7 @@ export default function EditSenaryoPage({ params }: { params: { id: string } }) 
         <button
           type="button"
           onClick={handleExport}
-          className="flex items-center gap-1.5 rounded-lg border border-[#E8E2D4] bg-white px-3 py-1.5 text-xs font-medium text-[#767676] hover:bg-[#F9F6F0] hover:text-[#1A1A1A]"
+          className="flex items-center gap-1.5 rounded border border-[#CBD3D3] bg-white px-3 py-1.5 text-xs font-medium text-[#4B585A] hover:bg-[#EEF1F0] hover:text-[#1C2426]"
         >
           <Download size={13} />
           JSON Olarak İndir

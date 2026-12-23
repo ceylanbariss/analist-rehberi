@@ -134,3 +134,38 @@
 .animate-accordion-up {
   animation: accordion-up 0.2s ease-out;
 }
+
+/* iPhone, 16px'ten küçük alanlara dokununca sayfayı yakınlaştırır */
+@media (max-width: 899px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Telefonda satırlar alt alta kartlara döner */
+@media (max-width: 767px) {
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table tr {
+    padding: 14px 16px;
+  }
+  .stack-table td {
+    padding: 5px 0;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label) ": ";
+  }
+}
+
+select {
+  background-color: #fff;
+}

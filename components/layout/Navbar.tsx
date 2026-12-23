@@ -16,7 +16,7 @@ const LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, loading, logout } = useAuth();
+  const { user, role, loading, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const menu = useRef<HTMLDetailsElement>(null);
@@ -52,6 +52,7 @@ export function Navbar() {
     router.push("/");
   }
 
+  const canManage = role === "admin" || role === "super_admin";
   const name = user?.displayName?.split(" ")[0] ?? "Hesabım";
 
   return (
@@ -79,6 +80,7 @@ export function Navbar() {
               <div>
                 <p>{user.email}</p>
                 <Link href="/gecmis">Geçmişim</Link>
+                {canManage && <Link href="/admin/senaryolar">Yönetim paneli</Link>}
                 <button type="button" onClick={handleLogout}>
                   Çıkış yap
                 </button>
@@ -112,6 +114,11 @@ export function Navbar() {
               <Link href="/gecmis" onClick={() => setOpen(false)}>
                 Geçmişim
               </Link>
+              {canManage && (
+                <Link href="/admin/senaryolar" onClick={() => setOpen(false)}>
+                  Yönetim paneli
+                </Link>
+              )}
               <button type="button" onClick={handleLogout}>
                 Çıkış yap
               </button>

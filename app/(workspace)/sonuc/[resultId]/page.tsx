@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/ui/Logo";
 import { RadarChart } from "@/components/simulation/RadarChart";
 import { loadHistory, loadResult } from "@/lib/simulation/history";
 import { GRADE_TEXT } from "@/lib/simulation/scoring";
@@ -73,7 +74,7 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
   if (state === "missing" || !result) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background-warm p-6 text-center">
-        <h1 className="text-2xl text-primary">Sonuç bulunamadı</h1>
+        <h1 className="text-2xl tracking-tight text-on-surface">Sonuç bulunamadı</h1>
         <p className="max-w-sm text-sm text-on-surface-variant">
           Bu sonuç bu tarayıcıda ya da hesabında kayıtlı değil. Geçmişinden diğer sonuçlarına
           bakabilirsin.
@@ -95,14 +96,15 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
   return (
     <div className="min-h-screen bg-background-warm text-on-surface">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border-soft bg-background-warm/90 px-5 py-3 backdrop-blur">
-        <Link href="/" className="text-lg font-semibold text-primary">
+        <Link href="/" className="flex min-h-11 items-center gap-2 font-semibold text-on-surface">
+          <Logo variant="icon" className="h-7 w-7" />
           Analist Rehberi
         </Link>
-        <nav className="flex gap-4 text-xs font-semibold text-on-surface-variant">
-          <Link href="/gecmis" className="hover:text-primary">
+        <nav className="flex gap-5 text-sm font-semibold text-on-surface-variant">
+          <Link href="/gecmis" className="flex min-h-11 items-center hover:text-primary">
             Geçmişim
           </Link>
-          <Link href="/simulasyon" className="hover:text-primary">
+          <Link href="/simulasyon" className="flex min-h-11 items-center hover:text-primary">
             Senaryolar
           </Link>
         </nav>
@@ -120,7 +122,9 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
                 year: "numeric",
               })}
             </p>
-            <h1 className="mt-1 text-3xl font-semibold text-primary">{r.scenarioTitle}</h1>
+            <h1 className="mt-1 text-3xl font-semibold tracking-tight text-on-surface">
+              {r.scenarioTitle}
+            </h1>
             <div className="mt-6 flex items-end gap-5">
               <div
                 className="flex h-24 w-24 items-center justify-center rounded-md text-6xl font-bold text-white"
@@ -159,7 +163,9 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
                   "Baskı anı",
                   r.stats.pressureHandled
                     ? r.stats.pressureResponseVirtualMin !== null
-                      ? `${r.stats.pressureResponseVirtualMin} dk'da`
+                      ? r.stats.pressureResponseVirtualMin < 1
+                        ? "Hemen"
+                        : `${r.stats.pressureResponseVirtualMin} dk'da`
                       : "Yanıtlandı"
                     : "Yanıtsız",
                 ],
@@ -201,7 +207,7 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-sm font-semibold">{n.label}</span>
                   <span className="text-sm font-bold tabular-nums text-primary">
-                    {n.score.toFixed(1)}/10
+                    {n.score.toFixed(1).replace(".", ",")}/10
                   </span>
                 </div>
                 <div className="mb-2 h-1.5 rounded-full bg-border-soft">

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { ScenarioFilters } from "@/components/admin/scenarios/ScenarioFilters";
 import { ScenarioTable } from "@/components/admin/scenarios/ScenarioTable";
@@ -17,6 +17,7 @@ const PAGE_SIZE = 10;
 export default function SenaryolarPage() {
   const [scenarios, setScenarios] = useState<AdminScenario[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [page, setPage] = useState(1);
@@ -27,6 +28,9 @@ export default function SenaryolarPage() {
     try {
       const snap = await getDocs(query(collection(db, "scenarios"), orderBy("updatedAt", "desc")));
       setScenarios(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as AdminScenario));
+      setFailed(false);
+    } catch {
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -40,8 +44,8 @@ export default function SenaryolarPage() {
     return scenarios.filter((s) => {
       const matchSearch =
         !search ||
-        s.title?.toLowerCase().includes(search.toLowerCase()) ||
-        s.sector?.toLowerCase().includes(search.toLowerCase());
+        s.title?.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr")) ||
+        s.sector?.toLocaleLowerCase("tr").includes(search.toLocaleLowerCase("tr"));
       const matchStatus = statusFilter === "all" || s.status === statusFilter;
       return matchSearch && matchStatus;
     });
@@ -53,14 +57,14 @@ export default function SenaryolarPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex items-center gap-3">
-          <h1 className="font-newsreader text-2xl font-semibold text-[#1A1A1A]">Senaryolar</h1>
-          <span className="rounded-full bg-[#F2EEE6] px-2.5 py-1 text-xs font-medium text-[#767676]">
+          <h1 className="text-2xl font-semibold text-[#1C2426]">Senaryolar</h1>
+          <span className="rounded-full bg-[#DCE2E1] px-2.5 py-1 text-xs font-medium text-[#4B585A]">
             {scenarios.length}
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center">
           <ScenarioFilters
             search={search}
             status={statusFilter}
@@ -76,14 +80,14 @@ export default function SenaryolarPage() {
           <button
             type="button"
             onClick={() => setImportOpen(true)}
-            className="flex items-center gap-2 rounded-lg border border-[#E8E2D4] bg-white px-4 py-2.5 text-sm font-medium text-[#1A1A1A] hover:bg-[#F9F6F0]"
+            className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded border border-[#CBD3D3] bg-white px-4 py-2.5 text-sm font-medium text-[#1C2426] hover:bg-[#EEF1F0]"
           >
             <FileJson size={15} />
             JSON İçe Aktar
           </button>
           <Link
             href="/admin/senaryolar/yeni"
-            className="flex items-center gap-2 rounded-lg bg-[#4A6B52] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
+            className="flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded bg-[#1C2426] px-4 py-2.5 text-sm font-medium text-white hover:opacity-90"
           >
             <Plus size={15} />
             Yeni Senaryo
@@ -93,9 +97,23 @@ export default function SenaryolarPage() {
 
       {/* Table */}
       {loading ? (
-        <div className="h-64 animate-pulse rounded-xl border border-[#E8E2D4] bg-white" />
+        <p className="rounded-md bg-white px-5 py-16 text-center text-sm text-[#4B585A]">
+          Senaryolar yükleniyor
+        </p>
+      ) : failed ? (
+        <div className="rounded-md bg-white px-5 py-14 text-center">
+          <p className="font-medium">Senaryolar yüklenemedi</p>
+          <p className="mt-1 text-sm text-[#4B585A]">Bağlantını kontrol edip tekrar dene.</p>
+          <button
+            type="button"
+            onClick={load}
+            className="mt-5 min-h-11 rounded bg-[#1C2426] px-5 text-sm font-medium text-white"
+          >
+            Tekrar dene
+          </button>
+        </div>
       ) : (
-        <ScenarioTable scenarios={paginated} onRefresh={load} />
+        <ScenarioTable scenarios={paginated} filtered={scenarios.length > 0} onRefresh={load} />
       )}
 
       <ImportScenarioModal
@@ -111,8 +129,8 @@ export default function SenaryolarPage() {
             <button
               key={i}
               onClick={() => setPage(i + 1)}
-              className={`h-8 w-8 rounded text-sm font-medium transition-colors ${
-                page === i + 1 ? "bg-[#32533B] text-white" : "text-[#767676] hover:bg-[#F2EEE6]"
+              className={`h-11 w-11 rounded text-sm font-medium transition-colors ${
+                page === i + 1 ? "bg-[#2C5A66] text-white" : "text-[#4B585A] hover:bg-[#DCE2E1]"
               }`}
             >
               {i + 1}

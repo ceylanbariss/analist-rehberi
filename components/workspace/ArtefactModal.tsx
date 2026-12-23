@@ -19,7 +19,7 @@ const TYPE_META: Record<ArtefactType, { label: string; accent: string; light: st
   jira: { label: "Jira kaydı", accent: "#0052CC", light: "#E8F0FE" },
   incident: { label: "Olay raporu", accent: "#DE350B", light: "#FFEBE6" },
   meeting: { label: "Toplantı notu", accent: "#00875A", light: "#E3FCEF" },
-  email: { label: "E-posta zinciri", accent: "#505F79", light: "#F4F5F7" },
+  email: { label: "E-posta zinciri", accent: "#4B585A", light: "#F4F5F7" },
   uat: { label: "UAT geri bildirimi", accent: "#6554C0", light: "#EAE6FF" },
   requirement: { label: "Gereksinim dokümanı", accent: "#FF8B00", light: "#FFFAE6" },
   bug: { label: "Hata kaydı", accent: "#BF2600", light: "#FFEBE6" },
@@ -54,7 +54,7 @@ function statusColor(status: string): { bg: string; text: string } {
     s.includes("open")
   )
     return { bg: "#FFEBE6", text: "#DE350B" };
-  return { bg: "#F4F5F7", text: "#505F79" };
+  return { bg: "#F4F5F7", text: "#4B585A" };
 }
 
 function Badge({ text, style }: { text: string; style?: { bg: string; text: string } }) {
@@ -70,15 +70,15 @@ function Badge({ text, style }: { text: string; style?: { bg: string; text: stri
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h4 className="mb-2 text-xs font-semibold text-[#767676]">{children}</h4>;
+  return <h4 className="mb-2 text-xs font-semibold text-[#4B585A]">{children}</h4>;
 }
 
 function MetaRow({ label, value }: { label: string; value?: string | number }) {
   if (!value && value !== 0) return null;
   return (
     <div className="flex gap-2 text-sm">
-      <span className="w-32 shrink-0 font-medium text-[#505F79]">{label}</span>
-      <span className="text-[#1A1A1A]">{value}</span>
+      <span className="w-32 shrink-0 font-medium text-[#4B585A]">{label}</span>
+      <span className="text-[#1C2426]">{value}</span>
     </div>
   );
 }
@@ -98,14 +98,14 @@ function JiraTemplate({ a }: { a: JiraArtefact }) {
         <Badge text={m.status} />
         <Badge text={m.priority} style={{ bg: "#FFFAE6", text: "#FF8B00" }} />
         {(m.labels ?? []).map((l) => (
-          <span key={l} className="rounded-full bg-[#F4F5F7] px-2 py-0.5 text-xs text-[#505F79]">
+          <span key={l} className="rounded-full bg-[#F4F5F7] px-2 py-0.5 text-xs text-[#4B585A]">
             {l}
           </span>
         ))}
       </div>
 
       {/* Meta grid */}
-      <div className="space-y-2 rounded-lg bg-[#F8F9FA] p-4">
+      <div className="space-y-2 rounded-lg bg-[#EEF1F0] p-4">
         <MetaRow label="Reporter" value={m.reporter} />
         <MetaRow label="Assignee" value={m.assignee || "Atanmamış"} />
         <MetaRow label="Sprint" value={m.sprint} />
@@ -118,7 +118,7 @@ function JiraTemplate({ a }: { a: JiraArtefact }) {
       {c.description && (
         <div>
           <SectionTitle>Açıklama</SectionTitle>
-          <p className="text-sm leading-relaxed text-[#1A1A1A]">{c.description}</p>
+          <p className="text-sm leading-relaxed text-[#1C2426]">{c.description}</p>
         </div>
       )}
 
@@ -145,16 +145,16 @@ function JiraTemplate({ a }: { a: JiraArtefact }) {
           <SectionTitle>Yorumlar</SectionTitle>
           <div className="space-y-3">
             {(c.comments ?? []).map((cm, i) => (
-              <div key={i} className="rounded-lg border border-[#E8E2D4] p-3">
+              <div key={i} className="rounded-lg border border-[#CBD3D3] p-3">
                 <div className="mb-1.5 flex items-center gap-2">
                   <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0052CC] text-[11px] font-bold text-white">
                     {cm.author.charAt(0)}
                   </span>
-                  <span className="text-sm font-semibold text-[#1A1A1A]">{cm.author}</span>
-                  {cm.role && <span className="text-xs text-[#767676]">· {cm.role}</span>}
-                  <span className="ml-auto text-xs text-[#A0A0A0]">{cm.date}</span>
+                  <span className="text-sm font-semibold text-[#1C2426]">{cm.author}</span>
+                  {cm.role && <span className="text-xs text-[#4B585A]">· {cm.role}</span>}
+                  <span className="ml-auto text-xs text-[#5F6C6E]">{cm.date}</span>
                 </div>
-                <p className="text-sm leading-relaxed text-[#1A1A1A]">{cm.text}</p>
+                <p className="text-sm leading-relaxed text-[#1C2426]">{cm.text}</p>
               </div>
             ))}
           </div>
@@ -171,7 +171,7 @@ function IncidentTemplate({ a }: { a: IncidentArtefact }) {
     ? "#DE350B"
     : m.severity.includes("P2")
       ? "#FF8B00"
-      : "#505F79";
+      : "#4B585A";
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -184,12 +184,12 @@ function IncidentTemplate({ a }: { a: IncidentArtefact }) {
         </span>
         <Badge text={m.status} />
         {m.affectedUsers && (
-          <span className="text-sm text-[#505F79]">👥 {m.affectedUsers} etkilendi</span>
+          <span className="text-sm text-[#4B585A]">👥 {m.affectedUsers} etkilendi</span>
         )}
       </div>
 
       {/* Meta */}
-      <div className="space-y-2 rounded-lg bg-[#F8F9FA] p-4">
+      <div className="space-y-2 rounded-lg bg-[#EEF1F0] p-4">
         <MetaRow label="Incident ID" value={m.incidentId} />
         <MetaRow label="Bildiren" value={m.reportedBy} />
         <MetaRow label="Başlangıç" value={m.startTime} />
@@ -201,7 +201,7 @@ function IncidentTemplate({ a }: { a: IncidentArtefact }) {
       {c.summary && (
         <div>
           <SectionTitle>Özet</SectionTitle>
-          <p className="text-sm leading-relaxed text-[#1A1A1A]">{c.summary}</p>
+          <p className="text-sm leading-relaxed text-[#1C2426]">{c.summary}</p>
         </div>
       )}
 
@@ -214,11 +214,11 @@ function IncidentTemplate({ a }: { a: IncidentArtefact }) {
               <div key={i} className="flex gap-4 pb-4">
                 <div className="flex flex-col items-center">
                   <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#DE350B]" />
-                  {i < c.timeline.length - 1 && <div className="mt-1 w-0.5 flex-1 bg-[#E8E2D4]" />}
+                  {i < c.timeline.length - 1 && <div className="mt-1 w-0.5 flex-1 bg-[#CBD3D3]" />}
                 </div>
                 <div className="pb-0">
                   <span className="text-xs font-bold tabular-nums text-[#DE350B]">{ev.time}</span>
-                  <p className="text-sm text-[#1A1A1A]">{ev.event}</p>
+                  <p className="text-sm text-[#1C2426]">{ev.event}</p>
                 </div>
               </div>
             ))}
@@ -230,7 +230,7 @@ function IncidentTemplate({ a }: { a: IncidentArtefact }) {
       {c.impact && (
         <div className="rounded-lg border border-[#FFEBE6] bg-[#FFF5F3] p-4">
           <SectionTitle>Etki</SectionTitle>
-          <p className="text-sm text-[#1A1A1A]">{c.impact}</p>
+          <p className="text-sm text-[#1C2426]">{c.impact}</p>
         </div>
       )}
 
@@ -238,7 +238,7 @@ function IncidentTemplate({ a }: { a: IncidentArtefact }) {
       {c.rootCause && (
         <div>
           <SectionTitle>Kök Neden</SectionTitle>
-          <p className="text-sm leading-relaxed text-[#1A1A1A]">{c.rootCause}</p>
+          <p className="text-sm leading-relaxed text-[#1C2426]">{c.rootCause}</p>
         </div>
       )}
 
@@ -266,7 +266,7 @@ function MeetingTemplate({ a }: { a: MeetingArtefact }) {
   return (
     <div className="space-y-6">
       {/* Meta */}
-      <div className="space-y-2 rounded-lg bg-[#F8F9FA] p-4">
+      <div className="space-y-2 rounded-lg bg-[#EEF1F0] p-4">
         <MetaRow label="Tarih & Saat" value={m.date} />
         <MetaRow label="Konum" value={m.location} />
         <MetaRow label="Organizatör" value={m.organizer} />
@@ -281,25 +281,25 @@ function MeetingTemplate({ a }: { a: MeetingArtefact }) {
             {c.attendees.map((att, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 rounded-lg border border-[#E8E2D4] px-3 py-2"
+                className="flex items-center gap-3 rounded-lg border border-[#CBD3D3] px-3 py-2"
               >
                 <div
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
-                  style={{ background: att.present ? "#00875A" : "#A0A0A0" }}
+                  style={{ background: att.present ? "#00875A" : "#5F6C6E" }}
                 >
                   {att.name.charAt(0)}
                 </div>
                 <div className="flex-1">
-                  <span className="text-sm font-medium text-[#1A1A1A]">{att.name}</span>
-                  <span className="ml-2 text-xs text-[#767676]">{att.role}</span>
-                  {att.note && <span className="ml-2 text-xs text-[#A0A0A0]">({att.note})</span>}
+                  <span className="text-sm font-medium text-[#1C2426]">{att.name}</span>
+                  <span className="ml-2 text-xs text-[#4B585A]">{att.role}</span>
+                  {att.note && <span className="ml-2 text-xs text-[#5F6C6E]">({att.note})</span>}
                 </div>
                 <Badge
                   text={att.present ? "Katıldı" : "Katılmadı"}
                   style={
                     att.present
                       ? { bg: "#E3FCEF", text: "#00875A" }
-                      : { bg: "#F4F5F7", text: "#A0A0A0" }
+                      : { bg: "#F4F5F7", text: "#5F6C6E" }
                   }
                 />
               </div>
@@ -327,7 +327,7 @@ function MeetingTemplate({ a }: { a: MeetingArtefact }) {
       {c.notes && (
         <div>
           <SectionTitle>Toplantı Notları</SectionTitle>
-          <p className="rounded-lg bg-[#F8F9FA] p-3 text-sm leading-relaxed text-[#1A1A1A]">
+          <p className="rounded-lg bg-[#EEF1F0] p-3 text-sm leading-relaxed text-[#1C2426]">
             {c.notes}
           </p>
         </div>
@@ -341,20 +341,20 @@ function MeetingTemplate({ a }: { a: MeetingArtefact }) {
             {c.actionItems.map((ai, i) => (
               <div
                 key={i}
-                className="flex items-start gap-3 rounded-lg border border-[#E8E2D4] px-3 py-2.5"
+                className="flex items-start gap-3 rounded-lg border border-[#CBD3D3] px-3 py-2.5"
               >
                 <div
-                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 text-[11px] ${ai.done ? "border-[#00875A] bg-[#00875A] text-white" : "border-[#E8E2D4]"}`}
+                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 text-[11px] ${ai.done ? "border-[#00875A] bg-[#00875A] text-white" : "border-[#CBD3D3]"}`}
                 >
                   {ai.done && "✓"}
                 </div>
                 <div className="flex-1">
                   <p
-                    className={`text-sm ${ai.done ? "text-[#A0A0A0] line-through" : "text-[#1A1A1A]"}`}
+                    className={`text-sm ${ai.done ? "text-[#5F6C6E] line-through" : "text-[#1C2426]"}`}
                   >
                     {ai.item}
                   </p>
-                  <p className="text-xs text-[#767676]">
+                  <p className="text-xs text-[#4B585A]">
                     {ai.owner} · Son: {ai.due}
                   </p>
                 </div>
@@ -373,28 +373,28 @@ function EmailTemplate({ a }: { a: EmailArtefact }) {
   return (
     <div className="space-y-4">
       {/* Email header */}
-      <div className="space-y-1.5 rounded-lg border border-[#E8E2D4] bg-[#F8F9FA] p-4">
+      <div className="space-y-1.5 rounded-lg border border-[#CBD3D3] bg-[#EEF1F0] p-4">
         <div className="flex gap-2 text-sm">
-          <span className="w-14 shrink-0 font-semibold text-[#505F79]">Kimden:</span>
-          <span className="text-[#1A1A1A]">{m.from}</span>
+          <span className="w-14 shrink-0 font-semibold text-[#4B585A]">Kimden:</span>
+          <span className="text-[#1C2426]">{m.from}</span>
         </div>
         <div className="flex gap-2 text-sm">
-          <span className="w-14 shrink-0 font-semibold text-[#505F79]">Kime:</span>
-          <span className="text-[#1A1A1A]">{m.to}</span>
+          <span className="w-14 shrink-0 font-semibold text-[#4B585A]">Kime:</span>
+          <span className="text-[#1C2426]">{m.to}</span>
         </div>
         <div className="flex gap-2 text-sm">
-          <span className="w-14 shrink-0 font-semibold text-[#505F79]">Konu:</span>
-          <span className="font-medium text-[#1A1A1A]">{m.subject}</span>
+          <span className="w-14 shrink-0 font-semibold text-[#4B585A]">Konu:</span>
+          <span className="font-medium text-[#1C2426]">{m.subject}</span>
         </div>
         <div className="flex gap-2 text-sm">
-          <span className="w-14 shrink-0 font-semibold text-[#505F79]">Tarih:</span>
-          <span className="text-[#767676]">{m.date}</span>
+          <span className="w-14 shrink-0 font-semibold text-[#4B585A]">Tarih:</span>
+          <span className="text-[#4B585A]">{m.date}</span>
         </div>
       </div>
 
       {/* Body */}
-      <div className="rounded-lg border border-[#E8E2D4] bg-white p-4">
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1A1A1A]">{c.body}</p>
+      <div className="rounded-lg border border-[#CBD3D3] bg-white p-4">
+        <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1C2426]">{c.body}</p>
       </div>
 
       {/* Reply chain */}
@@ -403,12 +403,12 @@ function EmailTemplate({ a }: { a: EmailArtefact }) {
           <SectionTitle>Yanıt Zinciri</SectionTitle>
           <div className="space-y-3">
             {(c.replies ?? []).map((reply, i) => (
-              <div key={i} className="ml-4 rounded-lg border-l-4 border-[#505F79] bg-[#F4F5F7] p-3">
+              <div key={i} className="ml-4 rounded-lg border-l-4 border-[#4B585A] bg-[#F4F5F7] p-3">
                 <div className="mb-2 flex items-center gap-2">
-                  <span className="text-sm font-semibold text-[#1A1A1A]">{reply.from}</span>
-                  <span className="ml-auto text-xs text-[#A0A0A0]">{reply.date}</span>
+                  <span className="text-sm font-semibold text-[#1C2426]">{reply.from}</span>
+                  <span className="ml-auto text-xs text-[#5F6C6E]">{reply.date}</span>
                 </div>
-                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1A1A1A]">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-[#1C2426]">
                   {reply.body}
                 </p>
               </div>
@@ -442,7 +442,7 @@ function UATTemplate({ a }: { a: UATArtefact }) {
       </div>
 
       {/* Meta */}
-      <div className="space-y-2 rounded-lg bg-[#F8F9FA] p-4">
+      <div className="space-y-2 rounded-lg bg-[#EEF1F0] p-4">
         <MetaRow label="Test ID" value={m.testId} />
         <MetaRow label="Versiyon" value={m.version} />
         <MetaRow label="Test Eden" value={m.tester} />
@@ -454,32 +454,32 @@ function UATTemplate({ a }: { a: UATArtefact }) {
       {c.testCases.length > 0 && (
         <div>
           <SectionTitle>Test Senaryoları</SectionTitle>
-          <div className="overflow-hidden rounded-lg border border-[#E8E2D4]">
+          <div className="overflow-hidden rounded-lg border border-[#CBD3D3]">
             <table className="w-full text-sm">
-              <thead className="bg-[#F8F9FA]">
+              <thead className="bg-[#EEF1F0]">
                 <tr>
-                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">ID</th>
-                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#4B585A]">ID</th>
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#4B585A]">
                     Test
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#4B585A]">
                     Beklenen
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#4B585A]">
                     Gerçekleşen
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#4B585A]">
                     Sonuç
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {c.testCases.map((tc, i) => (
-                  <tr key={i} className="border-t border-[#E8E2D4]">
-                    <td className="px-3 py-2.5 text-xs tabular-nums text-[#505F79]">{tc.id}</td>
+                  <tr key={i} className="border-t border-[#CBD3D3]">
+                    <td className="px-3 py-2.5 text-xs tabular-nums text-[#4B585A]">{tc.id}</td>
                     <td className="px-3 py-2.5">{tc.description}</td>
-                    <td className="px-3 py-2.5 text-[#505F79]">{tc.expected}</td>
-                    <td className="px-3 py-2.5 text-[#505F79]">{tc.actual}</td>
+                    <td className="px-3 py-2.5 text-[#4B585A]">{tc.expected}</td>
+                    <td className="px-3 py-2.5 text-[#4B585A]">{tc.actual}</td>
                     <td className="px-3 py-2.5">
                       <Badge
                         text={tc.status}
@@ -502,7 +502,7 @@ function UATTemplate({ a }: { a: UATArtefact }) {
       {c.comments && (
         <div>
           <SectionTitle>Yorumlar</SectionTitle>
-          <p className="rounded-lg bg-[#F8F9FA] p-3 text-sm leading-relaxed text-[#1A1A1A]">
+          <p className="rounded-lg bg-[#EEF1F0] p-3 text-sm leading-relaxed text-[#1C2426]">
             {c.comments}
           </p>
         </div>
@@ -523,7 +523,7 @@ function RequirementTemplate({ a }: { a: RequirementArtefact }) {
         </span>
         <Badge text={m.status} />
       </div>
-      <div className="space-y-2 rounded-lg bg-[#F8F9FA] p-4">
+      <div className="space-y-2 rounded-lg bg-[#EEF1F0] p-4">
         <MetaRow label="Yazar" value={m.author} />
         <MetaRow label="Tarih" value={m.date} />
       </div>
@@ -532,7 +532,7 @@ function RequirementTemplate({ a }: { a: RequirementArtefact }) {
       {c.description && (
         <div>
           <SectionTitle>Açıklama</SectionTitle>
-          <p className="text-sm leading-relaxed text-[#1A1A1A]">{c.description}</p>
+          <p className="text-sm leading-relaxed text-[#1C2426]">{c.description}</p>
         </div>
       )}
 
@@ -597,7 +597,7 @@ function BugTemplate({ a }: { a: BugArtefact }) {
       </div>
 
       {/* Meta */}
-      <div className="space-y-2 rounded-lg bg-[#F8F9FA] p-4">
+      <div className="space-y-2 rounded-lg bg-[#EEF1F0] p-4">
         <MetaRow label="Bildiren" value={m.reporter} />
         <MetaRow label="Atanan" value={m.assignee} />
         <MetaRow label="Tarih" value={m.date} />
@@ -626,13 +626,13 @@ function BugTemplate({ a }: { a: BugArtefact }) {
         {c.expected && (
           <div className="rounded-lg border border-[#E3FCEF] bg-[#E3FCEF]/40 p-3">
             <SectionTitle>Beklenen Davranış</SectionTitle>
-            <p className="text-sm text-[#1A1A1A]">{c.expected}</p>
+            <p className="text-sm text-[#1C2426]">{c.expected}</p>
           </div>
         )}
         {c.actual && (
           <div className="rounded-lg border border-[#FFEBE6] bg-[#FFEBE6]/40 p-3">
             <SectionTitle>Gerçekleşen Davranış</SectionTitle>
-            <p className="text-sm text-[#1A1A1A]">{c.actual}</p>
+            <p className="text-sm text-[#1C2426]">{c.actual}</p>
           </div>
         )}
       </div>
@@ -641,7 +641,7 @@ function BugTemplate({ a }: { a: BugArtefact }) {
       {c.additionalInfo && (
         <div>
           <SectionTitle>Ek Bilgi</SectionTitle>
-          <p className="text-sm leading-relaxed text-[#1A1A1A]">{c.additionalInfo}</p>
+          <p className="text-sm leading-relaxed text-[#1C2426]">{c.additionalInfo}</p>
         </div>
       )}
     </div>
@@ -697,14 +697,14 @@ export function ArtefactModal({ artefact, onClose }: Props) {
             <p className="text-xs font-semibold" style={{ color: meta.accent }}>
               {meta.label}
             </p>
-            <h3 className="font-semibold leading-snug text-[#1A1A1A]">{artefact.title}</h3>
+            <h3 className="font-semibold leading-snug text-[#1C2426]">{artefact.title}</h3>
           </div>
           {/* Desktop close */}
           <button
             type="button"
             aria-label="Kapat"
             onClick={onClose}
-            className="hidden h-7 w-7 items-center justify-center rounded-full bg-white/70 text-sm text-[#505F79] hover:bg-white md:flex"
+            className="hidden h-7 w-7 items-center justify-center rounded-full bg-white/70 text-sm text-[#4B585A] hover:bg-white md:flex"
           >
             ✕
           </button>

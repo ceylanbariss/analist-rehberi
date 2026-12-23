@@ -7,9 +7,9 @@ import { ReactNode } from "react";
 export function AdminLayoutClient({ children }: { children: ReactNode }) {
   return (
     <AdminGuard>
-      <div className="flex min-h-screen bg-[#FAF8F3]">
+      <div className="min-h-screen bg-[#E9EDEC] text-[#1C2426] lg:flex">
         <AdminSidebar />
-        <main className="flex-1 overflow-auto p-6 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 px-4 pb-16 pt-6 sm:px-6 lg:p-8">{children}</main>
       </div>
     </AdminGuard>
   );

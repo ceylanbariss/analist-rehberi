@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import type {
   Artefact,
   ArtefactType,
@@ -14,17 +15,14 @@ import type {
 
 // ── Config ────────────────────────────────────────────────────────────────
 
-const TYPE_META: Record<
-  ArtefactType,
-  { label: string; icon: string; accent: string; light: string }
-> = {
-  jira: { label: "Jira Ticket", icon: "🎯", accent: "#0052CC", light: "#E8F0FE" },
-  incident: { label: "Incident Report", icon: "🚨", accent: "#DE350B", light: "#FFEBE6" },
-  meeting: { label: "Meeting Notes", icon: "📅", accent: "#00875A", light: "#E3FCEF" },
-  email: { label: "Email Chain", icon: "📧", accent: "#505F79", light: "#F4F5F7" },
-  uat: { label: "UAT Feedback", icon: "🧪", accent: "#6554C0", light: "#EAE6FF" },
-  requirement: { label: "Requirement Doc", icon: "📋", accent: "#FF8B00", light: "#FFFAE6" },
-  bug: { label: "Bug Report", icon: "🐛", accent: "#BF2600", light: "#FFEBE6" },
+const TYPE_META: Record<ArtefactType, { label: string; accent: string; light: string }> = {
+  jira: { label: "Jira kaydı", accent: "#0052CC", light: "#E8F0FE" },
+  incident: { label: "Olay raporu", accent: "#DE350B", light: "#FFEBE6" },
+  meeting: { label: "Toplantı notu", accent: "#00875A", light: "#E3FCEF" },
+  email: { label: "E-posta zinciri", accent: "#505F79", light: "#F4F5F7" },
+  uat: { label: "UAT geri bildirimi", accent: "#6554C0", light: "#EAE6FF" },
+  requirement: { label: "Gereksinim dokümanı", accent: "#FF8B00", light: "#FFFAE6" },
+  bug: { label: "Hata kaydı", accent: "#BF2600", light: "#FFEBE6" },
 };
 
 // ── Status / severity badge helpers ──────────────────────────────────────
@@ -72,11 +70,7 @@ function Badge({ text, style }: { text: string; style?: { bg: string; text: stri
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return (
-    <h4 className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#767676]">
-      {children}
-    </h4>
-  );
+  return <h4 className="mb-2 text-xs font-semibold text-[#767676]">{children}</h4>;
 }
 
 function MetaRow({ label, value }: { label: string; value?: string | number }) {
@@ -98,7 +92,7 @@ function JiraTemplate({ a }: { a: JiraArtefact }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-start gap-2">
-        <span className="rounded bg-[#E8F0FE] px-2 py-0.5 font-mono text-sm font-bold text-[#0052CC]">
+        <span className="rounded bg-[#E8F0FE] px-2 py-0.5 text-sm font-bold tabular-nums text-[#0052CC]">
           {m.jiraId || "—"}
         </span>
         <Badge text={m.status} />
@@ -135,7 +129,7 @@ function JiraTemplate({ a }: { a: JiraArtefact }) {
           <ul className="space-y-2">
             {c.acceptanceCriteria.map((ac, i) => (
               <li key={i} className="flex items-start gap-2 text-sm">
-                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 border-[#0052CC] text-[10px] text-[#0052CC]">
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 border-[#0052CC] text-[11px] text-[#0052CC]">
                   ✓
                 </span>
                 <span>{ac}</span>
@@ -153,7 +147,7 @@ function JiraTemplate({ a }: { a: JiraArtefact }) {
             {(c.comments ?? []).map((cm, i) => (
               <div key={i} className="rounded-lg border border-[#E8E2D4] p-3">
                 <div className="mb-1.5 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0052CC] text-[10px] font-bold text-white">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0052CC] text-[11px] font-bold text-white">
                     {cm.author.charAt(0)}
                   </span>
                   <span className="text-sm font-semibold text-[#1A1A1A]">{cm.author}</span>
@@ -223,7 +217,7 @@ function IncidentTemplate({ a }: { a: IncidentArtefact }) {
                   {i < c.timeline.length - 1 && <div className="mt-1 w-0.5 flex-1 bg-[#E8E2D4]" />}
                 </div>
                 <div className="pb-0">
-                  <span className="font-mono text-xs font-bold text-[#DE350B]">{ev.time}</span>
+                  <span className="text-xs font-bold tabular-nums text-[#DE350B]">{ev.time}</span>
                   <p className="text-sm text-[#1A1A1A]">{ev.event}</p>
                 </div>
               </div>
@@ -298,9 +292,7 @@ function MeetingTemplate({ a }: { a: MeetingArtefact }) {
                 <div className="flex-1">
                   <span className="text-sm font-medium text-[#1A1A1A]">{att.name}</span>
                   <span className="ml-2 text-xs text-[#767676]">{att.role}</span>
-                  {att.note && (
-                    <span className="ml-2 text-xs italic text-[#A0A0A0]">({att.note})</span>
-                  )}
+                  {att.note && <span className="ml-2 text-xs text-[#A0A0A0]">({att.note})</span>}
                 </div>
                 <Badge
                   text={att.present ? "Katıldı" : "Katılmadı"}
@@ -352,7 +344,7 @@ function MeetingTemplate({ a }: { a: MeetingArtefact }) {
                 className="flex items-start gap-3 rounded-lg border border-[#E8E2D4] px-3 py-2.5"
               >
                 <div
-                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 text-[10px] ${ai.done ? "border-[#00875A] bg-[#00875A] text-white" : "border-[#E8E2D4]"}`}
+                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 text-[11px] ${ai.done ? "border-[#00875A] bg-[#00875A] text-white" : "border-[#E8E2D4]"}`}
                 >
                   {ai.done && "✓"}
                 </div>
@@ -466,19 +458,17 @@ function UATTemplate({ a }: { a: UATArtefact }) {
             <table className="w-full text-sm">
               <thead className="bg-[#F8F9FA]">
                 <tr>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-[#505F79]">
-                    ID
-                  </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-[#505F79]">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">ID</th>
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">
                     Test
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-[#505F79]">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">
                     Beklenen
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-[#505F79]">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">
                     Gerçekleşen
                   </th>
-                  <th className="px-3 py-2.5 text-left text-xs font-bold uppercase tracking-wide text-[#505F79]">
+                  <th className="px-3 py-2.5 text-left text-xs font-semibold text-[#505F79]">
                     Sonuç
                   </th>
                 </tr>
@@ -486,7 +476,7 @@ function UATTemplate({ a }: { a: UATArtefact }) {
               <tbody>
                 {c.testCases.map((tc, i) => (
                   <tr key={i} className="border-t border-[#E8E2D4]">
-                    <td className="px-3 py-2.5 font-mono text-xs text-[#505F79]">{tc.id}</td>
+                    <td className="px-3 py-2.5 text-xs tabular-nums text-[#505F79]">{tc.id}</td>
                     <td className="px-3 py-2.5">{tc.description}</td>
                     <td className="px-3 py-2.5 text-[#505F79]">{tc.expected}</td>
                     <td className="px-3 py-2.5 text-[#505F79]">{tc.actual}</td>
@@ -528,7 +518,7 @@ function RequirementTemplate({ a }: { a: RequirementArtefact }) {
     <div className="space-y-6">
       {/* Meta */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded bg-[#FFFAE6] px-2.5 py-0.5 font-mono text-sm font-bold text-[#FF8B00]">
+        <span className="rounded bg-[#FFFAE6] px-2.5 py-0.5 text-sm font-bold tabular-nums text-[#FF8B00]">
           {m.reqId || "—"}
         </span>
         <Badge text={m.status} />
@@ -553,7 +543,7 @@ function RequirementTemplate({ a }: { a: RequirementArtefact }) {
           <ul className="space-y-2">
             {c.acceptanceCriteria.map((ac, i) => (
               <li key={i} className="flex items-start gap-2 text-sm">
-                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 border-[#FF8B00] text-[10px] text-[#FF8B00]">
+                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 border-[#FF8B00] text-[11px] text-[#FF8B00]">
                   ✓
                 </span>
                 {ac}
@@ -594,7 +584,7 @@ function BugTemplate({ a }: { a: BugArtefact }) {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded bg-[#FFEBE6] px-2.5 py-0.5 font-mono text-sm font-bold text-[#BF2600]">
+        <span className="rounded bg-[#FFEBE6] px-2.5 py-0.5 text-sm font-bold tabular-nums text-[#BF2600]">
           {m.bugId || "—"}
         </span>
         <span
@@ -621,7 +611,7 @@ function BugTemplate({ a }: { a: BugArtefact }) {
           <ol className="space-y-1.5">
             {c.stepsToReproduce.map((step, i) => (
               <li key={i} className="flex gap-2.5 text-sm">
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#BF2600] text-[10px] font-bold text-white">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#BF2600] text-[11px] font-bold text-white">
                   {i + 1}
                 </span>
                 {step}
@@ -666,6 +656,13 @@ interface Props {
 }
 
 export function ArtefactModal({ artefact, onClose }: Props) {
+  useEffect(() => {
+    if (!artefact) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [artefact, onClose]);
+
   if (!artefact) return null;
   const meta = TYPE_META[artefact.type];
 
@@ -676,26 +673,28 @@ export function ArtefactModal({ artefact, onClose }: Props) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[92vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl md:max-w-3xl md:rounded-2xl">
+      <div
+        role="dialog"
+        aria-modal="false"
+        aria-label={artefact.title}
+        className="flex max-h-[92vh] w-full flex-col rounded-t-md bg-white shadow-2xl md:max-w-3xl md:rounded-md"
+      >
         {/* Modal header */}
         <div
-          className="flex items-start gap-3 rounded-t-2xl px-5 py-4"
+          className="flex items-start gap-3 rounded-t-md px-5 py-4"
           style={{ background: meta.light }}
         >
           {/* Mobile back button */}
           <button
             type="button"
+            aria-label="Kapat"
             onClick={onClose}
             className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/70 text-sm md:hidden"
           >
-            ←
+            ✕
           </button>
-          <span className="text-2xl">{meta.icon}</span>
           <div className="min-w-0 flex-1">
-            <p
-              className="text-[10px] font-bold uppercase tracking-[0.15em]"
-              style={{ color: meta.accent }}
-            >
+            <p className="text-xs font-semibold" style={{ color: meta.accent }}>
               {meta.label}
             </p>
             <h3 className="font-semibold leading-snug text-[#1A1A1A]">{artefact.title}</h3>
@@ -703,6 +702,7 @@ export function ArtefactModal({ artefact, onClose }: Props) {
           {/* Desktop close */}
           <button
             type="button"
+            aria-label="Kapat"
             onClick={onClose}
             className="hidden h-7 w-7 items-center justify-center rounded-full bg-white/70 text-sm text-[#505F79] hover:bg-white md:flex"
           >

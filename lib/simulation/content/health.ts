@@ -1,4 +1,5 @@
 import type { ScenarioExtras } from "./types";
+import library from "./docs/health";
 
 // MedTrack — Hastane randevu sistemi entegrasyonu
 const health: ScenarioExtras = {
@@ -7,9 +8,18 @@ const health: ScenarioExtras = {
     ["MedConnect Sağlık Teknolojileri", "MedTrack Sağlık Teknolojileri"],
     ["MedConnect", "MedTrack"],
   ],
+  library,
+  roles: {
+    "hakan-musteri": {
+      role: "Hastane IT Koordinatörü",
+      context:
+        "Bu senaryoda MedTrack'in yeni müşterisi olan hastane zincirinin IT koordinatörüsün. Hastane yönetimine sen hesap veriyorsun.",
+    },
+  },
   documents: [
     {
       id: "med-doc-req",
+      title: "Sözleşme eki: Randevu entegrasyonu kapsamı",
       artefact: {
         id: "med-doc-req",
         type: "requirement",
@@ -34,6 +44,7 @@ const health: ScenarioExtras = {
     },
     {
       id: "med-doc-uat",
+      title: "Pilot hastane — önceki entegrasyon denemesi",
       artefact: {
         id: "med-doc-uat",
         type: "uat",

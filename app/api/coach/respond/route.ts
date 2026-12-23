@@ -1,22 +1,17 @@
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 import { NextRequest, NextResponse } from "next/server";
+import { aiErrorReason, generateText } from "@/lib/ai/generate";
 
 type LevelKey = "stajyer" | "mid" | "senior";
 
 const LEVEL_STYLE: Record<LevelKey, string> = {
   stajyer:
-    "Stajyer seviyesi: net ve açıklayıcı yönlendir. Ne yapması gerektiğini söyle ama cevabı verme.",
-  mid: "Mid-level: sadece bir ipucu ver, fazlasını değil. Soru sormayı teşvik et.",
+    "Stajyer: somut ve açıklayıcı ol. Bir sonraki adımı açıkça söyle (kime, ne yazmalı/sormalı) ve kısaca nedenini açıkla. Ama teslim edilecek cevabı onun yerine yazma.",
+  mid: "Mid-level: tek ve somut bir yönlendirme ver (neye bakmalı, kime ne sormalı). Fazlasını verme, gerekirse bir soru ile bitir.",
   senior:
-    "Senior: sadece soru sorarak düşündür. Hiçbir şeyi doğrudan söyleme, analitik düşünceyi tetikle.",
+    "Senior: cevabı söyleme. Durumdaki kritik noktaya işaret eden 1-2 keskin soru sor ve neyi gözden kaçırıyor olabileceğini ima et.",
 };
-
-interface ActionEntry {
-  type: string;
-  mailId: string;
-  timestamp: number;
-  payload: Record<string, unknown>;
-}
 
 interface CoachRequest {
   scenarioId: string;
@@ -27,54 +22,10 @@ interface CoachRequest {
   openMailSubject?: string;
   openMailBody?: string;
   userReply: string;
-  actionLog: ActionEntry[];
-  elapsed: number;
+  /** İstemcinin hazırladığı ayrıntılı durum özeti */
+  state?: string;
   userQuestion?: string;
   isProactive: boolean;
-}
-
-function buildContext(body: CoachRequest): string {
-  const lines: string[] = [];
-
-  if (body.openMailName) {
-    lines.push(`Şu an açık mail: ${body.openMailName} — "${body.openMailSubject ?? ""}"`);
-    if (body.openMailBody) {
-      const preview = body.openMailBody.slice(0, 200);
-      lines.push(`Mail içeriği (özet): ${preview}${body.openMailBody.length > 200 ? "…" : ""}`);
-    }
-  } else {
-    lines.push("Şu an açık mail yok.");
-  }
-
-  const mm = Math.floor(body.elapsed / 60);
-  const ss = body.elapsed % 60;
-  lines.push(`Geçen süre: ${mm}dk ${ss}sn`);
-
-  if (body.userReply.trim()) {
-    const preview = body.userReply.slice(0, 300);
-    lines.push(
-      `Analiz taslağı (${body.userReply.length} karakter): "${preview}${body.userReply.length > 300 ? "…" : ""}"`
-    );
-  } else {
-    lines.push("Analiz taslağı: henüz hiçbir şey yazılmamış.");
-  }
-
-  const recentActions = body.actionLog.slice(-5);
-  if (recentActions.length > 0) {
-    const actionSummary = recentActions
-      .map((a) => {
-        if (a.type === "escalate") return `eskale(${a.mailId})`;
-        if (a.type === "create_task") return `görev-oluştur(${String(a.payload.title ?? "")})`;
-        if (a.type === "ask_coach") return "coach-sordu";
-        return a.type;
-      })
-      .join(", ");
-    lines.push(`Son aksiyonlar: ${actionSummary}`);
-  } else {
-    lines.push("Henüz hiçbir aksiyon alınmadı.");
-  }
-
-  return lines.join("\n");
 }
 
 export async function POST(req: NextRequest) {
@@ -84,45 +35,36 @@ export async function POST(req: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
+  const level: LevelKey = body.level in LEVEL_STYLE ? body.level : "mid";
 
-  const { brief, objective, level, userQuestion, isProactive } = body;
+  const prompt = `Sen deneyimli bir iş analizi mentorusun. Bir iş analisti simülasyonunda kullanıcıya koçluk yapıyorsun.
 
-  if (!process.env.GEMINI_API_KEY) {
-    const fallback = isProactive
-      ? "Takıldın mı? Gelen kutundaki mailleri inceleyerek başlayabilirsin."
-      : "Durumu değerlendir ve öncelikli aksiyonu belirle.";
-    return NextResponse.json({ response: fallback, mock: true });
-  }
+SENARYO: ${body.brief || "-"}
+HEDEF: ${body.objective || "-"}
 
-  const context = buildContext(body);
-  const levelStyle = LEVEL_STYLE[level] ?? LEVEL_STYLE.mid;
+ANLIK DURUM:
+${body.state?.slice(0, 5000) || "(durum bilgisi yok)"}
+${body.openMailName ? `\nKullanıcının şu an açık mesajı: ${body.openMailName} — "${body.openMailSubject ?? ""}"\n${(body.openMailBody ?? "").slice(0, 600)}` : ""}
+${body.userReply?.trim() ? `\nTeslim taslağından kesit:\n${body.userReply.slice(0, 1200)}` : "\nTeslim taslağı henüz boş."}
 
-  const prompt = `Sen sessiz bir iş analisti mentörüsün. Öğrenciye DOĞRUDAN CEVAP VERME, sadece yönlendir.
-Senaryo: ${brief || "Bir şirketin iş analisti olarak görev yapıyorsun."}
-Hedef: ${objective || "Paydaşların beklentilerini karşıla."}
-Seviye: ${level}
+${body.userQuestion ? `KULLANICININ SORUSU: ${body.userQuestion}` : body.isProactive ? "Kullanıcı bir süredir hiçbir şey yapmadı; onu harekete geçirecek kısa bir öneri ver." : ""}
 
-Mevcut durum:
-${context}
-${userQuestion ? `\nKullanıcının sorusu: ${userQuestion}` : isProactive ? "\n(Bu proaktif bir öneridir — kullanıcı bir süredir hareketsiz.)" : ""}
-
-${levelStyle}
-Kısa (1-2 cümle), Türkçe, senaryoya özgün yanıt ver. Genel tavsiye verme.`;
+YANIT KURALLARI:
+- ${LEVEL_STYLE[level]}
+- Yukarıdaki ANLIK DURUM'a dayan: kişi adlarını, mesaj konularını, eksik/yanıtsız kalan işleri adıyla an. Genel tavsiye ("durumu analiz et" gibi) YASAK.
+- Kullanıcı bir belgeyi/raporu göremediğini söylüyorsa: belge listesinde yoksa bunu açıkça söyle ve gönderen kişiden tam olarak hangi bilgileri istemesi gerektiğini (dönem, metrikler, kırılımlar) öner.
+- 2-4 cümle, Türkçe, samimi ama profesyonel. Madde işareti kullanma.`;
 
   try {
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-
-    const result = await model.generateContent(prompt);
-    const response = result.response.text().trim();
-
-    return NextResponse.json({ response, isProactive });
+    const response = await generateText(prompt, { temperature: 0.6, maxOutputTokens: 1500 });
+    return NextResponse.json({ response, isProactive: body.isProactive });
   } catch (err) {
-    console.error("[coach/respond] Gemini hatası:", err instanceof Error ? err.message : err);
-    const fallback = isProactive
-      ? "Takıldın mı? Gelen kutundaki öncelikli maili açıp durumu değerlendirerek başlayabilirsin."
-      : "Durumu analiz et ve bir sonraki adımını belirle.";
-    return NextResponse.json({ response: fallback, isProactive, fallback: true });
+    const reason = aiErrorReason(err);
+    console.error("[coach/respond] AI hatası:", reason, err instanceof Error ? err.message : err);
+    return NextResponse.json({
+      fallback: true,
+      aiUnavailable: reason,
+      isProactive: body.isProactive,
+    });
   }
 }

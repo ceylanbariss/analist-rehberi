@@ -1,99 +1,116 @@
-import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getPublishedScenarioBySlug } from "@/lib/scenarios/firestore";
-import { getScenario } from "@/lib/scenarios";
-import type { PublishedScenario } from "@/lib/scenarios/firestore";
-import { SeviyeSelector } from "@/components/simulation/SeviyeSelector";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getScenarioView } from "@/lib/scenarios/cards";
+import { LEVEL_INFO, sectorName } from "@/lib/scenarios/levels";
+import { Exhibit, exhibitFor } from "@/components/site/Exhibit";
+import { initialsOf } from "@/components/site/People";
 
-function buildStaticScenario(
-  staticS: NonNullable<ReturnType<typeof getScenario>>
-): PublishedScenario {
-  const colorMatch = staticS.gradient.match(/from-\[([^\]]+)\]/);
-  const color = colorMatch ? colorMatch[1] : "#32533B";
-  const rangeMatch = staticS.duration.match(/(\d+)[–-](\d+)/);
-  const singleMatch = staticS.duration.match(/(\d+)/);
-  const min = rangeMatch ? parseInt(rangeMatch[1]) : singleMatch ? parseInt(singleMatch[1]) : 30;
-  const max = rangeMatch ? parseInt(rangeMatch[2]) : min;
-  return {
-    id: staticS.id,
-    slug: staticS.id,
-    title: staticS.title,
-    sector: staticS.sector,
-    description: staticS.description,
-    thumbnailColor: color,
-    estimatedDuration: { stajyer: min, mid: Math.round((min + max) / 2), senior: max },
-  } as unknown as PublishedScenario;
-}
-
-async function getScenarioData(scenarioId: string): Promise<PublishedScenario | null> {
-  const fsScenario = await getPublishedScenarioBySlug(scenarioId);
-  if (fsScenario) return fsScenario;
-  const staticS = getScenario(scenarioId);
-  return staticS ? buildStaticScenario(staticS) : null;
-}
-
-export async function generateMetadata({
-  params,
-}: {
-  params: { scenarioId: string };
-}): Promise<Metadata> {
-  const scenario = await getScenarioData(params.scenarioId);
-  if (!scenario) return { title: "Seviye Seç" };
-  return {
-    title: `${scenario.title} — Seviye Seç`,
-    description: `${scenario.title} senaryosu için zorluk seviyeni belirle. Stajyer, Mid-Level veya Senior seviyede iş analisti simülasyonuna katıl.`,
-  };
-}
-
+type Props = { params: { scenarioId: string } };
 const siteUrl = "https://analistrehberi.com";
 
-export default async function SeviyePage({ params }: { params: { scenarioId: string } }) {
-  const { scenarioId } = params;
-  const scenario = await getScenarioData(scenarioId);
-  if (!scenario) return notFound();
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const s = await getScenarioView(params.scenarioId);
+  if (!s) return { title: "Senaryo bulunamadı" };
+  return { title: s.title, description: s.description };
+}
 
-  const pageUrl = `${siteUrl}/simulasyon/${scenarioId}/seviye`;
-
-  const breadcrumbJsonLd = {
+export default async function ScenarioPage({ params }: Props) {
+  const s = await getScenarioView(params.scenarioId);
+  if (!s) return notFound();
+  const e = exhibitFor(s.slug);
+  const url = `${siteUrl}/simulasyon/${s.slug}/seviye`;
+  const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Anasayfa", item: siteUrl },
-      { "@type": "ListItem", position: 2, name: "Simülasyon", item: `${siteUrl}/simulasyon` },
-      { "@type": "ListItem", position: 3, name: scenario.title, item: pageUrl },
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Anasayfa", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: "Senaryolar", item: `${siteUrl}/simulasyon` },
+          { "@type": "ListItem", position: 3, name: s.title, item: url },
+        ],
+      },
+      {
+        "@type": "Course",
+        name: s.title,
+        description: s.description,
+        provider: { "@type": "Organization", name: "Analist Rehberi", url: siteUrl },
+        url,
+        inLanguage: "tr",
+        courseMode: "online",
+        teaches: "İş analizi, paydaş yönetimi, gereksinim analizi",
+      },
     ],
   };
 
-  const courseJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Course",
-    name: `${scenario.title} — İş Analisti Simülasyonu`,
-    description:
-      scenario.description ||
-      `${scenario.sector} sektöründe iş analisti rolünü gerçek senaryolarla deneyimle.`,
-    provider: {
-      "@type": "Organization",
-      name: "Analist Rehberi",
-      url: siteUrl,
-    },
-    url: pageUrl,
-    inLanguage: "tr",
-    courseMode: "online",
-    educationalLevel: "Professional",
-    teaches: "İş Analizi, Paydaş Yönetimi, Gereksinim Analizi",
-  };
-
   return (
-    <>
+    <div className="site-page">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(courseJsonLd) }}
-      />
-      <SeviyeSelector scenario={scenario} scenarioId={scenarioId} />
-    </>
+      <div className="site-wrap">
+        <Link href="/simulasyon" className="site-back">
+          Tüm senaryolar
+        </Link>
+        <div className="brief-top">
+          <div>
+            <p className="case-sector">{sectorName(s.sector)}</p>
+            <h1 className="site-h1">{s.title}</h1>
+            <p className="site-lead">{s.description}</p>
+          </div>
+          {e && <Exhibit slug={s.slug} />}
+        </div>
+
+        <h2 className="site-h2 mt-16">Hangi seviyede gireceksin?</h2>
+        <ul className="level-pick">
+          {LEVEL_INFO.map((l) => (
+            <li key={l.id}>
+              <Link href={`/simulasyon/${s.slug}/${l.id}`}>
+                <h3>{l.label}</h3>
+                <p>{l.task}</p>
+                <dl>
+                  <div>
+                    <dt>Süre</dt>
+                    <dd>{s.minutes[l.key]} dakika</dd>
+                  </div>
+                  <div>
+                    <dt>Coach</dt>
+                    <dd>{l.coach}</dd>
+                  </div>
+                  {s.levels[l.key].documents.length > 0 && (
+                    <div>
+                      <dt>Belge</dt>
+                      <dd>{s.levels[l.key].documents.length} adet</dd>
+                    </div>
+                  )}
+                </dl>
+                <span className="site-btn">{l.label} olarak gir</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        {s.people.length > 0 && (
+          <>
+            <h2 className="site-h2 mt-16">Birlikte çalışacağın kişiler</h2>
+            <ul className="crew">
+              {s.people.map((p) => (
+                <li key={p.name}>
+                  <span style={{ background: p.color }} aria-hidden>
+                    {initialsOf(p.name)}
+                  </span>
+                  <div>
+                    <b>{p.name}</b>
+                    <p>{p.role}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
   );
 }

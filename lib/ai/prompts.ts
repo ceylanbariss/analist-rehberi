@@ -9,7 +9,21 @@ export interface NPCPromptContext {
   pressureActive: boolean;
   conversationHistory: Array<{ role: "user" | "npc"; content: string }>;
   userMessage: string;
+  /** Kullanıcının seviyesi: NPC'nin ne kadar yardımcı olacağını belirler */
+  level?: "stajyer" | "mid" | "senior";
+  /** NPC'nin bildiği/paylaştığı içerik (gönderdiği mesajlar, sahip olduğu belgeler) */
+  knowledge?: string;
+  virtualTime?: string;
+  deadline?: string;
 }
+
+const NPC_LEVEL_BEHAVIOUR: Record<"stajyer" | "mid" | "senior", string> = {
+  stajyer:
+    "Karşındaki ekibe yeni katılmış bir STAJYER analist. Sabırlısın ve yardımcı olursun: sorduğu bilgiyi verirsin, gerekirse kısaca neden önemli olduğunu da söylersin. Ama işini onun yerine yapmazsın, kararı ona bırakırsın.",
+  mid: "Karşındaki MID-LEVEL bir analist. Ne sorulduysa onu cevaplarsın, fazlasını vermezsin. Belirsiz soru gelirse 'tam olarak neye ihtiyacın var?' diye geri sorarsın. Elini tutmazsın.",
+  senior:
+    "Karşındaki SENIOR bir analist; ondan çok şey beklersin. Meşgulsün ve sabırsızsın. Bilgiyi ancak net, iyi kurgulanmış bir soru gelirse verirsin; muğlak soruya kısa ve iğneleyici cevap verirsin. Gerekirse itiraz edersin, kendi önceliğini savunursun, kolayca ikna olmazsın.",
+};
 
 interface ActionLogEntry {
   type: string;
@@ -71,27 +85,64 @@ function describeAction(e: ActionLogEntry): string {
 }
 
 export function buildNPCPrompt(ctx: NPCPromptContext): string {
-  const historyText = ctx.conversationHistory
-    .map((m) => `${m.role === "user" ? "İş Analisti (Kullanıcı)" : ctx.npc.name}: ${m.content}`)
+  const npc = ctx.npc;
+  const history = ctx.conversationHistory.slice(-12);
+  const historyText = history
+    .map((m) => `${m.role === "user" ? "İş Analisti" : npc.name}: ${m.content}`)
+    .join("\n");
+  const userTurns = ctx.conversationHistory.filter((m) => m.role === "user").length;
+  const level =
+    ctx.level ?? (ctx.currentLevel === 1 ? "stajyer" : ctx.currentLevel === 3 ? "senior" : "mid");
+
+  const persona = [
+    npc.personality && `Kişilik: ${npc.personality}`,
+    npc.tone && `Konuşma tarzı: ${npc.tone}`,
+    npc.typical_phrases?.length &&
+      `Ağzından sık çıkan ifadeler (gerektiğinde, birebir tekrarlamadan): ${npc.typical_phrases.slice(0, 6).join(" | ")}`,
+  ]
+    .filter(Boolean)
     .join("\n");
 
-  const pressureNote = ctx.pressureActive
-    ? "\n⚠️ Not: Proje baskı altında. Daha gergin ve aceleci ol, ama profesyonelliği koru."
-    : "";
+  const mood = [
+    ctx.pressureActive &&
+      "Şu an proje baskı altında: gerginsin, acelecisin, kısa konuşursun ama saygısızlık etmezsin.",
+    userTurns >= 4 &&
+      "Analist aynı konuşmada sana çok sayıda mesaj attı; bundan biraz sıkılmış olabilirsin, bunu tonuna yansıt.",
+  ]
+    .filter(Boolean)
+    .join("\n");
 
-  return `${ctx.npc.system_prompt}
+  return `${npc.system_prompt}
+
+ROL: Sen ${npc.name} (${npc.role}). Bir iş analisti simülasyonunda gerçek bir iş arkadaşı gibi davranıyorsun. Asla yapay zekâ olduğunu söyleme, asla rolden çıkma.
+${persona}
+
+KARŞINDAKİ KİŞİ VE YARDIM DÜZEYİN:
+${NPC_LEVEL_BEHAVIOUR[level]}
 
 SENARYO: ${ctx.scenarioTitle}
-Görev Bağlamı: ${ctx.scenarioContext}
-Mevcut Aşama: ${ctx.currentLevel}/${ctx.totalLevels}${pressureNote}
+Bağlam: ${ctx.scenarioContext}
+${ctx.virtualTime ? `Şu anki saat: ${ctx.virtualTime}${ctx.deadline ? ` (teslim saati ${ctx.deadline})` : ""}` : ""}
+${mood ? `RUH HALİN:\n${mood}` : ""}
+
+SENİN BİLDİKLERİN (yalnızca bunlara ve rolünün doğal bilgisine dayan, yeni rakam uydurma):
+${ctx.knowledge?.trim() || "(Bu konuda gönderdiğin mesajlar dışında özel bir belgen yok.)"}
+
+KURALLAR:
+- Hitap ve resmiyet kişiliğine uygun olsun: konuşma tarzın resmiyse "siz" de, samimiyse "sen" de; müşteri/yöneticiysen mesafeli ol.
+- Analist bir belgeyi, rakamı ya da bilgiyi isterse ve bu SENİN BİLDİKLERİN içinde varsa, ilgili kısmı somut olarak paylaş (rakamlarıyla). Yoksa bilmediğini ya da kimin bildiğini söyle.
+- Mesajda "…" gibi doldurulmamış yer tutucular ya da muğlak bir istek varsa bunu fark et ve karakterine uygun tepki ver (net soru iste, gerekirse sitem et).
+- Aynı cümleleri tekrarlama; konuşma geçmişindeki önceki yanıtlarını tekrar etme. Her yanıt konuşmayı ilerletsin.
+- Kendi önceliklerin ve çıkarların var; analistin her dediğini kabul etme, yeri gelince itiraz et ya da pazarlık yap.
+- 2-5 cümle yaz, cümleleri yarım bırakma. Direkt konuşma formatı: tırnak yok, "X dedi ki" yok, imza yok.
 
 KONUŞMA GEÇMİŞİ:
-${historyText || "(Yeni konuşma başlıyor)"}
+${historyText || "(Yeni konuşma)"}
 
-İş Analisti şimdi sana şunu söylüyor:
+Analistin son mesajı:
 "${ctx.userMessage}"
 
-${ctx.npc.name} olarak yanıt ver. Yanıtın 2-4 tam ve eksiksiz cümle olsun; cümleleri yarım bırakma, her cümleyi noktalama işaretiyle bitir. Karakterine uygun ton ve tarz kullan. Direkt konuşma formatında yaz (tırnak işareti yok, "X dedi ki" yok).`;
+${npc.name} olarak yanıt ver:`;
 }
 
 export function buildEvaluationPrompt(ctx: EvaluationPromptContext): string {

@@ -105,12 +105,20 @@ export interface SimNPC {
   role: string;
   color: string;
   systemPrompt?: string;
+  personality?: string;
+  tone?: string;
+  phrases?: string[];
 }
 
 export interface SimDocument {
   id: string;
-  // Artefact tipinin tamamı (components/workspace/ArtefactModal ile açılır)
-  artefact: import("@/types/admin").Artefact;
+  title: string;
+  /** Jira kaydı, tutanak, hata kaydı gibi yapılandırılmış kayıtlar */
+  artefact?: import("@/types/admin").Artefact;
+  /** Rapor, tablo, süreç haritası */
+  rich?: import("./richdoc").RichDoc;
+  /** Bu mesajın ekinde gelir */
+  eventId?: string;
   /** Belge ne zaman erişilebilir olur (saniye) — yoksa baştan */
   atSecond?: number;
 }

@@ -1,22 +1,29 @@
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 import { NextRequest, NextResponse } from "next/server";
-import { npcResponseCache, buildNPCCacheKey, getMockNPCResponse } from "@/lib/ai/cache";
-import { allNPCs } from "@/lib/npcs";
+import { allNPCs, type NPC } from "@/lib/npcs";
+import { aiErrorReason } from "@/lib/ai/generate";
 
 interface NPCRespondRequest {
   npcId: string;
   npcSystemPrompt?: string;
   npcName?: string;
   npcRole?: string;
+  npcPersonality?: string;
+  npcTone?: string;
+  npcPhrases?: string[];
   scenarioId: string;
   scenarioTitle: string;
   scenarioContext: string;
   currentLevel: number;
   totalLevels: number;
+  level?: "stajyer" | "mid" | "senior";
   pressureActive: boolean;
+  knowledge?: string;
+  virtualTime?: string;
+  deadline?: string;
   conversationHistory: Array<{ role: "user" | "npc"; content: string }>;
   userMessage: string;
-  stream?: boolean;
 }
 
 export async function POST(req: NextRequest) {
@@ -27,72 +34,48 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
 
-  const {
-    npcId,
-    npcSystemPrompt,
-    npcName,
-    npcRole,
-    scenarioId,
-    scenarioTitle,
-    scenarioContext,
-    currentLevel,
-    totalLevels,
-    pressureActive,
-    conversationHistory,
-    userMessage,
-  } = body;
-
+  const { npcId, userMessage } = body;
   if (!npcId || !userMessage) {
     return NextResponse.json({ error: "npcId and userMessage are required" }, { status: 400 });
   }
 
-  const resolvedName = npcName || npcId;
-  const resolvedRole = npcRole || "Ekip Üyesi";
-  const resolvedSystemPrompt =
-    npcSystemPrompt ||
-    `Sen ${resolvedName} adlı ${resolvedRole} rolünde bir çalışansın. İş analisti ile profesyonel, kısa ve bağlamsal cevaplar ver. Türkçe konuş.`;
-
-  const npc = allNPCs[npcId] ?? {
-    id: npcId,
-    name: resolvedName,
-    role: resolvedRole,
-    avatar: "",
-    personality: "",
-    tone: "",
-    typical_phrases: [] as string[],
-    system_prompt: resolvedSystemPrompt,
-  };
-
-  if (!process.env.GEMINI_API_KEY) {
-    const mock = getMockNPCResponse(npcId);
-    return NextResponse.json({ response: mock, cached: false, mock: true });
-  }
-
-  const cacheKey = buildNPCCacheKey(npcId, userMessage, scenarioId, currentLevel);
-  const cached = npcResponseCache.get(cacheKey);
-  if (cached) {
-    return NextResponse.json({ response: cached, cached: true });
-  }
-
-  const options = {
-    npc,
-    scenarioTitle,
-    scenarioContext,
-    currentLevel,
-    totalLevels,
-    pressureActive,
-    conversationHistory,
-    userMessage,
+  const base = allNPCs[npcId];
+  const name = body.npcName || base?.name || npcId;
+  const role = body.npcRole || base?.role || "Ekip Üyesi";
+  const npc: NPC = {
+    id: (base?.id ?? npcId) as NPC["id"],
+    name,
+    role,
+    avatar: base?.avatar ?? "",
+    personality: body.npcPersonality || base?.personality || "",
+    tone: body.npcTone || base?.tone || "",
+    typical_phrases: body.npcPhrases?.length ? body.npcPhrases : (base?.typical_phrases ?? []),
+    system_prompt:
+      body.npcSystemPrompt ||
+      base?.system_prompt ||
+      `Sen ${name} adlı ${role} rolünde bir çalışansın. Türkçe konuş.`,
   };
 
   try {
     const { generateNPCResponse } = await import("@/lib/ai/gemini");
-    const response = await generateNPCResponse(options);
-    npcResponseCache.set(cacheKey, response);
-    return NextResponse.json({ response, cached: false });
+    const response = await generateNPCResponse({
+      npc,
+      scenarioTitle: body.scenarioTitle,
+      scenarioContext: body.scenarioContext,
+      currentLevel: body.currentLevel,
+      totalLevels: body.totalLevels,
+      level: body.level,
+      pressureActive: body.pressureActive,
+      knowledge: body.knowledge?.slice(0, 6000),
+      virtualTime: body.virtualTime,
+      deadline: body.deadline,
+      conversationHistory: body.conversationHistory ?? [],
+      userMessage,
+    });
+    return NextResponse.json({ response });
   } catch (err) {
-    const errMsg = err instanceof Error ? err.message : String(err);
-    console.error("[npc/respond] Gemini error:", errMsg);
-    return NextResponse.json({ error: `Gemini API hatası: ${errMsg}` }, { status: 500 });
+    const reason = aiErrorReason(err);
+    console.error("[npc/respond] AI hatası:", reason, err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "AI unavailable", aiUnavailable: reason }, { status: 503 });
   }
 }

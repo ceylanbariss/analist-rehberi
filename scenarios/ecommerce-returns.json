@@ -19,7 +19,7 @@
           "id": "er-s-email-1",
           "from": "ahmet-pm",
           "subject": "İade Süreci Yenileme — Başlayalım",
-          "body": "Merhaba,\n\nMüşteri hizmetleri müdürü dün beni kapattı. İade şikayetleri fırlıyor, ekip bunalıyor. Bu hafta senden mevcut süreçteki ana sorunu tespit etmeni ve çözüm önerisi getirmeni istiyorum.\n\nBugün Hakan Bey müşteri perspektifini yazıyor, Mert'te veriler var.\n\nAhmet",
+          "body": "Merhaba,\n\nMüşteri hizmetleri müdürü dün kapıma dayandı. İade şikayetleri fırlıyor, ekip bunalıyor. Bu hafta senden mevcut süreçteki ana sorunu tespit etmeni ve çözüm önerisi getirmeni istiyorum.\n\nBugün Hakan Bey müşteri perspektifini yazıyor, Mert'te veriler var.\n\nAhmet",
           "timestamp": "09:00",
           "type": "email"
         },
@@ -206,7 +206,7 @@
           "id": "er-sr-email-4",
           "from": "hakan-musteri",
           "subject": "Beklentilerimiz — Net Konuşalım",
-          "body": "Merhaba,\n\nAhmet Bey dedi ki bu projeyi siz yönetiyorsunuz. Beklentilerim:\n1. İade talebinden paraya 48 saat\n2. SMS ile anlık durum güncellemesi\n3. Evden kargo alımı seçeneği\n4. Tüm bunlar mobilde sorunsuz çalışsın\n\nBunlardan birini bile atlamazsanız imzaları koy, yapalım bitsin.\n\nHakan Yıldırım",
+          "body": "Merhaba,\n\nAhmet Bey dedi ki bu projeyi siz yönetiyorsunuz. Beklentilerim:\n1. İade talebinden paraya 48 saat\n2. SMS ile anlık durum güncellemesi\n3. Evden kargo alımı seçeneği\n4. Tüm bunlar mobilde sorunsuz çalışsın\n\nBunlardan birini bile atlamazsanız ben hazırım, imzalayalım ve başlayalım.\n\nHakan Yıldırım",
           "timestamp": "10:45",
           "type": "email"
         },

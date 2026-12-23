@@ -6,7 +6,7 @@ export const DEFAULT_BRD_SECTIONS: BRDSection[] = [
     id: "yonetici-ozeti",
     label: "Yönetici Özeti",
     placeholder:
-      "Problem, etkisi, önerin ve karar beklenen nokta — teknik olmayan bir okuyucu için 4-6 cümle.",
+      "Problem, etkisi, önerin ve karar beklenen nokta. Teknik olmayan bir okuyucu için 4-6 cümle.",
     required: true,
   },
   {
@@ -38,7 +38,7 @@ export const DEFAULT_BRD_SECTIONS: BRDSection[] = [
   {
     id: "riskler",
     label: "Risk Analizi",
-    placeholder: "Risk — olasılık — etki — azaltma aksiyonu.",
+    placeholder: "Risk, olasılığı, etkisi ve azaltma aksiyonu.",
     required: true,
   },
   {
@@ -149,4 +149,37 @@ export function defaultDeliverableTitle(level: LevelKey): string {
   if (level === "stajyer") return "Karar Senaryosu";
   if (level === "mid") return "Kısa Analiz Raporu";
   return "Business Requirements Document (BRD)";
+}
+
+const SECTION_HINTS: [RegExp, string][] = [
+  [
+    /özet/i,
+    "Problem, etkisi, önerin ve beklediğin karar. Teknik olmayan biri de anlasın, 4-6 cümle.",
+  ],
+  [/mevcut|problem/i, "Bugün ne oluyor, nerede tıkanıyor? Belgelerdeki rakamları kullan."],
+  [/paydaş/i, "Kim ne istiyor, istekler nerede çatışıyor, sen nasıl çözüyorsun?"],
+  [/risk/i, "Risk, olasılığı, etkisi ve önlemi."],
+  [/iletişim/i, "Kime, ne zaman, kim tarafından, hangi mesajla?"],
+  [/geçiş/i, "Adımlar, tarihleri ve bir sonraki adıma geçme şartı."],
+  [/öncelik/i, "Ölçütlerin, ağırlıkları ve bunlara göre sıralaman."],
+  [/kaynak/i, "İş, sahibi, süresi ve maliyeti."],
+  [/uzun vade|strateji/i, "30 gün, 90 gün ve 12 ay sonunda ne değişmiş olacak?"],
+  [/başarı|ölçüt|kpi/i, "Bugünkü değer, hedef ve ölçüm zamanı."],
+];
+
+/** Admin panelde yazılan bölüm başlıklarını doldurulacak bölümlere çevirir */
+export function sectionsFromTemplate(template?: string): BRDSection[] | null {
+  const lines = (template ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && l.length < 60);
+  if (lines.length < 3) return null;
+  return lines.map((label, idx) => ({
+    id: `s${idx + 1}`,
+    label,
+    placeholder:
+      SECTION_HINTS.find(([re]) => re.test(label))?.[1] ??
+      "Bu bölümü belgelerdeki verilere dayanarak yaz.",
+    required: idx < 5,
+  }));
 }

@@ -1,4 +1,5 @@
 import type { ScenarioExtras } from "./types";
+import library from "./docs/ecommerce";
 
 // ShopWave — İade süreci yenileme
 const ecommerce: ScenarioExtras = {
@@ -7,9 +8,18 @@ const ecommerce: ScenarioExtras = {
     ["Sepetim E-Ticaret A.Ş.", "ShopWave E-Ticaret A.Ş."],
     ["Sepetim", "ShopWave"],
   ],
+  library,
+  roles: {
+    "hakan-musteri": {
+      role: "Müşteri",
+      context:
+        "Bu senaryoda ShopWave'den alışveriş yapan bireysel bir müşterisin. İade sürecinde kötü bir deneyim yaşadın ve geri bildirim vermek için Ahmet Bey tarafından projeye davet edildin. Şirketin iç verilerini bilmezsin.",
+    },
+  },
   documents: [
     {
       id: "eco-doc-meeting",
+      title: "Müşteri Hizmetleri ile iade süreci atölyesi",
       artefact: {
         id: "eco-doc-meeting",
         type: "meeting",
@@ -48,6 +58,7 @@ const ecommerce: ScenarioExtras = {
     },
     {
       id: "eco-doc-bug",
+      title: "İade durumu müşteri hesabında güncellenmiyor",
       artefact: {
         id: "eco-doc-bug",
         type: "bug",

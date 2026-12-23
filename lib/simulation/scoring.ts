@@ -72,7 +72,7 @@ export function choiceImpact(
     if (opt) {
       addImpact(sum, opt.impact);
       decisions.push({
-        question: `Baskı anı — ${rt.pressure.subject}`,
+        question: `Baskı anı: ${rt.pressure.subject}`,
         chosen: opt.text,
         feedback: opt.feedback,
         best: !!opt.best,
@@ -194,11 +194,11 @@ export function gradeFor(overall: number): Grade {
 }
 
 export const GRADE_TEXT: Record<Grade, string> = {
-  A: "Mükemmel — kıdemli bir analist gibi davrandın.",
-  B: "Güçlü — birkaç noktayı cilalarsan çok iyi.",
-  C: "Yeterli — temel doğru, derinlik ve tutarlılık eksik.",
-  D: "Gelişmeli — önceliklendirme ve iletişimi tekrar çalış.",
-  F: "Başlangıç — senaryoyu tekrar oynayıp geri bildirimleri uygula.",
+  A: "Mükemmel: kıdemli bir analist gibi davrandın.",
+  B: "Güçlü: birkaç noktayı cilalarsan çok iyi.",
+  C: "Yeterli: temel doğru, derinlik ve tutarlılık eksik.",
+  D: "Gelişmeli: önceliklendirme ve iletişimi tekrar çalış.",
+  F: "Başlangıç: senaryoyu tekrar oynayıp geri bildirimleri uygula.",
 };
 
 export function wordCount(s: string): number {

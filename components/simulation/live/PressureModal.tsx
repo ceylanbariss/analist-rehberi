@@ -35,11 +35,11 @@ export function PressureModal({
         role="dialog"
         aria-modal="true"
         aria-label={pressure.subject}
-        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border-2 border-red-300 bg-background-warm shadow-2xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-md border-2 border-red-300 bg-background-warm shadow-2xl"
         style={{ animation: "pressureIn .35s ease-out" }}
       >
         <div className="flex items-center justify-between rounded-t-2xl bg-red-700 px-5 py-3 text-white">
-          <span className="text-xs font-bold uppercase tracking-[0.2em]">⚠ Baskı anı</span>
+          <span className="text-xs font-semibold">Baskı anı</span>
           <span
             className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${overdue ? "bg-white text-red-700" : "bg-white/20"}`}
           >
@@ -49,7 +49,7 @@ export function PressureModal({
         <div className="space-y-4 p-5">
           <div>
             <p className="text-xs font-semibold text-on-surface-variant">{senderName}</p>
-            <h3 className="font-serif text-lg font-semibold text-on-surface">{pressure.subject}</h3>
+            <h3 className="text-lg font-semibold text-on-surface">{pressure.subject}</h3>
           </div>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-on-surface">
             {pressure.body}
@@ -57,9 +57,7 @@ export function PressureModal({
 
           {pressure.options && pressure.options.length > 0 && (
             <div className="space-y-2">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-secondary">
-                Ne yaparsın?
-              </p>
+              <p className="text-xs font-semibold text-on-surface-variant">Ne yaparsın?</p>
               {pressure.options.map((o) => (
                 <button
                   key={o.id}
@@ -86,7 +84,7 @@ export function PressureModal({
 
           {pressure.allowFreeText && (
             <div>
-              <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-secondary">
+              <p className="mb-1.5 text-xs font-semibold text-on-surface-variant">
                 {senderName.split(" ")[0]}&apos;a yanıtın
               </p>
               <textarea

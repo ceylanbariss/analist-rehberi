@@ -35,6 +35,14 @@ import {
   saveDraft,
   saveResult,
 } from "@/lib/simulation/history";
+import {
+  coachStateText,
+  npcKnowledge,
+  personaFallbackReply,
+  ruleCoach,
+  type CoachInput,
+  type GeneratedDoc,
+} from "@/lib/simulation/companions";
 import type {
   ActionEntry,
   ActionType,
@@ -51,11 +59,26 @@ import { useSimClock, type Speed } from "./useSimClock";
 import { CHANNEL_META, PRIORITY_META, initials } from "./channels";
 import { TaskPanel } from "./TaskPanel";
 import { PressureModal } from "./PressureModal";
+import { DocViewer } from "./DocViewer";
+import { emptyTools, ToolsPanel, type ToolsState } from "./ToolsPanel";
+import { DOC_KIND_LABEL, type RichDoc } from "@/lib/simulation/richdoc";
+import type { DraftState } from "@/lib/simulation/history";
 
 interface ChatMessage {
   role: "user" | "npc";
   content: string;
 }
+
+const RECORD_LABEL: Record<Artefact["type"], string> = {
+  jira: "İş kaydı",
+  incident: "Olay kaydı",
+  meeting: "Toplantı tutanağı",
+  email: "E-posta",
+  uat: "Kabul testi sonucu",
+  requirement: "Gereksinim",
+  bug: "Hata kaydı",
+};
+const recordLabel = (a?: Artefact) => (a ? RECORD_LABEL[a.type] : "Kayıt");
 
 interface CoachMessage {
   id: string;
@@ -64,7 +87,7 @@ interface CoachMessage {
   isProactive?: boolean;
 }
 
-type CenterTab = "gorev" | "brief" | "dokumanlar" | "coach";
+type CenterTab = "gorev" | "brief" | "dokumanlar" | "araclar" | "coach";
 type MobileTab = "gelen" | "mesaj" | "gorev" | "coach";
 type Filter = "all" | Channel;
 
@@ -73,6 +96,18 @@ const PROACTIVE_DELAY = { stajyer: 45, mid: 90, senior: 0 } as const;
 const PRESSURE_ID = "__pressure__";
 
 const emptyAnswers: TaskAnswers = { choices: {}, report: "", sections: {} };
+
+function hasProgress(a: TaskAnswers, actions: ActionEntry[], tools: ToolsState): boolean {
+  return (
+    actions.length > 0 ||
+    Object.keys(a.choices).length > 0 ||
+    a.report.trim().length > 0 ||
+    Object.values(a.sections).some((v) => v.trim()) ||
+    tools.notes.trim().length > 0 ||
+    tools.items.length > 0 ||
+    Object.keys(tools.stakeholders).length > 0
+  );
+}
 
 export function Workspace({
   rt,
@@ -113,12 +148,16 @@ export function Workspace({
   const [activeArtefact, setActiveArtefact] = useState<Artefact | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [deadlineNotified, setDeadlineNotified] = useState(false);
-  const [draftOffer, setDraftOffer] = useState<{
-    savedAt: number;
-    simSec: number;
-    answers: TaskAnswers;
-  } | null>(null);
+  const [draftOffer, setDraftOffer] = useState<DraftState | null>(null);
+  const [tools, setTools] = useState<ToolsState>(emptyTools);
+  const [activeDoc, setActiveDoc] = useState<RichDoc | null>(null);
+  const [seenDocs, setSeenDocs] = useState<Set<string>>(new Set());
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
+  const [generatedDocs, setGeneratedDocs] = useState<Record<string, GeneratedDoc>>({});
+  const [docStatus, setDocStatus] = useState<Record<string, "loading" | "error">>({});
+  const [openDoc, setOpenDoc] = useState<GeneratedDoc | null>(null);
+  const [aiDown, setAiDown] = useState<string | null>(null);
+  const coachInputRef = useRef<CoachInput | null>(null);
 
   // ── Baskı anı ────────────────────────────────────────────────────────
   const [pressure, setPressure] = useState<PressureState>({
@@ -164,7 +203,7 @@ export function Workspace({
             atSecond: pressure.firedAtSec,
             npcId: rt.pressure.npcId,
             senderLabel: rt.pressure.senderLabel,
-            subject: `⚠ ${rt.pressure.subject}`,
+            subject: rt.pressure.subject,
             body: rt.pressure.body,
             priority: "urgent",
             requiresResponse: true,
@@ -185,6 +224,76 @@ export function Workspace({
   const visible = filter === "all" ? delivered : delivered.filter((e) => e.channel === filter);
   const unread = delivered.filter((e) => !readIds.has(e.id)).length;
   const active = activeId ? (allEvents.find((e) => e.id === activeId) ?? null) : null;
+
+  // İçeriği tanımlanmamış belge paylaşımları (Firestore senaryoları)
+  const docEvents = useMemo(
+    () =>
+      rt.source === "firestore"
+        ? delivered.filter(
+            (e) =>
+              e.channel === "document" &&
+              !e.id.endsWith("-notes") &&
+              !rt.documents.some((d) => d.eventId === e.id)
+          )
+        : [],
+    [delivered, rt.source, rt.documents]
+  );
+  const missingDocEvents = docEvents.filter((e) => !generatedDocs[e.id]);
+
+  const noteAiDown = useCallback((reason?: string) => {
+    setAiDown(
+      reason === "billing"
+        ? "Yapay zekâ servisinin kredisi bitmiş."
+        : reason === "quota"
+          ? "Yapay zekâ servisi şu an kota sınırında."
+          : "Yapay zekâ servisine şu an ulaşılamıyor."
+    );
+  }, []);
+
+  const fetchDoc = useCallback(
+    async (e: SimEvent) => {
+      setDocStatus((d) => ({ ...d, [e.id]: "loading" }));
+      try {
+        const res = await fetch("/api/document/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scenarioSlug: rt.scenarioId,
+            eventId: e.id,
+            subject: e.subject,
+            body: e.body,
+            senderName: e.npcId ? npcById[e.npcId]?.name : e.senderLabel,
+            senderRole: e.npcId ? npcById[e.npcId]?.role : undefined,
+            company: rt.company,
+            sector: rt.sector,
+            brief: rt.brief,
+          }),
+        });
+        const data = (await res.json()) as { doc?: GeneratedDoc; aiUnavailable?: string };
+        if (data.doc) {
+          const doc = data.doc;
+          setGeneratedDocs((g) => ({ ...g, [e.id]: doc }));
+          setDocStatus((d) => {
+            const n = { ...d };
+            delete n[e.id];
+            return n;
+          });
+        } else {
+          if (data.aiUnavailable) noteAiDown(data.aiUnavailable);
+          setDocStatus((d) => ({ ...d, [e.id]: "error" }));
+        }
+      } catch {
+        setDocStatus((d) => ({ ...d, [e.id]: "error" }));
+      }
+    },
+    [rt, npcById, noteAiDown]
+  );
+
+  useEffect(() => {
+    for (const e of docEvents) {
+      if (!generatedDocs[e.id] && !docStatus[e.id]) fetchDoc(e);
+    }
+  }, [docEvents, generatedDocs, docStatus, fetchDoc]);
 
   const log = useCallback(
     (type: ActionType, mailId: string, payload: Record<string, unknown>, label?: string) => {
@@ -219,13 +328,13 @@ export function Workspace({
         .reverse()
         .map((e) => ({
           virtualTime: virtualTimeAt(rt, e.atSecond),
-          label: `${CHANNEL_META[e.channel].label}: ${senderName(e)} — ${e.subject}`,
+          label: `${CHANNEL_META[e.channel].label}: ${senderName(e)}, ${e.subject}`,
         })),
     ]);
     if (!firstLoad && fresh[0].id !== PRESSURE_ID) {
       const e = fresh[0];
       setToast(
-        `Yeni ${CHANNEL_META[e.channel].label.toLowerCase()}: ${senderName(e)} — ${e.subject}`
+        `Yeni ${CHANNEL_META[e.channel].label.toLowerCase()}: ${senderName(e)}, ${e.subject}`
       );
     }
   }, [delivered, rt, senderName, simSec]);
@@ -292,7 +401,9 @@ export function Workspace({
     const d = loadDraft(rt.scenarioId, levelKey);
     const hasContent =
       d &&
-      (Object.keys(d.answers.choices).length > 0 ||
+      ((d.session?.actions.length ?? 0) > 0 ||
+        !!d.session?.tools.notes ||
+        Object.keys(d.answers.choices).length > 0 ||
         d.answers.report.trim().length > 0 ||
         Object.values(d.answers.sections).some((v) => v.trim()));
     if (d && hasContent) {
@@ -301,6 +412,20 @@ export function Workspace({
     }
   }, [rt.scenarioId, levelKey, setPaused]);
 
+  const sessionRef = useRef<DraftState["session"]>();
+  sessionRef.current = {
+    actions,
+    histories,
+    readIds: Array.from(readIds),
+    dynamicEvents,
+    pendingOutcomes,
+    meetingState,
+    activity,
+    pressure,
+    tools,
+    seenDocs: Array.from(seenDocs),
+    coachHakki: Number.isFinite(coachHakki) ? coachHakki : null,
+  };
   const answersRef = useRef(answers);
   answersRef.current = answers;
   const doSaveDraft = useCallback(
@@ -309,6 +434,7 @@ export function Workspace({
         savedAt: Date.now(),
         simSec: clockRef.current,
         answers: answersRef.current,
+        session: sessionRef.current,
       });
       if (ok) setLastSavedAt(Date.now());
       if (manual)
@@ -318,11 +444,13 @@ export function Workspace({
     },
     [rt, levelKey]
   );
+  // Yazdıkça, yanıtladıkça ve araçları kullandıkça kaydet
   useEffect(() => {
-    if (draftOffer) return;
-    const t = setTimeout(() => doSaveDraft(false), 4000);
+    if (draftOffer || submitting) return;
+    if (!hasProgress(answers, actions, tools)) return;
+    const t = setTimeout(() => doSaveDraft(false), 2500);
     return () => clearTimeout(t);
-  }, [answers, doSaveDraft, draftOffer]);
+  }, [answers, actions, tools, doSaveDraft, draftOffer, submitting]);
 
   // ── Coach ────────────────────────────────────────────────────────────
   const callCoach = useCallback(
@@ -347,32 +475,36 @@ export function Workspace({
             openMailSubject: ev?.subject,
             openMailBody: ev?.body,
             userReply: deliverableText(rt, answersRef.current).slice(0, 3000),
-            actionLog: actions,
-            elapsed: Math.round((Date.now() - startedAt.current) / 1000),
+            state: coachInputRef.current ? coachStateText(coachInputRef.current) : undefined,
             userQuestion: opts.question,
             isProactive: opts.isProactive,
           }),
         });
-        const data = (await res.json()) as { response?: string };
+        const data = (await res.json()) as { response?: string; aiUnavailable?: string };
+        if (!data.response && data.aiUnavailable) noteAiDown(data.aiUnavailable);
+        const local = coachInputRef.current ? ruleCoach(coachInputRef.current, opts.question) : "";
         setCoachMessages((prev) =>
           prev.map((m) =>
             m.id === id
               ? {
                   ...m,
-                  response: data.response || "Şu an yanıt veremiyorum, birazdan tekrar dene.",
+                  response: data.response || local || "Gelen kutundaki yanıtsız mesajlarla başla.",
                 }
               : m
           )
         );
       } catch {
+        const local = coachInputRef.current ? ruleCoach(coachInputRef.current, opts.question) : "";
         setCoachMessages((prev) =>
-          prev.map((m) => (m.id === id ? { ...m, response: "Bağlantı sorunu — tekrar dene." } : m))
+          prev.map((m) =>
+            m.id === id ? { ...m, response: local || "Bağlantı kurulamadı, tekrar dene." } : m
+          )
         );
       } finally {
         setCoachLoading(false);
       }
     },
-    [active, actions, levelKey, rt, senderName]
+    [active, levelKey, rt, senderName, noteAiDown]
   );
 
   useEffect(() => {
@@ -395,6 +527,33 @@ export function Workspace({
     callCoach({ isProactive: false, question, event: ev });
     if (window.innerWidth < 768) setMobileTab("coach");
     else if (window.innerWidth < 1280) setCenterTab("coach");
+  }
+
+  function openSimDoc(d: SimRuntime["documents"][number]) {
+    setSeenDocs((prev) => new Set(prev).add(d.id));
+    if (d.rich) setActiveDoc(d.rich);
+    else if (d.artefact) setActiveArtefact(d.artefact);
+    if (!seenDocs.has(d.id))
+      setActivity((prev) => [
+        ...prev,
+        {
+          virtualTime: virtualTimeAt(rt, clockRef.current),
+          label: `Belgeyi inceledin: ${d.title}`,
+        },
+      ]);
+    lastActivityRef.current = Date.now();
+  }
+
+  function insertToTask(text: string, sectionId?: string) {
+    if (!text.trim()) return;
+    const add = (cur: string) => (cur.trim() ? `${cur.trimEnd()}\n\n${text}` : text);
+    if (rt.task.kind === "short-report") setAnswers((a) => ({ ...a, report: add(a.report) }));
+    else if (rt.task.kind === "brd") {
+      const id = sectionId ?? rt.task.sections[0].id;
+      setAnswers((a) => ({ ...a, sections: { ...a.sections, [id]: add(a.sections[id] ?? "") } }));
+    }
+    setCenterTab("gorev");
+    setToast("Metin görevine eklendi");
   }
 
   // ── Mesaj aksiyonları ────────────────────────────────────────────────
@@ -434,6 +593,13 @@ export function Workspace({
           npcSystemPrompt: npc?.systemPrompt,
           npcName: npc?.name,
           npcRole: npc?.role,
+          npcPersonality: npc?.personality,
+          npcTone: npc?.tone,
+          npcPhrases: npc?.phrases,
+          level: levelKey,
+          knowledge: npcKnowledge(rt, ev.npcId, delivered, generatedDocs),
+          virtualTime: virtualTimeAt(rt, clockRef.current),
+          deadline: rt.deadline,
           scenarioId: rt.scenarioId,
           scenarioTitle: rt.title,
           scenarioContext: `${rt.brief}\nŞu anki sanal saat: ${virtualTimeAt(rt, clockRef.current)}. Teslim saati: ${rt.deadline}.`,
@@ -446,8 +612,23 @@ export function Workspace({
           userMessage: text,
         }),
       });
-      const data = (await res.json()) as { response?: string; error?: string };
-      const reply = data.response || "Tamam, not aldım. Gelişme olunca yaz.";
+      const data = (await res.json()) as { response?: string; aiUnavailable?: string };
+      let reply = data.response;
+      if (!reply) {
+        if (data.aiUnavailable) noteAiDown(data.aiUnavailable);
+        const own = delivered.filter((e) => e.npcId === ev.npcId);
+        reply = npc
+          ? personaFallbackReply({
+              npc,
+              level: levelKey,
+              userText: text,
+              turn: next.filter((m) => m.role === "user").length,
+              deadline: rt.deadline,
+              ownEvents: own,
+              doc: own.map((e) => generatedDocs[e.id]).find(Boolean) ?? null,
+            })
+          : "Mesajını aldım, birazdan dönerim.";
+      }
       setHistories((h) => ({
         ...h,
         [ev.id]: [...(h[ev.id] ?? next), { role: "npc", content: reply }],
@@ -463,7 +644,10 @@ export function Workspace({
     const first = senderName(ev).split(" ")[0];
     setInputs((i) => ({
       ...i,
-      [ev.id]: `Merhaba ${first}, konuyu netleştirmek için şu bilgilere ihtiyacım var: 1) … 2) … Bugün ${rt.deadline}'dan önce dönebilir misin?`,
+      [ev.id]:
+        ev.channel === "document"
+          ? `Merhaba ${first}, paylaştığın belgenin tamamını görebilir miyim? Özellikle dönem bazlı ana metrikler, hedefe göre sapmalar ve bölge/ekip kırılımı işime yarar. ${rt.deadline}'dan önce dönebilir misin?`
+          : `Merhaba ${first}, "${ev.subject}" konusunda netleştirmem gerekenler: mevcut durumun verisi, senin önceliğin/beklentin ve son tarih. ${rt.deadline}'dan önce dönebilir misin?`,
     }));
   }
 
@@ -528,7 +712,7 @@ export function Workspace({
       "create_task",
       taskFor,
       { title: taskTitle.trim(), description: taskDesc.trim(), assignee: taskAssignee },
-      `Görev oluşturdun: ${taskTitle.trim()} → ${taskAssignee}`
+      `Görev oluşturdun: ${taskTitle.trim()}, ${taskAssignee}`
     );
     setTaskFor(null);
     setToast(`Görev oluşturuldu: ${taskTitle.trim()}`);
@@ -594,23 +778,41 @@ export function Workspace({
   );
   const nextStep = useMemo(() => {
     if (pressure.firedAtSec !== null && pressure.respondedAtSec === null)
-      return "⚠ Baskı anına yanıt ver";
+      return "Baskı anına yanıt ver";
     const pendingMeeting = delivered.find((e) => e.channel === "meeting" && !meetingState[e.id]);
     if (pendingMeeting)
       return `◷ Toplantı davetini yanıtla: ${pendingMeeting.meeting?.topic ?? pendingMeeting.subject}`;
     const unreadImportant = delivered.find(
       (e) => !readIds.has(e.id) && (e.priority === "urgent" || e.priority === "high")
     );
-    if (unreadImportant) return `✉ Önemli mesajı oku: ${senderName(unreadImportant)}`;
+    if (unreadImportant) return `Önemli mesajı oku: ${senderName(unreadImportant)}`;
     const needsReply = delivered.find(
       (e) => e.requiresResponse && e.npcId && !handledIds.has(e.id)
     );
-    if (needsReply)
-      return `↩ Yanıt bekleyen mesaj: ${senderName(needsReply)} — ${needsReply.subject}`;
+    if (needsReply) return `Yanıt bekleyen mesaj: ${senderName(needsReply)}, ${needsReply.subject}`;
     const pct = taskCompletion(rt, answers);
-    if (pct < 100) return `✎ ${rt.deliverableTitle} — %${pct} tamamlandı`;
-    return "✓ Hazırsın — teslim edebilirsin";
+    if (pct < 100) return `${rt.deliverableTitle}, %${pct} tamamlandı`;
+    return "Hazırsın, teslim edebilirsin";
   }, [pressure, delivered, meetingState, readIds, handledIds, rt, answers, senderName]);
+
+  coachInputRef.current = {
+    rt,
+    level: levelKey,
+    virtualTime: vNow,
+    delivered,
+    readIds,
+    handledIds,
+    meetingAnswered: new Set(Object.keys(meetingState)),
+    answers,
+    taskPct: taskCompletion(rt, answers),
+    pressurePending: pressure.firedAtSec !== null && pressure.respondedAtSec === null,
+    docTitles: [
+      ...rt.documents.filter((d) => (d.atSecond ?? 0) <= simSec).map((d) => d.title),
+      ...Object.values(generatedDocs).map((d) => d.title),
+    ],
+    missingDocEvents,
+    senderName,
+  };
 
   // ── Teslim ───────────────────────────────────────────────────────────
   async function submit() {
@@ -839,8 +1041,8 @@ export function Workspace({
   const InboxList = (
     <>
       <div className="flex items-center justify-between border-b border-border-soft bg-white/40 px-4 py-3">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Gelen Kutusu</h2>
-        <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-white">
+        <h2 className="text-xs font-semibold text-primary">Gelen Kutusu</h2>
+        <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">
           {unread} yeni
         </span>
       </div>
@@ -852,7 +1054,7 @@ export function Workspace({
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-semibold transition-colors ${
+              className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                 filter === f.id ? "bg-primary text-white" : "text-on-surface-variant hover:bg-white"
               }`}
             >
@@ -863,7 +1065,7 @@ export function Workspace({
       </div>
       <div className="flex-1 overflow-y-auto">
         {visible.length === 0 && (
-          <p className="p-6 text-center text-xs italic text-on-surface-variant">
+          <p className="p-6 text-center text-xs text-on-surface-variant">
             Bu kanalda henüz mesaj yok.
           </p>
         )}
@@ -889,7 +1091,7 @@ export function Workspace({
               )}
               <div className="mb-1 flex items-center gap-2.5 pl-1">
                 <span
-                  className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
+                  className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
                   style={{ background: e.npcId ? color : "#9A8F7E" }}
                 >
                   {e.npcId ? initials(name) : meta.icon}
@@ -900,11 +1102,11 @@ export function Workspace({
                   >
                     {name}
                   </p>
-                  <p className="text-[10px] text-on-surface-variant">
+                  <p className="text-[11px] text-on-surface-variant">
                     {virtualTimeAt(rt, e.atSecond)}
                   </p>
                 </div>
-                <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${meta.tone}`}>
+                <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${meta.tone}`}>
                   {meta.label}
                 </span>
               </div>
@@ -912,11 +1114,11 @@ export function Workspace({
               <div className="mt-0.5 flex items-center gap-2 pl-1">
                 <p className="line-clamp-1 flex-1 text-[11px] text-on-surface-variant">{e.body}</p>
                 {e.priority && (e.priority === "urgent" || e.priority === "high") && (
-                  <span className={`text-[9px] font-bold ${PRIORITY_META[e.priority].tone}`}>
+                  <span className={`text-[11px] font-bold ${PRIORITY_META[e.priority].tone}`}>
                     {PRIORITY_META[e.priority].label}
                   </span>
                 )}
-                {handled && <span className="text-[10px] text-primary">✓</span>}
+                {handled && <span className="text-[11px] text-primary">✓</span>}
               </div>
             </button>
           );
@@ -936,23 +1138,23 @@ export function Workspace({
         </button>
         <div className="mb-1 flex items-center gap-2">
           <span
-            className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${CHANNEL_META[active.channel].tone}`}
+            className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${CHANNEL_META[active.channel].tone}`}
           >
             {CHANNEL_META[active.channel].label}
           </span>
           {active.priority && (
-            <span className={`text-[10px] font-bold ${PRIORITY_META[active.priority].tone}`}>
+            <span className={`text-[11px] font-bold ${PRIORITY_META[active.priority].tone}`}>
               {PRIORITY_META[active.priority].label} öncelik
             </span>
           )}
-          <span className="ml-auto text-[10px] text-on-surface-variant">
+          <span className="ml-auto text-[11px] text-on-surface-variant">
             {virtualTimeAt(rt, active.atSecond)}
           </span>
         </div>
-        <h3 className="font-serif text-base font-semibold text-on-surface">{active.subject}</h3>
+        <h3 className="text-base font-semibold text-on-surface">{active.subject}</h3>
         <p className="text-xs text-on-surface-variant">
           {senderName(active)}
-          {active.npcId && npcById[active.npcId]?.role ? ` · ${npcById[active.npcId].role}` : ""}
+          {active.npcId && npcById[active.npcId]?.role ? `, ${npcById[active.npcId].role}` : ""}
         </p>
       </div>
 
@@ -976,14 +1178,63 @@ export function Workspace({
             </div>
           ))
         )}
+        {rt.documents
+          .filter((d) => d.eventId === active.id)
+          .map((d) => (
+            <button
+              key={d.id}
+              onClick={() => openSimDoc(d)}
+              className="flex w-full items-center gap-3 border border-border-soft bg-white p-3 text-left hover:border-primary"
+            >
+              <span
+                aria-hidden
+                className="h-10 w-8 shrink-0 border border-border-soft bg-[#FFF3C4]"
+              />
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{d.title}</span>
+                <span className="text-xs text-on-surface-variant">
+                  Ekli belge, açmak için tıkla
+                </span>
+              </span>
+            </button>
+          ))}
+        {active.channel === "document" && docEvents.some((e) => e.id === active.id) && (
+          <div className="rounded-md border border-border-soft bg-white p-4">
+            {generatedDocs[active.id] ? (
+              <button
+                onClick={() => setOpenDoc(generatedDocs[active.id])}
+                className="w-full text-left"
+              >
+                <p className="text-xs font-semibold text-on-surface-variant">Ek belge</p>
+                <p className="mt-1 text-sm font-semibold text-on-surface">
+                  ▤ {generatedDocs[active.id].title}
+                </p>
+                <p className="mt-1 line-clamp-3 text-xs text-on-surface-variant">
+                  {generatedDocs[active.id].content.replace(/##\s*/g, "").slice(0, 260)}
+                </p>
+                <p className="mt-2 text-xs font-semibold text-primary">Belgeyi aç</p>
+              </button>
+            ) : docStatus[active.id] === "error" ? (
+              <div className="text-xs text-on-surface-variant">
+                Ek belge şu an yüklenemedi.{" "}
+                <button onClick={() => fetchDoc(active)} className="font-semibold text-primary">
+                  Tekrar dene
+                </button>
+              </div>
+            ) : (
+              <p className="text-xs text-on-surface-variant">Ek belge yükleniyor…</p>
+            )}
+          </div>
+        )}
+
         {replyingId === active.id && (
-          <p className="text-xs italic text-on-surface-variant">
+          <p className="text-xs text-on-surface-variant">
             {senderName(active).split(" ")[0]} yazıyor…
           </p>
         )}
 
         {active.channel === "meeting" && (
-          <div className="rounded-xl border border-[#0B6E99]/30 bg-[#0B6E99]/5 p-4">
+          <div className="rounded-md border border-[#0B6E99]/30 bg-[#0B6E99]/5 p-4">
             <p className="text-xs font-bold text-[#0B6E99]">◷ {active.meeting?.topic}</p>
             {active.meeting?.time && (
               <p className="text-xs text-on-surface-variant">
@@ -1069,7 +1320,7 @@ export function Workspace({
                 key={b.label}
                 onClick={b.fn}
                 disabled={b.disabled}
-                className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-2.5 py-1 text-[10px] font-semibold text-primary hover:bg-primary/5 disabled:opacity-40"
+                className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/5 disabled:opacity-40"
               >
                 {b.label}
               </button>
@@ -1095,7 +1346,7 @@ export function Workspace({
               disabled={replyingId !== null || !(inputs[active.id] ?? "").trim()}
               className="rounded-lg bg-primary px-3 text-xs font-bold text-white hover:bg-primary-light disabled:opacity-40"
             >
-              →
+              Gönder
             </button>
           </div>
         </div>
@@ -1103,17 +1354,11 @@ export function Workspace({
     </div>
   ) : (
     <div id="guide-mail-content" className="flex h-full flex-col overflow-y-auto p-6">
-      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">
-        {rt.company}
-      </p>
-      <p className="mb-5 font-serif text-base italic leading-relaxed text-on-surface-variant">
-        {rt.brief}
-      </p>
+      <p className="mb-2 text-xs font-semibold text-on-surface-variant">{rt.company}</p>
+      <p className="mb-5 text-base leading-relaxed text-on-surface-variant">{rt.brief}</p>
       {rt.objectives.length > 0 && (
         <div className="mb-5 rounded-r-lg border-l-4 border-primary bg-background-warm p-4">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-secondary">
-            Hedefler
-          </p>
+          <p className="mb-2 text-xs font-semibold text-on-surface-variant">Hedefler</p>
           <ul className="space-y-1.5">
             {rt.objectives.map((o, i) => (
               <li key={i} className="flex gap-2 text-sm text-on-surface-variant">
@@ -1135,14 +1380,14 @@ export function Workspace({
   const CoachPanel = (
     <div id="guide-coach" className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-border-soft bg-white/40 px-4 py-3">
-        <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Coach</h2>
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
+        <h2 className="text-xs font-semibold text-primary">Coach</h2>
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
           {coachHakki === Infinity ? "∞ hak" : `${coachHakki} hak`}
         </span>
       </div>
       <div className="flex-1 space-y-2.5 overflow-y-auto p-4">
         {coachMessages.length === 0 && (
-          <p className="text-xs italic text-on-surface-variant">
+          <p className="text-xs text-on-surface-variant">
             {levelKey === "senior"
               ? "Hazırsın. Gerektiğinde sor."
               : "Bir mesajda “Coach'a Sor”u kullan ya da aşağıya yaz."}
@@ -1156,9 +1401,9 @@ export function Workspace({
             }`}
           >
             {m.isProactive ? (
-              <p className="mb-1 text-[10px] font-bold text-amber-700">✦ Coach önerisi</p>
+              <p className="mb-1 text-[11px] font-bold text-amber-700">✦ Coach önerisi</p>
             ) : m.question ? (
-              <p className="mb-1 text-[10px] font-bold text-primary">
+              <p className="mb-1 text-[11px] font-bold text-primary">
                 Sen: {m.question.slice(0, 80)}
               </p>
             ) : null}
@@ -1166,16 +1411,14 @@ export function Workspace({
           </div>
         ))}
         <div className="pt-2">
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-on-surface-variant">
-            Günün akışı
-          </p>
+          <p className="mb-2 text-xs font-semibold text-on-surface-variant">Günün akışı</p>
           <ol className="space-y-1">
             {activity
               .slice(-12)
               .reverse()
               .map((a, i) => (
                 <li key={i} className="flex gap-2 text-[11px] text-on-surface-variant">
-                  <span className="font-mono text-primary">{a.virtualTime}</span>
+                  <span className="tabular-nums text-primary">{a.virtualTime}</span>
                   <span className="line-clamp-2">{a.label}</span>
                 </li>
               ))}
@@ -1205,7 +1448,7 @@ export function Workspace({
             disabled={coachLoading || !coachInput.trim()}
             className="rounded-lg bg-primary px-2.5 text-xs font-bold text-white disabled:opacity-40"
           >
-            →
+            Gönder
           </button>
         </div>
       )}
@@ -1214,10 +1457,41 @@ export function Workspace({
 
   const DocsList = (
     <div className="space-y-3">
-      <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary">
-        Mevcut belgeler
-      </p>
-      {docs.length === 0 ? (
+      <p className="text-xs font-semibold text-on-surface-variant">Mevcut belgeler</p>
+      {docEvents.map((e) =>
+        generatedDocs[e.id] ? (
+          <button
+            key={e.id}
+            onClick={() => setOpenDoc(generatedDocs[e.id])}
+            className="flex w-full items-center gap-3 rounded-lg border border-border-soft bg-white p-4 text-left hover:border-primary/30"
+          >
+            <span className="text-lg">▤</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-on-surface">
+                {generatedDocs[e.id].title}
+              </span>
+              <span className="text-xs text-on-surface-variant">{senderName(e)} gönderdi</span>
+            </span>
+            <span className="text-on-surface-variant">›</span>
+          </button>
+        ) : (
+          <div
+            key={e.id}
+            className="flex items-center gap-3 rounded-lg border border-dashed border-border-soft bg-white/60 p-4 text-sm text-on-surface-variant"
+          >
+            <span className="text-lg">▤</span>
+            <span className="flex-1 truncate">{e.subject}</span>
+            {docStatus[e.id] === "error" ? (
+              <button onClick={() => fetchDoc(e)} className="text-xs font-semibold text-primary">
+                Tekrar dene
+              </button>
+            ) : (
+              <span className="text-xs">yükleniyor…</span>
+            )}
+          </div>
+        )
+      )}
+      {docs.length === 0 && docEvents.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border-soft py-8 text-center text-sm text-on-surface-variant">
           Bu seviye için belge yok.
         </p>
@@ -1225,19 +1499,23 @@ export function Workspace({
         docs.map((d) => (
           <button
             key={d.id}
-            onClick={() => setActiveArtefact(d.artefact)}
-            className="flex w-full items-center gap-3 rounded-lg border border-border-soft bg-white p-4 text-left hover:border-primary/30"
+            data-doc={d.id}
+            onClick={() => openSimDoc(d)}
+            className="flex w-full items-center gap-3 border border-border-soft bg-white p-4 text-left hover:border-primary"
           >
-            <span className="text-lg">▤</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-on-surface">
-                {d.artefact.title}
-              </span>
-              <span className="text-[10px] uppercase tracking-wide text-on-surface-variant">
-                {d.artefact.type}
+              <span className="block text-sm font-semibold text-on-surface">{d.title}</span>
+              <span className="text-xs text-on-surface-variant">
+                {d.rich
+                  ? `${DOC_KIND_LABEL[d.rich.kind]}, ${d.rich.owner}`
+                  : recordLabel(d.artefact)}
               </span>
             </span>
-            <span className="text-on-surface-variant">›</span>
+            {!seenDocs.has(d.id) && (
+              <span className="shrink-0 bg-[#FFE27A] px-2 py-0.5 text-xs font-medium text-[#3B2F04]">
+                Yeni
+              </span>
+            )}
           </button>
         ))
       )}
@@ -1247,30 +1525,21 @@ export function Workspace({
   // ── Render ───────────────────────────────────────────────────────────
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background-warm font-sans text-on-surface">
-      <OnboardingTour
-        scenarioId={rt.scenarioId}
-        levelId={levelId}
-        brief={rt.brief}
-        objective={rt.objectives.join("\n")}
-        level={levelKey}
-      />
+      <OnboardingTour levelId={levelId} level={levelKey} />
 
       {/* ÜST BAR */}
       <header className="z-20 flex flex-shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border-soft bg-background-warm px-3 py-2 md:h-16 md:flex-nowrap md:px-5 md:py-0">
-        <Link
-          href="/"
-          className="hidden font-serif text-lg font-semibold italic text-primary lg:block"
-        >
+        <Link href="/" className="hidden text-lg font-semibold text-primary lg:block">
           Analist Rehberi
         </Link>
         <div id="guide-timer" className="flex items-center gap-3">
           <div className="text-center leading-none">
             <p
-              className={`font-mono text-2xl font-bold tabular-nums ${overtime ? "text-red-700" : "text-primary"}`}
+              className={`text-2xl font-bold tabular-nums ${overtime ? "text-red-700" : "text-primary"}`}
             >
               {vNow}
             </p>
-            <p className="mt-0.5 text-[9px] font-semibold uppercase tracking-widest text-on-surface-variant">
+            <p className="mt-0.5 text-xs font-semibold text-on-surface-variant">
               Teslim {rt.deadline}
             </p>
           </div>
@@ -1286,7 +1555,7 @@ export function Workspace({
               <button
                 key={s}
                 onClick={() => setSpeed(s)}
-                className={`h-7 rounded-full px-2 text-[10px] font-bold ${speed === s ? "bg-primary text-white" : "text-on-surface-variant hover:bg-primary/10"}`}
+                className={`h-7 rounded-full px-2 text-[11px] font-bold ${speed === s ? "bg-primary text-white" : "text-on-surface-variant hover:bg-primary/10"}`}
               >
                 {s}x
               </button>
@@ -1295,7 +1564,7 @@ export function Workspace({
               onClick={() => nextEventSec !== null && jumpTo(nextEventSec)}
               disabled={nextEventSec === null}
               title="Sıradaki olaya atla"
-              className="h-7 rounded-full px-2 text-[10px] font-bold text-on-surface-variant hover:bg-primary/10 disabled:opacity-30"
+              className="h-7 rounded-full px-2 text-[11px] font-bold text-on-surface-variant hover:bg-primary/10 disabled:opacity-30"
             >
               ⏭
             </button>
@@ -1303,10 +1572,10 @@ export function Workspace({
         </div>
 
         <div className="order-last w-full md:order-none md:max-w-md md:flex-1">
-          <div className="mb-1 flex justify-between text-[10px] font-semibold uppercase tracking-widest text-on-surface-variant">
+          <div className="mb-1 flex justify-between text-xs font-semibold text-on-surface-variant">
             <span>
               Mesai %{dayPct}
-              {overtime ? " · mesai bitti" : ` · ${Math.max(0, remainingVirtual)} dk kaldı`}
+              {overtime ? ", mesai bitti" : `, ${Math.max(0, remainingVirtual)} dk kaldı`}
             </span>
             <span>Görev %{taskPct}</span>
           </div>
@@ -1323,7 +1592,7 @@ export function Workspace({
         </div>
 
         <div className="ml-auto flex items-center gap-2">
-          <span className="hidden rounded-full border border-primary/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-primary sm:inline">
+          <span className="hidden rounded-full border border-primary/20 px-2.5 py-1 text-xs font-semibold text-primary sm:inline">
             {levelLabel}
           </span>
           <button
@@ -1335,13 +1604,28 @@ export function Workspace({
           </button>
           <Link
             href={`/simulasyon/${rt.scenarioId}/${levelId}`}
-            className="text-xs font-semibold uppercase tracking-widest text-on-surface-variant hover:text-primary"
+            className="text-xs font-semibold text-on-surface-variant hover:text-primary"
           >
             Çık
           </Link>
         </div>
       </header>
 
+      {aiDown && (
+        <div className="flex flex-shrink-0 items-center justify-center gap-3 bg-secondary/10 px-4 py-1.5 text-center text-xs font-semibold text-secondary">
+          <span>
+            {aiDown} Paydaşlar ve coach şu an sınırlı (kural tabanlı) yanıt veriyor; değerlendirme
+            de kural tabanlı yapılır.
+          </span>
+          <button
+            onClick={() => setAiDown(null)}
+            className="opacity-70 hover:opacity-100"
+            aria-label="Kapat"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       {(paused || clock.hidden) && !draftOffer && (
         <div className="flex-shrink-0 bg-amber-50 px-4 py-1.5 text-center text-xs font-semibold text-amber-800">
           Saat durdu{clock.hidden ? " (sekme arka planda)" : ""}. Devam etmek için ▶&apos;e bas.
@@ -1394,18 +1678,25 @@ export function Workspace({
         >
           <div className="flex-shrink-0 border-b border-border-soft bg-white/40 px-5 py-2.5">
             <p className="truncate text-xs text-on-surface-variant">
-              <span className="mr-2 rounded bg-primary/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-primary">
+              <span className="mr-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-semibold text-primary">
                 Sıradaki adım
               </span>
               {nextStep}
             </p>
           </div>
-          <div className="flex flex-shrink-0 gap-5 border-b border-border-soft bg-white/30 px-5">
+          <div
+            id="guide-task-tabs"
+            className="flex flex-shrink-0 gap-5 overflow-x-auto border-b border-border-soft bg-white/30 px-5"
+          >
             {(
               [
                 ["gorev", "Görev"],
                 ["brief", "Brief"],
-                ["dokumanlar", `Dokümanlar${docs.length ? ` (${docs.length})` : ""}`],
+                [
+                  "dokumanlar",
+                  `Dokümanlar${docs.length + docEvents.length ? ` (${docs.length + docEvents.length})` : ""}`,
+                ],
+                ["araclar", "Araçlar"],
                 ["coach", "Coach"],
               ] as [CenterTab, string][]
             ).map(([id, label]) => (
@@ -1450,12 +1741,10 @@ export function Workspace({
               )}
               {centerTab === "brief" && (
                 <div className="space-y-4">
-                  <p className="font-serif text-base italic leading-relaxed text-on-surface-variant">
-                    {rt.brief}
-                  </p>
+                  <p className="text-base leading-relaxed text-on-surface-variant">{rt.brief}</p>
                   {rt.evaluationCriteria.length > 0 && (
                     <div className="rounded-r-lg border-l-4 border-primary bg-background-tint p-4">
-                      <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-secondary">
+                      <p className="mb-2 text-xs font-semibold text-on-surface-variant">
                         Nasıl değerlendirileceksin
                       </p>
                       <ul className="list-disc space-y-1 pl-4 text-sm text-on-surface-variant">
@@ -1468,17 +1757,29 @@ export function Workspace({
                 </div>
               )}
               {centerTab === "dokumanlar" && DocsList}
+              {centerTab === "araclar" && (
+                <ToolsPanel
+                  state={tools}
+                  onChange={(t) => {
+                    setTools(t);
+                    lastActivityRef.current = Date.now();
+                  }}
+                  npcs={rt.npcs}
+                  task={rt.task}
+                  onInsert={insertToTask}
+                />
+              )}
               {centerTab === "coach" && (
-                <div className="h-[60vh] rounded-xl border border-border-soft bg-background-tint">
+                <div className="h-[60vh] rounded-md border border-border-soft bg-background-tint">
                   {CoachPanel}
                 </div>
               )}
             </div>
           </div>
           <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md md:px-7">
-            <span className="text-[11px] italic text-on-surface-variant">
+            <span className="text-[11px] text-on-surface-variant">
               {lastSavedAt
-                ? `Taslak otomatik kaydedildi · ${new Date(lastSavedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
+                ? `Taslak otomatik kaydedildi, ${new Date(lastSavedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
                 : "Taslak otomatik kaydedilir"}
             </span>
             <div className="flex gap-2">
@@ -1493,7 +1794,7 @@ export function Workspace({
                 disabled={submitting}
                 className="whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white shadow-md shadow-primary/20 hover:bg-primary-light disabled:opacity-50 md:px-5 md:text-sm"
               >
-                {submitting ? "Değerlendiriliyor…" : "Teslim Et →"}
+                {submitting ? "Değerlendiriliyor…" : "Teslim et"}
               </button>
             </div>
           </div>
@@ -1509,10 +1810,8 @@ export function Workspace({
       {/* TASLAK GERİ YÜKLEME */}
       {draftOffer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-background-warm p-6 shadow-2xl">
-            <h3 className="mb-2 font-serif text-lg font-semibold italic text-primary">
-              Kaydedilmiş taslağın var
-            </h3>
+          <div className="w-full max-w-sm rounded-md bg-background-warm p-6 shadow-2xl">
+            <h3 className="mb-2 text-lg font-semibold text-primary">Kaydedilmiş taslağın var</h3>
             <p className="mb-5 text-sm text-on-surface-variant">
               {new Date(draftOffer.savedAt).toLocaleString("tr-TR", {
                 day: "numeric",
@@ -1527,6 +1826,25 @@ export function Workspace({
               <button
                 onClick={() => {
                   setAnswers(draftOffer.answers);
+                  const ses = draftOffer.session;
+                  if (ses) {
+                    // Zaten gelmiş mesajlar için tekrar bildirim çıkmasın
+                    [...rt.events, ...ses.dynamicEvents]
+                      .filter((e) => e.atSecond <= draftOffer.simSec)
+                      .forEach((e) => seenRef.current.add(e.id));
+                    if (ses.pressure.firedAtSec !== null) seenRef.current.add(PRESSURE_ID);
+                    setActions(ses.actions);
+                    setHistories(ses.histories);
+                    setReadIds(new Set(ses.readIds));
+                    setDynamicEvents(ses.dynamicEvents);
+                    setPendingOutcomes(ses.pendingOutcomes);
+                    setMeetingState(ses.meetingState);
+                    setActivity(ses.activity);
+                    setPressure(ses.pressure);
+                    setTools(ses.tools);
+                    setSeenDocs(new Set(ses.seenDocs));
+                    setCoachHakki(ses.coachHakki ?? COACH_HAKS[levelKey]);
+                  }
                   setSimSec(draftOffer.simSec);
                   setDraftOffer(null);
                   setPaused(false);
@@ -1567,9 +1885,9 @@ export function Workspace({
 
       {/* ESKALE */}
       <Dialog open={escaleFor !== null} onOpenChange={(o) => !o && setEscaleFor(null)}>
-        <DialogContent className="max-w-sm rounded-xl border-border-soft bg-background-warm">
+        <DialogContent className="max-w-sm rounded-md border-border-soft bg-background-warm">
           <DialogHeader>
-            <DialogTitle className="font-serif text-lg italic text-primary">Eskale Et</DialogTitle>
+            <DialogTitle className="text-lg text-primary">Eskale Et</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <select
@@ -1582,7 +1900,7 @@ export function Workspace({
                 .filter((n) => n.id !== allEvents.find((e) => e.id === escaleFor)?.npcId)
                 .map((n) => (
                   <option key={n.id} value={n.name}>
-                    {n.name} — {n.role}
+                    {n.name}, {n.role}
                   </option>
                 ))}
             </select>
@@ -1606,11 +1924,9 @@ export function Workspace({
 
       {/* GÖREV */}
       <Dialog open={taskFor !== null} onOpenChange={(o) => !o && setTaskFor(null)}>
-        <DialogContent className="max-w-sm rounded-xl border-border-soft bg-background-warm">
+        <DialogContent className="max-w-sm rounded-md border-border-soft bg-background-warm">
           <DialogHeader>
-            <DialogTitle className="font-serif text-lg italic text-primary">
-              Görev Oluştur
-            </DialogTitle>
+            <DialogTitle className="text-lg text-primary">Görev Oluştur</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <input
@@ -1634,7 +1950,7 @@ export function Workspace({
               <option value="">Atanan</option>
               {rt.npcs.map((n) => (
                 <option key={n.id} value={n.name}>
-                  {n.name} — {n.role}
+                  {n.name}, {n.role}
                 </option>
               ))}
             </select>
@@ -1649,7 +1965,37 @@ export function Workspace({
         </DialogContent>
       </Dialog>
 
+      <DocViewer doc={activeDoc} onClose={() => setActiveDoc(null)} />
+
       <ArtefactModal artefact={activeArtefact} onClose={() => setActiveArtefact(null)} />
+
+      <Dialog open={openDoc !== null} onOpenChange={(o) => !o && setOpenDoc(null)}>
+        <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto rounded-md border-border-soft bg-background-warm">
+          <DialogHeader>
+            <DialogTitle className="text-lg text-primary">{openDoc?.title}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-1 text-sm leading-relaxed text-on-surface">
+            {openDoc?.content.split("\n").map((line, i) =>
+              line.startsWith("## ") ? (
+                <h4 key={i} className="pt-3 text-base font-semibold text-primary">
+                  {line.slice(3)}
+                </h4>
+              ) : line.includes(" | ") ? (
+                <div
+                  key={i}
+                  className="grid auto-cols-fr grid-flow-col gap-2 border-b border-border-soft py-1 text-xs tabular-nums"
+                >
+                  {line.split(" | ").map((c, j) => (
+                    <span key={j}>{c.replace(/^\|\s*|\s*\|$/g, "")}</span>
+                  ))}
+                </div>
+              ) : line.trim() ? (
+                <p key={i}>{line}</p>
+              ) : null
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {toast && (
         <div className="fixed bottom-20 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 truncate rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg">
@@ -1659,9 +2005,7 @@ export function Workspace({
       {submitting && (
         <div className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-background-warm/90">
           <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-          <p className="font-serif text-lg italic text-on-surface-variant">
-            Günün değerlendiriliyor…
-          </p>
+          <p className="text-lg text-on-surface-variant">Günün değerlendiriliyor…</p>
           <p className="mt-1 text-xs text-on-surface-variant">
             Teslim: {fromMinutes(virtualMinuteAt(rt, simSec))}
           </p>

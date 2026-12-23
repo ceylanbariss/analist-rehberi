@@ -182,7 +182,7 @@
           "id": "fe-sr-email-1",
           "from": "ahmet-pm",
           "subject": "Raporlama Projesi — Sana Devrediyorum",
-          "body": "Merhaba,\n\nHakan Bey çok ısrarcı, CFO da devreye girdi. Bu proje artık Q2 önceliğimiz. Bütçe: 3 aylık development sprint. Kapsamı sen belirle, ama hem Hakan Bey'i hem de Selin'i mutlu etmek zorundayız — ki bu zor.\n\nSelden öğrendiğime göre mevcut API rate limit sorunu var, Mert de ciddi veri bulmuş. Hepsini bir araya getir, BRD yaz.\n\nSon teslim: bu Cuma.\n\nAhmet",
+          "body": "Merhaba,\n\nHakan Bey çok ısrarcı, CFO da devreye girdi. Bu proje artık Q2 önceliğimiz. Bütçe: 3 aylık development sprint. Kapsamı sen belirle, ama hem Hakan Bey'i hem de Selin'i mutlu etmek zorundayız — ki bu zor.\n\nSelin'den öğrendiğime göre mevcut API rate limit sorunu var, Mert de ciddi veri bulmuş. Hepsini bir araya getir, BRD yaz.\n\nSon teslim: bu Cuma.\n\nAhmet",
           "timestamp": "08:30",
           "type": "email"
         },

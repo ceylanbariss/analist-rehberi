@@ -582,7 +582,7 @@ export function Workspace({
       "reply",
       ev.id,
       { to: npc?.name ?? ev.npcId, text },
-      `${npc?.name ?? "Paydaş"}'a yanıt verdin`
+      `Yanıt verdin: ${npc?.name ?? "Paydaş"}`
     );
     try {
       const res = await fetch("/api/npc/respond", {
@@ -1337,7 +1337,7 @@ export function Workspace({
                 }
               }}
               rows={2}
-              placeholder={`${senderName(active).split(" ")[0]}'a yanıtla… (Enter gönderir)`}
+              placeholder={`Yanıtını yaz… (Enter gönderir)`}
               disabled={replyingId !== null}
               className="flex-1 resize-none rounded-lg border border-border-soft bg-white px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-primary disabled:opacity-50"
             />

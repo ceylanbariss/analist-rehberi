@@ -84,9 +84,7 @@ export function PressureModal({
 
           {pressure.allowFreeText && (
             <div>
-              <p className="mb-1.5 text-xs font-semibold text-on-surface-variant">
-                {senderName.split(" ")[0]}&apos;a yanıtın
-              </p>
+              <p className="mb-1.5 text-xs font-semibold text-on-surface-variant">Yanıtın</p>
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}

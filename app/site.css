@@ -235,7 +235,7 @@ a:hover > .site-btn {
   position: absolute;
   z-index: 3;
   left: max(24px, calc((100vw - 1320px) / 2));
-  width: min(35vw, 500px);
+  width: min(33vw, 460px);
 }
 .film-hero {
   top: 50%;
@@ -297,7 +297,7 @@ a:hover > .site-btn {
   right: max(24px, calc((100vw - 1320px) / 2));
   top: 50%;
   translate: 0 -52%;
-  width: min(57vw, 830px, 118vh);
+  width: min(57vw, 800px, 118vh);
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-radius: 10px;

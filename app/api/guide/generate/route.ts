@@ -82,12 +82,8 @@ SADECE JSON döndür, başka hiçbir metin ekleme:
 { "steps": [{ "target": "#guide-xxx", "title": "...", "description": "..." }] }`;
 
   try {
-    const { GoogleGenerativeAI } = await import("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
-
-    const result = await model.generateContent(prompt);
-    const raw = result.response.text().trim();
+    const { generateText } = await import("@/lib/ai/generate");
+    const raw = await generateText(prompt, { temperature: 0.5, maxOutputTokens: 3000, json: true });
 
     // Markdown code fence'leri temizle
     const jsonText = raw

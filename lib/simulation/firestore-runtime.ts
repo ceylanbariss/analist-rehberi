@@ -26,6 +26,9 @@ export function buildFirestoreRuntime(data: AdminScenario, levelKey: LevelKey): 
     role: n.role || "",
     color: n.avatar?.color || "#32533B",
     systemPrompt: n.systemPrompt,
+    personality: n.personality,
+    tone: n.tone,
+    phrases: n.typicalPhrases ?? [],
   }));
   const npcName = (id?: string) => npcs.find((n) => n.id === id)?.name;
 

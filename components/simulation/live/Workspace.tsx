@@ -35,6 +35,14 @@ import {
   saveDraft,
   saveResult,
 } from "@/lib/simulation/history";
+import {
+  coachStateText,
+  npcKnowledge,
+  personaFallbackReply,
+  ruleCoach,
+  type CoachInput,
+  type GeneratedDoc,
+} from "@/lib/simulation/companions";
 import type {
   ActionEntry,
   ActionType,
@@ -119,6 +127,11 @@ export function Workspace({
     answers: TaskAnswers;
   } | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
+  const [generatedDocs, setGeneratedDocs] = useState<Record<string, GeneratedDoc>>({});
+  const [docStatus, setDocStatus] = useState<Record<string, "loading" | "error">>({});
+  const [openDoc, setOpenDoc] = useState<GeneratedDoc | null>(null);
+  const [aiDown, setAiDown] = useState<string | null>(null);
+  const coachInputRef = useRef<CoachInput | null>(null);
 
   // ── Baskı anı ────────────────────────────────────────────────────────
   const [pressure, setPressure] = useState<PressureState>({
@@ -185,6 +198,71 @@ export function Workspace({
   const visible = filter === "all" ? delivered : delivered.filter((e) => e.channel === filter);
   const unread = delivered.filter((e) => !readIds.has(e.id)).length;
   const active = activeId ? (allEvents.find((e) => e.id === activeId) ?? null) : null;
+
+  // İçeriği tanımlanmamış belge paylaşımları (Firestore senaryoları)
+  const docEvents = useMemo(
+    () =>
+      rt.source === "firestore"
+        ? delivered.filter((e) => e.channel === "document" && !e.id.endsWith("-notes"))
+        : [],
+    [delivered, rt.source]
+  );
+  const missingDocEvents = docEvents.filter((e) => !generatedDocs[e.id]);
+
+  const noteAiDown = useCallback((reason?: string) => {
+    setAiDown(
+      reason === "billing"
+        ? "Yapay zekâ servisinin kredisi bitmiş."
+        : reason === "quota"
+          ? "Yapay zekâ servisi şu an kota sınırında."
+          : "Yapay zekâ servisine şu an ulaşılamıyor."
+    );
+  }, []);
+
+  const fetchDoc = useCallback(
+    async (e: SimEvent) => {
+      setDocStatus((d) => ({ ...d, [e.id]: "loading" }));
+      try {
+        const res = await fetch("/api/document/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scenarioSlug: rt.scenarioId,
+            eventId: e.id,
+            subject: e.subject,
+            body: e.body,
+            senderName: e.npcId ? npcById[e.npcId]?.name : e.senderLabel,
+            senderRole: e.npcId ? npcById[e.npcId]?.role : undefined,
+            company: rt.company,
+            sector: rt.sector,
+            brief: rt.brief,
+          }),
+        });
+        const data = (await res.json()) as { doc?: GeneratedDoc; aiUnavailable?: string };
+        if (data.doc) {
+          const doc = data.doc;
+          setGeneratedDocs((g) => ({ ...g, [e.id]: doc }));
+          setDocStatus((d) => {
+            const n = { ...d };
+            delete n[e.id];
+            return n;
+          });
+        } else {
+          if (data.aiUnavailable) noteAiDown(data.aiUnavailable);
+          setDocStatus((d) => ({ ...d, [e.id]: "error" }));
+        }
+      } catch {
+        setDocStatus((d) => ({ ...d, [e.id]: "error" }));
+      }
+    },
+    [rt, npcById, noteAiDown]
+  );
+
+  useEffect(() => {
+    for (const e of docEvents) {
+      if (!generatedDocs[e.id] && !docStatus[e.id]) fetchDoc(e);
+    }
+  }, [docEvents, generatedDocs, docStatus, fetchDoc]);
 
   const log = useCallback(
     (type: ActionType, mailId: string, payload: Record<string, unknown>, label?: string) => {
@@ -347,32 +425,36 @@ export function Workspace({
             openMailSubject: ev?.subject,
             openMailBody: ev?.body,
             userReply: deliverableText(rt, answersRef.current).slice(0, 3000),
-            actionLog: actions,
-            elapsed: Math.round((Date.now() - startedAt.current) / 1000),
+            state: coachInputRef.current ? coachStateText(coachInputRef.current) : undefined,
             userQuestion: opts.question,
             isProactive: opts.isProactive,
           }),
         });
-        const data = (await res.json()) as { response?: string };
+        const data = (await res.json()) as { response?: string; aiUnavailable?: string };
+        if (!data.response && data.aiUnavailable) noteAiDown(data.aiUnavailable);
+        const local = coachInputRef.current ? ruleCoach(coachInputRef.current, opts.question) : "";
         setCoachMessages((prev) =>
           prev.map((m) =>
             m.id === id
               ? {
                   ...m,
-                  response: data.response || "Şu an yanıt veremiyorum, birazdan tekrar dene.",
+                  response: data.response || local || "Gelen kutundaki yanıtsız mesajlarla başla.",
                 }
               : m
           )
         );
       } catch {
+        const local = coachInputRef.current ? ruleCoach(coachInputRef.current, opts.question) : "";
         setCoachMessages((prev) =>
-          prev.map((m) => (m.id === id ? { ...m, response: "Bağlantı sorunu — tekrar dene." } : m))
+          prev.map((m) =>
+            m.id === id ? { ...m, response: local || "Bağlantı sorunu — tekrar dene." } : m
+          )
         );
       } finally {
         setCoachLoading(false);
       }
     },
-    [active, actions, levelKey, rt, senderName]
+    [active, levelKey, rt, senderName, noteAiDown]
   );
 
   useEffect(() => {
@@ -434,6 +516,13 @@ export function Workspace({
           npcSystemPrompt: npc?.systemPrompt,
           npcName: npc?.name,
           npcRole: npc?.role,
+          npcPersonality: npc?.personality,
+          npcTone: npc?.tone,
+          npcPhrases: npc?.phrases,
+          level: levelKey,
+          knowledge: npcKnowledge(rt, ev.npcId, delivered, generatedDocs),
+          virtualTime: virtualTimeAt(rt, clockRef.current),
+          deadline: rt.deadline,
           scenarioId: rt.scenarioId,
           scenarioTitle: rt.title,
           scenarioContext: `${rt.brief}\nŞu anki sanal saat: ${virtualTimeAt(rt, clockRef.current)}. Teslim saati: ${rt.deadline}.`,
@@ -446,8 +535,23 @@ export function Workspace({
           userMessage: text,
         }),
       });
-      const data = (await res.json()) as { response?: string; error?: string };
-      const reply = data.response || "Tamam, not aldım. Gelişme olunca yaz.";
+      const data = (await res.json()) as { response?: string; aiUnavailable?: string };
+      let reply = data.response;
+      if (!reply) {
+        if (data.aiUnavailable) noteAiDown(data.aiUnavailable);
+        const own = delivered.filter((e) => e.npcId === ev.npcId);
+        reply = npc
+          ? personaFallbackReply({
+              npc,
+              level: levelKey,
+              userText: text,
+              turn: next.filter((m) => m.role === "user").length,
+              deadline: rt.deadline,
+              ownEvents: own,
+              doc: own.map((e) => generatedDocs[e.id]).find(Boolean) ?? null,
+            })
+          : "Mesajını aldım, birazdan dönerim.";
+      }
       setHistories((h) => ({
         ...h,
         [ev.id]: [...(h[ev.id] ?? next), { role: "npc", content: reply }],
@@ -463,7 +567,10 @@ export function Workspace({
     const first = senderName(ev).split(" ")[0];
     setInputs((i) => ({
       ...i,
-      [ev.id]: `Merhaba ${first}, konuyu netleştirmek için şu bilgilere ihtiyacım var: 1) … 2) … Bugün ${rt.deadline}'dan önce dönebilir misin?`,
+      [ev.id]:
+        ev.channel === "document"
+          ? `Merhaba ${first}, paylaştığın belgenin tamamını görebilir miyim? Özellikle dönem bazlı ana metrikler, hedefe göre sapmalar ve bölge/ekip kırılımı işime yarar. ${rt.deadline}'dan önce dönebilir misin?`
+          : `Merhaba ${first}, "${ev.subject}" konusunda netleştirmem gerekenler: mevcut durumun verisi, senin önceliğin/beklentin ve son tarih. ${rt.deadline}'dan önce dönebilir misin?`,
     }));
   }
 
@@ -611,6 +718,25 @@ export function Workspace({
     if (pct < 100) return `✎ ${rt.deliverableTitle} — %${pct} tamamlandı`;
     return "✓ Hazırsın — teslim edebilirsin";
   }, [pressure, delivered, meetingState, readIds, handledIds, rt, answers, senderName]);
+
+  coachInputRef.current = {
+    rt,
+    level: levelKey,
+    virtualTime: vNow,
+    delivered,
+    readIds,
+    handledIds,
+    meetingAnswered: new Set(Object.keys(meetingState)),
+    answers,
+    taskPct: taskCompletion(rt, answers),
+    pressurePending: pressure.firedAtSec !== null && pressure.respondedAtSec === null,
+    docTitles: [
+      ...rt.documents.filter((d) => (d.atSecond ?? 0) <= simSec).map((d) => d.artefact.title),
+      ...Object.values(generatedDocs).map((d) => d.title),
+    ],
+    missingDocEvents,
+    senderName,
+  };
 
   // ── Teslim ───────────────────────────────────────────────────────────
   async function submit() {
@@ -976,6 +1102,39 @@ export function Workspace({
             </div>
           ))
         )}
+        {active.channel === "document" &&
+          rt.source === "firestore" &&
+          !active.id.endsWith("-notes") && (
+            <div className="rounded-xl border border-border-soft bg-white p-4">
+              {generatedDocs[active.id] ? (
+                <button
+                  onClick={() => setOpenDoc(generatedDocs[active.id])}
+                  className="w-full text-left"
+                >
+                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary">
+                    Ek belge
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-on-surface">
+                    ▤ {generatedDocs[active.id].title}
+                  </p>
+                  <p className="mt-1 line-clamp-3 text-xs text-on-surface-variant">
+                    {generatedDocs[active.id].content.replace(/##\s*/g, "").slice(0, 260)}
+                  </p>
+                  <p className="mt-2 text-xs font-semibold text-primary">Belgeyi aç →</p>
+                </button>
+              ) : docStatus[active.id] === "error" ? (
+                <div className="text-xs text-on-surface-variant">
+                  Ek belge şu an yüklenemedi.{" "}
+                  <button onClick={() => fetchDoc(active)} className="font-semibold text-primary">
+                    Tekrar dene
+                  </button>
+                </div>
+              ) : (
+                <p className="text-xs italic text-on-surface-variant">Ek belge yükleniyor…</p>
+              )}
+            </div>
+          )}
+
         {replyingId === active.id && (
           <p className="text-xs italic text-on-surface-variant">
             {senderName(active).split(" ")[0]} yazıyor…
@@ -1217,7 +1376,42 @@ export function Workspace({
       <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-secondary">
         Mevcut belgeler
       </p>
-      {docs.length === 0 ? (
+      {docEvents.map((e) =>
+        generatedDocs[e.id] ? (
+          <button
+            key={e.id}
+            onClick={() => setOpenDoc(generatedDocs[e.id])}
+            className="flex w-full items-center gap-3 rounded-lg border border-border-soft bg-white p-4 text-left hover:border-primary/30"
+          >
+            <span className="text-lg">▤</span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-on-surface">
+                {generatedDocs[e.id].title}
+              </span>
+              <span className="text-[10px] uppercase tracking-wide text-on-surface-variant">
+                Rapor · {senderName(e)}
+              </span>
+            </span>
+            <span className="text-on-surface-variant">›</span>
+          </button>
+        ) : (
+          <div
+            key={e.id}
+            className="flex items-center gap-3 rounded-lg border border-dashed border-border-soft bg-white/60 p-4 text-sm text-on-surface-variant"
+          >
+            <span className="text-lg">▤</span>
+            <span className="flex-1 truncate">{e.subject}</span>
+            {docStatus[e.id] === "error" ? (
+              <button onClick={() => fetchDoc(e)} className="text-xs font-semibold text-primary">
+                Tekrar dene
+              </button>
+            ) : (
+              <span className="text-xs italic">yükleniyor…</span>
+            )}
+          </div>
+        )
+      )}
+      {docs.length === 0 && docEvents.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border-soft py-8 text-center text-sm text-on-surface-variant">
           Bu seviye için belge yok.
         </p>
@@ -1342,6 +1536,21 @@ export function Workspace({
         </div>
       </header>
 
+      {aiDown && (
+        <div className="flex flex-shrink-0 items-center justify-center gap-3 bg-secondary/10 px-4 py-1.5 text-center text-xs font-semibold text-secondary">
+          <span>
+            {aiDown} Paydaşlar ve coach şu an sınırlı (kural tabanlı) yanıt veriyor; değerlendirme
+            de kural tabanlı yapılır.
+          </span>
+          <button
+            onClick={() => setAiDown(null)}
+            className="opacity-70 hover:opacity-100"
+            aria-label="Kapat"
+          >
+            ✕
+          </button>
+        </div>
+      )}
       {(paused || clock.hidden) && !draftOffer && (
         <div className="flex-shrink-0 bg-amber-50 px-4 py-1.5 text-center text-xs font-semibold text-amber-800">
           Saat durdu{clock.hidden ? " (sekme arka planda)" : ""}. Devam etmek için ▶&apos;e bas.
@@ -1405,7 +1614,10 @@ export function Workspace({
               [
                 ["gorev", "Görev"],
                 ["brief", "Brief"],
-                ["dokumanlar", `Dokümanlar${docs.length ? ` (${docs.length})` : ""}`],
+                [
+                  "dokumanlar",
+                  `Dokümanlar${docs.length + docEvents.length ? ` (${docs.length + docEvents.length})` : ""}`,
+                ],
                 ["coach", "Coach"],
               ] as [CenterTab, string][]
             ).map(([id, label]) => (
@@ -1650,6 +1862,36 @@ export function Workspace({
       </Dialog>
 
       <ArtefactModal artefact={activeArtefact} onClose={() => setActiveArtefact(null)} />
+
+      <Dialog open={openDoc !== null} onOpenChange={(o) => !o && setOpenDoc(null)}>
+        <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto rounded-xl border-border-soft bg-background-warm">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-lg italic text-primary">
+              {openDoc?.title}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-1 text-sm leading-relaxed text-on-surface">
+            {openDoc?.content.split("\n").map((line, i) =>
+              line.startsWith("## ") ? (
+                <h4 key={i} className="pt-3 font-serif text-base font-semibold text-primary">
+                  {line.slice(3)}
+                </h4>
+              ) : line.includes(" | ") ? (
+                <div
+                  key={i}
+                  className="grid auto-cols-fr grid-flow-col gap-2 border-b border-border-soft py-1 font-mono text-xs"
+                >
+                  {line.split(" | ").map((c, j) => (
+                    <span key={j}>{c.replace(/^\|\s*|\s*\|$/g, "")}</span>
+                  ))}
+                </div>
+              ) : line.trim() ? (
+                <p key={i}>{line}</p>
+              ) : null
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {toast && (
         <div className="fixed bottom-20 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 truncate rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg">

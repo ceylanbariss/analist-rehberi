@@ -199,6 +199,9 @@ export function buildStaticRuntime(
       role: n?.role ?? "Ekip Üyesi",
       color: NPC_COLORS[id] ?? "#32533B",
       systemPrompt: n?.system_prompt,
+      personality: n?.personality,
+      tone: n?.tone,
+      phrases: n?.typical_phrases,
     };
   });
 

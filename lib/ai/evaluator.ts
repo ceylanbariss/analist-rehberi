@@ -1,20 +1,4 @@
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
 import { buildEvaluationPrompt, type EvaluationPromptContext } from "./prompts";
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY ?? "");
-
-const safetySettings = [
-  { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_NONE },
-  { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_NONE },
-  {
-    category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-    threshold: HarmBlockThreshold.BLOCK_NONE,
-  },
-  {
-    category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-    threshold: HarmBlockThreshold.BLOCK_NONE,
-  },
-];
 
 export interface EvaluationResult {
   analitik: number;
@@ -39,19 +23,9 @@ export async function evaluateDeliverable(ctx: EvaluationPromptContext): Promise
     throw new Error("GEMINI_API_KEY is not configured");
   }
 
-  const model = genAI.getGenerativeModel({
-    model: "gemini-2.5-flash",
-    safetySettings,
-    generationConfig: {
-      temperature: 0.3,
-      maxOutputTokens: 8192,
-      responseMimeType: "application/json",
-    },
-  });
-
+  const { generateText } = await import("./generate");
   const prompt = buildEvaluationPrompt(ctx);
-  const result = await model.generateContent(prompt);
-  const raw = result.response.text().trim();
+  const raw = await generateText(prompt, { temperature: 0.3, maxOutputTokens: 8192, json: true });
 
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {

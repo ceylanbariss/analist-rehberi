@@ -105,6 +105,9 @@ export interface SimNPC {
   role: string;
   color: string;
   systemPrompt?: string;
+  personality?: string;
+  tone?: string;
+  phrases?: string[];
 }
 
 export interface SimDocument {

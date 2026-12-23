@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import type { AdminScenario } from "@/types/admin";
 
@@ -51,14 +51,14 @@ export function CompletionChecklist({ scenario }: Props) {
       {/* Progress bar */}
       <div>
         <div className="mb-1 flex justify-between text-sm">
-          <span className="font-medium text-[#1A1A1A]">Tamamlanma</span>
-          <span className={pct === 100 ? "font-semibold text-green-600" : "text-[#767676]"}>
+          <span className="font-medium text-[#1C2426]">Tamamlanma</span>
+          <span className={pct === 100 ? "font-semibold text-green-600" : "text-[#4B585A]"}>
             %{pct}
           </span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-[#F2EEE6]">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCE2E1]">
           <div
-            className="h-2 rounded-full bg-[#32533B] transition-all duration-500"
+            className="h-2 rounded-full bg-[#2C5A66] transition-all duration-500"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -68,10 +68,13 @@ export function CompletionChecklist({ scenario }: Props) {
       <ul className="space-y-2">
         {items.map((item, i) => (
           <li key={i} className="flex items-center gap-2 text-sm">
-            <span className={item.ok ? "text-green-500" : "text-[#4A6B52]"}>
-              {item.ok ? "✅" : "⚠️"}
+            <span className={item.ok ? "text-green-500" : "text-[#1C2426]"}>
+              <span
+                className={`block h-2.5 w-2.5 rounded-full ${item.ok ? "bg-[#2C5A66]" : "bg-[#C98A2B]"}`}
+                title={item.ok ? "Tamam" : "Eksik"}
+              />
             </span>
-            <span className={item.ok ? "text-[#1A1A1A]" : "text-[#767676]"}>{item.label}</span>
+            <span className={item.ok ? "text-[#1C2426]" : "text-[#4B585A]"}>{item.label}</span>
           </li>
         ))}
       </ul>

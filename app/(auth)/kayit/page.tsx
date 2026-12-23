@@ -4,11 +4,13 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { auth } from "@/lib/firebase";
 import { createUserWithEmailAndPassword, updateProfile } from "firebase/auth";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { safeRedirect } from "@/lib/utils/redirect";
+import { Suspense, useState } from "react";
 
-export default function KayitPage() {
+function KayitForm() {
   const router = useRouter();
+  const redirect = safeRedirect(useSearchParams().get("redirect"));
   const { signInWithGoogle } = useAuth();
 
   const [name, setName] = useState("");
@@ -23,7 +25,7 @@ export default function KayitPage() {
     setGoogleLoading(true);
     try {
       await signInWithGoogle();
-      router.push("/");
+      router.push(redirect);
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
       if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
@@ -51,7 +53,7 @@ export default function KayitPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, displayName: name, email }),
       });
-      router.push("/");
+      router.push(redirect);
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
       console.error("Kayıt hatası:", code, err);
@@ -173,10 +175,21 @@ export default function KayitPage() {
 
       <p className="mt-4 text-center text-sm text-on-surface-variant">
         Zaten hesabın var mı?{" "}
-        <Link href="/giris" className="font-medium text-primary hover:underline">
+        <Link
+          href={redirect === "/" ? "/giris" : `/giris?redirect=${encodeURIComponent(redirect)}`}
+          className="font-medium text-primary hover:underline"
+        >
           Giriş Yap
         </Link>
       </p>
     </div>
+  );
+}
+
+export default function KayitPage() {
+  return (
+    <Suspense>
+      <KayitForm />
+    </Suspense>
   );
 }

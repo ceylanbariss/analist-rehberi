@@ -44,8 +44,8 @@ export function AdminGuard({ children, requireRole }: Props) {
 
   if (loading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[#FAF8F3]">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#32533B] border-t-transparent" />
+      <div className="flex h-screen items-center justify-center bg-[#E9EDEC]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#2C5A66] border-t-transparent" />
       </div>
     );
   }
@@ -54,9 +54,9 @@ export function AdminGuard({ children, requireRole }: Props) {
 
   if (requireRole && !requireRole.includes(role)) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-[#FAF8F3]">
-        <p className="text-lg font-medium text-[#32533B]">Yetkisiz erişim</p>
-        <p className="mt-1 text-sm text-[#767676]">
+      <div className="flex h-screen flex-col items-center justify-center bg-[#E9EDEC]">
+        <p className="text-lg font-medium text-[#2C5A66]">Yetkisiz erişim</p>
+        <p className="mt-1 text-sm text-[#4B585A]">
           Bu sayfayı görüntülemek için yeterli yetkiniz yok.
         </p>
       </div>

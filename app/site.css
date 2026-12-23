@@ -1214,3 +1214,16 @@ a:hover > .site-btn {
     opacity: 0.26;
   }
 }
+
+@media (max-width: 899px) {
+  .site-footer a,
+  .site-back,
+  .site-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .site-back {
+    margin-bottom: 10px;
+  }
+}

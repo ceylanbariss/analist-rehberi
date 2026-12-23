@@ -75,7 +75,7 @@ export function TaskPanel({
                             : "border-border-soft hover:border-primary/50 hover:bg-primary/5"
                       }`}
                     >
-                      <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-bold">
+                      <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-current text-xs font-bold">
                         {String.fromCharCode(65 + oi)}
                       </span>
                       <span className="text-on-surface">{o.text}</span>
@@ -151,7 +151,7 @@ export function TaskPanel({
             <a
               key={s.id}
               href={`#brd-${s.id}`}
-              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
+              className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${
                 n >= 15
                   ? "border-primary/40 bg-primary/10 text-primary"
                   : "border-border-soft text-on-surface-variant"
@@ -179,7 +179,7 @@ export function TaskPanel({
                 {i + 1}. {s.label}
                 {s.required && <span className="ml-1 text-secondary">*</span>}
               </label>
-              <span className="text-[11px] text-on-surface-variant">{n} kelime</span>
+              <span className="text-xs text-on-surface-variant">{n} kelime</span>
             </div>
             <textarea
               id={i === 0 ? "guide-reply" : undefined}

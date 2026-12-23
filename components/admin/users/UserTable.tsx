@@ -11,15 +11,15 @@ import { useState } from "react";
 const ROLES: AdminRole[] = ["member", "admin", "super_admin"];
 
 export const ROLE_LABELS: Record<AdminRole, string> = {
-  super_admin: "Admin",
-  admin: "Writer",
-  member: "Member",
+  super_admin: "Yönetici",
+  admin: "Editör",
+  member: "Üye",
 };
 
 const ROLE_DOT: Record<AdminRole, string> = {
-  super_admin: "bg-[#7C3AED]",
-  admin: "bg-[#0097A7]",
-  member: "bg-[#BCBCBC]",
+  super_admin: "bg-[#5D5478]",
+  admin: "bg-[#35707E]",
+  member: "bg-[#9CA8A9]",
 };
 
 interface ConfirmState {
@@ -97,20 +97,17 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
   const canManageRoles = currentUserRole === "super_admin";
 
   if (users.length === 0) {
-    return <p className="py-10 text-center text-sm text-[#767676]">Henüz kayıtlı kullanıcı yok.</p>;
+    return <p className="py-10 text-center text-sm text-[#4B585A]">Henüz kayıtlı kullanıcı yok.</p>;
   }
 
   return (
     <>
-      <div className="overflow-hidden rounded-xl border border-[#E8E2D4] bg-white">
-        <table className="w-full text-sm">
+      <div className="overflow-hidden rounded-md border border-[#CBD3D3] bg-white">
+        <table className="stack-table w-full text-sm">
           <thead>
-            <tr className="bg-[#F2EEE6]">
+            <tr className="bg-[#DCE2E1]">
               {["Kullanıcı", "E-posta", "Rol", "Kayıt Tarihi", "Son Giriş"].map((h) => (
-                <th
-                  key={h}
-                  className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-[#767676]"
-                >
+                <th key={h} className="px-6 py-3 text-left text-xs font-medium text-[#4B585A]">
                   {h}
                 </th>
               ))}
@@ -122,13 +119,13 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
               return (
                 <tr
                   key={u.uid}
-                  className={`border-b border-[#E8E2D4] hover:bg-[#FAF8F3] ${
+                  className={`border-b border-[#CBD3D3] hover:bg-[#E9EDEC] ${
                     i === users.length - 1 ? "border-b-0" : ""
                   }`}
                 >
                   <td className="px-6 py-3">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#32533B] text-xs font-semibold text-white">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2C5A66] text-xs font-semibold text-white">
                         {u.displayName
                           ?.split(" ")
                           .map((w) => w[0])
@@ -137,30 +134,30 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
                           .slice(0, 2) ?? "?"}
                       </div>
                       <div>
-                        <p className="font-medium text-[#1A1A1A]">{u.displayName || "(isimsiz)"}</p>
+                        <p className="font-medium text-[#1C2426]">{u.displayName || "(isimsiz)"}</p>
                         {u.email === currentUserEmail && (
-                          <p className="text-[10px] text-[#A0A0A0]">Sen</p>
+                          <p className="text-xs text-[#5F6C6E]">Sen</p>
                         )}
                         {u.email === ROOT_SUPER_ADMIN_EMAIL && (
-                          <p className="text-[10px] text-[#7C3AED]">Sistem sahibi</p>
+                          <p className="text-xs text-[#5D5478]">Sistem sahibi</p>
                         )}
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-3 text-[#4A4A4A]">{u.email}</td>
+                  <td className="break-all px-6 py-3 text-[#4B585A]">{u.email}</td>
                   <td className="px-6 py-3">
                     {canManageRoles && !locked ? (
                       <div className="relative inline-block">
                         <button
                           onClick={(e) => toggleDropdown(u.uid, e)}
                           disabled={loading === u.uid}
-                          className="flex items-center gap-2 rounded-lg border border-[#E8E2D4] bg-white px-3 py-1.5 text-xs font-medium text-[#1A1A1A] shadow-sm transition-all hover:border-[#32533B] hover:bg-[#FAF8F3] disabled:opacity-50"
+                          className="flex min-h-11 items-center gap-2 rounded border border-[#CBD3D3] bg-white px-3 text-sm font-medium text-[#1C2426] transition-all hover:border-[#2C5A66] hover:bg-[#E9EDEC] disabled:opacity-50"
                         >
                           <span className={`h-2 w-2 rounded-full ${ROLE_DOT[u.role]}`} />
                           {ROLE_LABELS[u.role]}
                           <ChevronDown
                             size={12}
-                            className={`text-[#767676] transition-transform ${
+                            className={`text-[#4B585A] transition-transform ${
                               openDropdown === u.uid ? "rotate-180" : ""
                             }`}
                           />
@@ -176,7 +173,7 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
                               }}
                             />
                             <div
-                              className="fixed z-40 w-36 overflow-hidden rounded-xl border border-[#E8E2D4] bg-white shadow-xl"
+                              className="fixed z-40 w-36 overflow-hidden rounded-md border border-[#CBD3D3] bg-white shadow-xl"
                               style={{ top: dropdownPos.top, left: dropdownPos.left }}
                             >
                               {ROLES.map((r) => (
@@ -187,8 +184,8 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
                                     setOpenDropdown(null);
                                     setDropdownPos(null);
                                   }}
-                                  className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#FAF8F3] ${
-                                    u.role === r ? "font-medium text-[#32533B]" : "text-[#4A4A4A]"
+                                  className={`flex w-full items-center gap-2.5 px-3 py-2.5 text-left text-xs transition-colors hover:bg-[#E9EDEC] ${
+                                    u.role === r ? "font-medium text-[#2C5A66]" : "text-[#4B585A]"
                                   }`}
                                 >
                                   <span
@@ -196,7 +193,7 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
                                   />
                                   {ROLE_LABELS[r]}
                                   {u.role === r && (
-                                    <Check size={11} className="ml-auto text-[#32533B]" />
+                                    <Check size={11} className="ml-auto text-[#2C5A66]" />
                                   )}
                                 </button>
                               ))}
@@ -209,30 +206,30 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
                         <RoleBadge role={u.role} />
                         {locked && canManageRoles && (
                           <span
-                            className="cursor-default text-sm text-[#A0A0A0]"
+                            className="cursor-default text-sm text-[#5F6C6E]"
                             title={lockReason(u)}
                           >
-                            🔒
+                            kilitli
                           </span>
                         )}
                       </div>
                     )}
                   </td>
-                  <td className="px-6 py-3 text-[#767676]">
+                  <td data-label="Kayıt" className="px-6 py-3 text-[#4B585A]">
                     {u.createdAt
                       ? formatDistanceToNow(new Date(u.createdAt as unknown as number), {
                           addSuffix: true,
                           locale: tr,
                         })
-                      : "—"}
+                      : "Yok"}
                   </td>
-                  <td className="px-6 py-3 text-[#767676]">
+                  <td data-label="Son giriş" className="px-6 py-3 text-[#4B585A]">
                     {u.lastLogin
                       ? formatDistanceToNow(new Date(u.lastLogin as unknown as number), {
                           addSuffix: true,
                           locale: tr,
                         })
-                      : "—"}
+                      : "Yok"}
                   </td>
                 </tr>
               );
@@ -243,22 +240,20 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
 
       {/* Confirm Modal */}
       {confirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
-            <h2 className="font-newsreader mb-2 text-lg font-semibold text-[#1A1A1A]">
-              Rol değiştir
-            </h2>
-            <p className="mb-6 text-sm text-[#4A4A4A]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
+          <div className="w-full max-w-sm rounded-md bg-white p-6 shadow-xl">
+            <h2 className="mb-2 text-lg font-semibold text-[#1C2426]">Rol değiştir</h2>
+            <p className="mb-6 text-sm text-[#4B585A]">
               <span className="font-medium">{confirm.displayName}</span> kullanıcısının rolü{" "}
               <span
                 className="font-medium"
                 style={{
                   color:
                     confirm.newRole === "super_admin"
-                      ? "#7C3AED"
+                      ? "#5D5478"
                       : confirm.newRole === "admin"
-                        ? "#0097A7"
-                        : "#767676",
+                        ? "#35707E"
+                        : "#4B585A",
                 }}
               >
                 {ROLE_LABELS[confirm.newRole]}
@@ -268,13 +263,13 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
             <div className="flex gap-3">
               <button
                 onClick={() => setConfirm(null)}
-                className="flex-1 rounded-lg border border-[#E8E2D4] px-4 py-2 text-sm text-[#4A4A4A] transition-colors hover:bg-[#F2EEE6]"
+                className="flex-1 rounded border border-[#CBD3D3] px-4 py-2 text-sm text-[#4B585A] transition-colors hover:bg-[#DCE2E1]"
               >
                 İptal
               </button>
               <button
                 onClick={confirmRoleChange}
-                className="flex-1 rounded-lg bg-[#32533B] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#2A4732]"
+                className="flex-1 rounded bg-[#2C5A66] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#234A54]"
               >
                 Onayla
               </button>
@@ -286,8 +281,8 @@ export function UserTable({ users, currentUserRole, currentUserEmail, onRoleChan
       {/* Toast */}
       {toast && (
         <div
-          className={`fixed bottom-6 right-6 z-50 rounded-xl px-5 py-3 text-sm font-medium text-white shadow-lg ${
-            toast.type === "success" ? "bg-[#32533B]" : "bg-red-600"
+          className={`fixed bottom-6 right-6 z-50 rounded-md px-5 py-3 text-sm font-medium text-white shadow-lg ${
+            toast.type === "success" ? "bg-[#2C5A66]" : "bg-red-600"
           }`}
         >
           {toast.message}

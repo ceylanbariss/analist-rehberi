@@ -29,14 +29,18 @@ function Block({ block }: { block: DocBlock }) {
     case "table":
       return (
         <div className="-mx-1 overflow-x-auto px-1">
-          <table className="w-full min-w-[420px] border-collapse text-sm">
+          <table className="w-full min-w-[340px] border-collapse text-sm">
             {block.caption && (
               <caption className="pb-2 text-left text-sm font-semibold">{block.caption}</caption>
             )}
             <thead>
               <tr className="border-b-2 border-on-surface/70 text-left">
                 {block.cols.map((c, i) => (
-                  <th key={i} scope="col" className="py-2 pr-4 align-bottom font-semibold">
+                  <th
+                    key={i}
+                    scope="col"
+                    className="py-2 pr-3 align-bottom font-semibold last:pr-0"
+                  >
                     {c}
                   </th>
                 ))}
@@ -57,7 +61,7 @@ function Block({ block }: { block: DocBlock }) {
                     {r.map((c, ci) => (
                       <td
                         key={ci}
-                        className={`py-2 pr-4 align-top ${ci > 0 && NUMERIC.test(c) ? "whitespace-nowrap" : ""}`}
+                        className={`py-2 pr-3 align-top last:pr-0 ${ci > 0 && NUMERIC.test(c) ? "whitespace-nowrap" : ""}`}
                       >
                         {c}
                       </td>
@@ -154,7 +158,7 @@ export function DocBody({ doc }: { doc: RichDoc }) {
 export function DocViewer({ doc, onClose }: { doc: RichDoc | null; onClose: () => void }) {
   return (
     <Dialog open={doc !== null} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto rounded-md border-border-soft bg-white p-6 md:p-9">
+      <DialogContent className="max-h-[88vh] w-[calc(100%-24px)] max-w-3xl overflow-y-auto rounded-md border-border-soft bg-white p-5 md:p-9 [&>*]:min-w-0">
         {doc && (
           <>
             <DialogHeader className="mb-2 text-left">

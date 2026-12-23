@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Logo } from "@/components/ui/Logo";
 import { loadHistory } from "@/lib/simulation/history";
 import type { SimulationResult } from "@/lib/simulation/types";
 
@@ -34,18 +35,21 @@ export default function GecmisPage() {
   return (
     <div className="min-h-screen bg-background-warm text-on-surface">
       <header className="flex items-center justify-between border-b border-border-soft px-5 py-3">
-        <Link href="/" className="text-lg font-semibold text-primary">
+        <Link href="/" className="flex min-h-11 items-center gap-2 font-semibold text-on-surface">
+          <Logo variant="icon" className="h-7 w-7" />
           Analist Rehberi
         </Link>
         <Link
           href="/simulasyon"
-          className="text-xs font-semibold text-on-surface-variant hover:text-primary"
+          className="flex min-h-11 items-center text-sm font-semibold text-on-surface-variant hover:text-primary"
         >
           Senaryolar
         </Link>
       </header>
       <main className="mx-auto max-w-4xl px-5 py-10">
-        <h1 className="text-3xl font-semibold text-primary">Simülasyon geçmişim</h1>
+        <h1 className="text-3xl font-semibold tracking-tight text-on-surface">
+          Simülasyon geçmişim
+        </h1>
         <p className="mt-1 text-sm text-on-surface-variant">
           Tüm denemelerin, notların ve gelişimin.
         </p>

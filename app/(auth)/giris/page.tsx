@@ -1,34 +1,17 @@
 "use client";
 
 import { useAuth } from "@/components/auth/AuthProvider";
-import { auth, db } from "@/lib/firebase";
-import { ROOT_SUPER_ADMIN_EMAIL } from "@/src/config/roles";
-import type { AdminRole } from "@/types/admin";
+import { auth } from "@/lib/firebase";
 import { signInWithEmailAndPassword } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
+import { safeRedirect } from "@/lib/utils/redirect";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
-async function resolveRedirect(
-  uid: string,
-  email: string | null,
-  fallback: string
-): Promise<string> {
-  let role: AdminRole | null = null;
-  if (email === ROOT_SUPER_ADMIN_EMAIL) {
-    role = "super_admin";
-  } else {
-    const snap = await getDoc(doc(db, "users", uid));
-    role = (snap.data()?.role as AdminRole) ?? null;
-  }
-  return role === "admin" || role === "super_admin" ? "/admin/senaryolar" : fallback;
-}
-
 function GirisForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") ?? "/";
+  const redirect = safeRedirect(searchParams.get("redirect"));
   const { signInWithGoogle } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -49,8 +32,7 @@ function GirisForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, email, displayName: credential.user.displayName ?? "" }),
       });
-      const dest = await resolveRedirect(credential.user.uid, credential.user.email, redirect);
-      router.push(dest);
+      router.push(redirect);
     } catch {
       setError("E-posta veya şifre hatalı.");
     } finally {
@@ -63,9 +45,7 @@ function GirisForm() {
     setGoogleLoading(true);
     try {
       await signInWithGoogle();
-      const user = auth.currentUser;
-      const dest = user ? await resolveRedirect(user.uid, user.email, redirect) : redirect;
-      router.push(dest);
+      router.push(redirect);
     } catch (err: unknown) {
       const code = (err as { code?: string }).code;
       if (code !== "auth/popup-closed-by-user" && code !== "auth/cancelled-popup-request") {
@@ -167,7 +147,10 @@ function GirisForm() {
 
       <p className="mt-4 text-center text-sm text-on-surface-variant">
         Hesabın yok mu?{" "}
-        <Link href="/kayit" className="font-medium text-primary hover:underline">
+        <Link
+          href={redirect === "/" ? "/kayit" : `/kayit?redirect=${encodeURIComponent(redirect)}`}
+          className="font-medium text-primary hover:underline"
+        >
           Kayıt Ol
         </Link>
       </p>

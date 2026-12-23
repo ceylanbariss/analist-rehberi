@@ -1,4 +1,4 @@
-﻿interface LogoProps {
+interface LogoProps {
   variant?: "full" | "icon";
   className?: string;
 }
@@ -39,8 +39,8 @@ export function Logo({ variant = "full", className }: LogoProps) {
           y2="36"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0" stopColor="#8dab94" />
-          <stop offset="1" stopColor="#3d5b44" />
+          <stop offset="0" stopColor="#9CA8A9" />
+          <stop offset="1" stopColor="#35616E" />
         </linearGradient>
       </defs>
       <circle cx="36" cy="36" r="30" fill="#1C2426" />
@@ -61,7 +61,7 @@ export function Logo({ variant = "full", className }: LogoProps) {
         y="60"
         fontFamily="Georgia, 'Times New Roman', serif"
         fontSize="18"
-        fill="#4A6B52"
+        fill="#1C2426"
       >
         Rehberi
       </text>

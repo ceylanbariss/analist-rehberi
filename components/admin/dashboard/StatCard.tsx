@@ -9,11 +9,11 @@ interface Props {
 
 export function StatCard({ icon: Icon, label, value, description }: Props) {
   return (
-    <div className="rounded-xl border border-[#E8E2D4] bg-white p-6">
-      <Icon size={20} className="mb-4 text-[#32533B]" />
-      <p className="font-newsreader text-3xl font-bold text-[#1A1A1A]">{value}</p>
-      <p className="mt-1 text-sm text-[#767676]">{label}</p>
-      {description && <p className="mt-0.5 text-xs text-[#A0A0A0]">{description}</p>}
+    <div className="rounded-md border border-[#CBD3D3] bg-white p-4 sm:p-6">
+      <Icon size={20} className="mb-4 text-[#2C5A66]" />
+      <p className="text-3xl font-bold text-[#1C2426]">{value}</p>
+      <p className="mt-1 text-sm text-[#4B585A]">{label}</p>
+      {description && <p className="mt-0.5 text-xs text-[#5F6C6E]">{description}</p>}
     </div>
   );
 }

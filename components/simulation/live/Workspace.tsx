@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Pause, Play, SkipForward } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -133,6 +134,14 @@ export function Workspace({
   const [histories, setHistories] = useState<Record<string, ChatMessage[]>>({});
   const [inputs, setInputs] = useState<Record<string, string>>({});
   const [replyingId, setReplyingId] = useState<string | null>(null);
+
+  // Yanıt gönderilince ve cevap gelince yazışmanın sonuna in
+  useEffect(() => {
+    if (replyingId !== null || wasReplying.current) {
+      threadEnd.current?.scrollIntoView({ block: "end", behavior: "smooth" });
+    }
+    wasReplying.current = replyingId !== null;
+  }, [replyingId]);
   const [readIds, setReadIds] = useState<Set<string>>(new Set());
   const [activeId, setActiveId] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
@@ -145,6 +154,15 @@ export function Workspace({
   const [toast, setToast] = useState<string | null>(null);
   const [centerTab, setCenterTab] = useState<CenterTab>("gorev");
   const [mobileTab, setMobileTab] = useState<MobileTab>("gelen");
+  const threadEnd = useRef<HTMLDivElement>(null);
+  const wasReplying = useRef(false);
+
+  // Tur, telefonda anlattığı sekmeyi açtırır
+  useEffect(() => {
+    const onTab = (e: Event) => setMobileTab((e as CustomEvent<MobileTab>).detail);
+    document.addEventListener("guide:tab", onTab);
+    return () => document.removeEventListener("guide:tab", onTab);
+  }, []);
   const [activeArtefact, setActiveArtefact] = useState<Artefact | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [deadlineNotified, setDeadlineNotified] = useState(false);
@@ -781,7 +799,7 @@ export function Workspace({
       return "Baskı anına yanıt ver";
     const pendingMeeting = delivered.find((e) => e.channel === "meeting" && !meetingState[e.id]);
     if (pendingMeeting)
-      return `◷ Toplantı davetini yanıtla: ${pendingMeeting.meeting?.topic ?? pendingMeeting.subject}`;
+      return `Toplantı davetini yanıtla: ${pendingMeeting.meeting?.topic ?? pendingMeeting.subject}`;
     const unreadImportant = delivered.find(
       (e) => !readIds.has(e.id) && (e.priority === "urgent" || e.priority === "high")
     );
@@ -1042,7 +1060,7 @@ export function Workspace({
     <>
       <div className="flex items-center justify-between border-b border-border-soft bg-white/40 px-4 py-3">
         <h2 className="text-xs font-semibold text-primary">Gelen Kutusu</h2>
-        <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-white">
+        <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-white">
           {unread} yeni
         </span>
       </div>
@@ -1054,7 +1072,7 @@ export function Workspace({
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+              className={`min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors md:min-h-0 md:px-2.5 md:py-1 ${
                 filter === f.id ? "bg-primary text-white" : "text-on-surface-variant hover:bg-white"
               }`}
             >
@@ -1072,7 +1090,7 @@ export function Workspace({
         {visible.map((e) => {
           const isUnread = !readIds.has(e.id);
           const meta = CHANNEL_META[e.channel];
-          const color = (e.npcId && npcById[e.npcId]?.color) || "#767676";
+          const color = (e.npcId && npcById[e.npcId]?.color) || "#4B585A";
           const name = senderName(e);
           const handled = handledIds.has(e.id) || !!meetingState[e.id];
           return (
@@ -1091,7 +1109,7 @@ export function Workspace({
               )}
               <div className="mb-1 flex items-center gap-2.5 pl-1">
                 <span
-                  className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                  className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold text-white"
                   style={{ background: e.npcId ? color : "#9A8F7E" }}
                 >
                   {e.npcId ? initials(name) : meta.icon}
@@ -1102,23 +1120,21 @@ export function Workspace({
                   >
                     {name}
                   </p>
-                  <p className="text-[11px] text-on-surface-variant">
-                    {virtualTimeAt(rt, e.atSecond)}
-                  </p>
+                  <p className="text-xs text-on-surface-variant">{virtualTimeAt(rt, e.atSecond)}</p>
                 </div>
-                <span className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${meta.tone}`}>
+                <span className={`rounded px-1.5 py-0.5 text-xs font-bold ${meta.tone}`}>
                   {meta.label}
                 </span>
               </div>
               <p className="truncate pl-1 text-xs font-semibold text-on-surface">{e.subject}</p>
               <div className="mt-0.5 flex items-center gap-2 pl-1">
-                <p className="line-clamp-1 flex-1 text-[11px] text-on-surface-variant">{e.body}</p>
+                <p className="line-clamp-1 flex-1 text-xs text-on-surface-variant">{e.body}</p>
                 {e.priority && (e.priority === "urgent" || e.priority === "high") && (
-                  <span className={`text-[11px] font-bold ${PRIORITY_META[e.priority].tone}`}>
+                  <span className={`text-xs font-bold ${PRIORITY_META[e.priority].tone}`}>
                     {PRIORITY_META[e.priority].label}
                   </span>
                 )}
-                {handled && <span className="text-[11px] text-primary">✓</span>}
+                {handled && <span className="text-xs text-primary">✓</span>}
               </div>
             </button>
           );
@@ -1138,16 +1154,16 @@ export function Workspace({
         </button>
         <div className="mb-1 flex items-center gap-2">
           <span
-            className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${CHANNEL_META[active.channel].tone}`}
+            className={`rounded px-1.5 py-0.5 text-xs font-bold ${CHANNEL_META[active.channel].tone}`}
           >
             {CHANNEL_META[active.channel].label}
           </span>
           {active.priority && (
-            <span className={`text-[11px] font-bold ${PRIORITY_META[active.priority].tone}`}>
+            <span className={`text-xs font-bold ${PRIORITY_META[active.priority].tone}`}>
               {PRIORITY_META[active.priority].label} öncelik
             </span>
           )}
-          <span className="ml-auto text-[11px] text-on-surface-variant">
+          <span className="ml-auto text-xs text-on-surface-variant">
             {virtualTimeAt(rt, active.atSecond)}
           </span>
         </div>
@@ -1207,7 +1223,7 @@ export function Workspace({
               >
                 <p className="text-xs font-semibold text-on-surface-variant">Ek belge</p>
                 <p className="mt-1 text-sm font-semibold text-on-surface">
-                  ▤ {generatedDocs[active.id].title}
+                  {generatedDocs[active.id].title}
                 </p>
                 <p className="mt-1 line-clamp-3 text-xs text-on-surface-variant">
                   {generatedDocs[active.id].content.replace(/##\s*/g, "").slice(0, 260)}
@@ -1235,7 +1251,7 @@ export function Workspace({
 
         {active.channel === "meeting" && (
           <div className="rounded-md border border-[#35616E]/30 bg-[#35616E]/5 p-4">
-            <p className="text-xs font-bold text-[#35616E]">◷ {active.meeting?.topic}</p>
+            <p className="text-xs font-bold text-[#35616E]">{active.meeting?.topic}</p>
             {active.meeting?.time && (
               <p className="text-xs text-on-surface-variant">
                 Önerilen saat: {active.meeting.time}
@@ -1244,28 +1260,28 @@ export function Workspace({
             {meetingState[active.id] ? (
               <p className="mt-2 text-xs font-semibold text-primary">
                 {meetingState[active.id] === "accept"
-                  ? "✓ Katılıyorsun"
+                  ? "Katılıyorsun"
                   : meetingState[active.id] === "decline"
-                    ? "✕ Reddettin"
-                    : "↻ Erteleme istedin"}
+                    ? "Reddettin"
+                    : "Erteleme istedin"}
               </p>
             ) : (
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={() => respondMeeting(active, "accept")}
-                  className="rounded-lg bg-[#35616E] px-3 py-1.5 text-xs font-semibold text-white"
+                  className="min-h-11 rounded-lg bg-[#35616E] px-4 text-xs font-semibold text-white md:min-h-0 md:py-1.5"
                 >
                   Katıl
                 </button>
                 <button
                   onClick={() => respondMeeting(active, "reschedule")}
-                  className="rounded-lg border border-[#35616E]/40 px-3 py-1.5 text-xs font-semibold text-[#35616E]"
+                  className="min-h-11 rounded-lg border border-[#35616E]/40 px-4 text-xs font-semibold text-[#35616E] md:min-h-0 md:py-1.5"
                 >
                   Ertele
                 </button>
                 <button
                   onClick={() => respondMeeting(active, "decline")}
-                  className="rounded-lg border border-border-soft px-3 py-1.5 text-xs font-semibold text-on-surface-variant"
+                  className="min-h-11 rounded-lg border border-border-soft px-4 text-xs font-semibold text-on-surface-variant md:min-h-0 md:py-1.5"
                 >
                   Reddet
                 </button>
@@ -1282,6 +1298,7 @@ export function Workspace({
             Baskı anına yanıt ver
           </button>
         )}
+        <div ref={threadEnd} />
       </div>
 
       {active.npcId && (
@@ -1320,7 +1337,7 @@ export function Workspace({
                 key={b.label}
                 onClick={b.fn}
                 disabled={b.disabled}
-                className="flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-2.5 py-1 text-[11px] font-semibold text-primary hover:bg-primary/5 disabled:opacity-40"
+                className="min-h-9 flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 text-xs font-semibold text-primary hover:bg-primary/5 disabled:opacity-40 md:min-h-0 md:py-1"
               >
                 {b.label}
               </button>
@@ -1381,7 +1398,7 @@ export function Workspace({
     <div id="guide-coach" className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-border-soft bg-white/40 px-4 py-3">
         <h2 className="text-xs font-semibold text-primary">Coach</h2>
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary">
+        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-bold text-primary">
           {coachHakki === Infinity ? "∞ hak" : `${coachHakki} hak`}
         </span>
       </div>
@@ -1401,11 +1418,9 @@ export function Workspace({
             }`}
           >
             {m.isProactive ? (
-              <p className="mb-1 text-[11px] font-bold text-amber-700">✦ Coach önerisi</p>
+              <p className="mb-1 text-xs font-bold text-amber-700">Coach önerisi</p>
             ) : m.question ? (
-              <p className="mb-1 text-[11px] font-bold text-primary">
-                Sen: {m.question.slice(0, 80)}
-              </p>
+              <p className="mb-1 text-xs font-bold text-primary">Sen: {m.question.slice(0, 80)}</p>
             ) : null}
             <p className="text-on-surface-variant">{m.response ?? "Düşünüyor…"}</p>
           </div>
@@ -1417,7 +1432,7 @@ export function Workspace({
               .slice(-12)
               .reverse()
               .map((a, i) => (
-                <li key={i} className="flex gap-2 text-[11px] text-on-surface-variant">
+                <li key={i} className="flex gap-2 text-xs text-on-surface-variant">
                   <span className="tabular-nums text-primary">{a.virtualTime}</span>
                   <span className="line-clamp-2">{a.label}</span>
                 </li>
@@ -1532,7 +1547,7 @@ export function Workspace({
         <Link href="/" className="hidden text-lg font-semibold text-primary lg:block">
           Analist Rehberi
         </Link>
-        <div id="guide-timer" className="flex items-center gap-3">
+        <div id="guide-timer" className="flex items-center gap-2 md:gap-3">
           <div className="text-center leading-none">
             <p
               className={`text-2xl font-bold tabular-nums ${overtime ? "text-red-700" : "text-primary"}`}
@@ -1547,15 +1562,19 @@ export function Workspace({
             <button
               onClick={() => setPaused(!paused)}
               title={paused ? "Devam et" : "Duraklat"}
-              className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-primary hover:bg-primary/10"
+              className="flex h-10 w-8 items-center justify-center rounded-full text-primary hover:bg-primary/10 md:h-7 md:w-7"
             >
-              {paused ? "▶" : "❚❚"}
+              {paused ? (
+                <Play size={14} fill="currentColor" />
+              ) : (
+                <Pause size={14} fill="currentColor" />
+              )}
             </button>
             {([1, 2, 4] as Speed[]).map((s) => (
               <button
                 key={s}
                 onClick={() => setSpeed(s)}
-                className={`h-7 rounded-full px-2 text-[11px] font-bold ${speed === s ? "bg-primary text-white" : "text-on-surface-variant hover:bg-primary/10"}`}
+                className={`h-10 min-w-9 rounded-full px-2 text-xs font-bold md:h-7 md:min-w-0 ${speed === s ? "bg-primary text-white" : "text-on-surface-variant hover:bg-primary/10"}`}
               >
                 {s}x
               </button>
@@ -1564,9 +1583,10 @@ export function Workspace({
               onClick={() => nextEventSec !== null && jumpTo(nextEventSec)}
               disabled={nextEventSec === null}
               title="Sıradaki olaya atla"
-              className="h-7 rounded-full px-2 text-[11px] font-bold text-on-surface-variant hover:bg-primary/10 disabled:opacity-30"
+              aria-label="Sıradaki olaya atla"
+              className="h-10 min-w-9 rounded-full px-2 text-xs font-bold text-on-surface-variant hover:bg-primary/10 disabled:opacity-30 md:h-7 md:min-w-0"
             >
-              ⏭
+              <SkipForward size={15} />
             </button>
           </div>
         </div>
@@ -1591,20 +1611,21 @@ export function Workspace({
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 md:gap-2">
           <span className="hidden rounded-full border border-primary/20 px-2.5 py-1 text-xs font-semibold text-primary sm:inline">
             {levelLabel}
           </span>
           <button
             onClick={() => document.dispatchEvent(new CustomEvent("guide:restart"))}
             title="Rehberi tekrar başlat"
-            className="flex h-7 w-7 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-xs font-bold text-primary hover:bg-primary/10"
+            aria-label="Rehberi tekrar başlat"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-xs font-bold text-primary hover:bg-primary/10 md:h-7 md:w-7"
           >
             ?
           </button>
           <Link
             href={`/simulasyon/${rt.scenarioId}/${levelId}`}
-            className="text-xs font-semibold text-on-surface-variant hover:text-primary"
+            className="flex min-h-11 items-center px-1 text-sm font-semibold text-on-surface-variant hover:text-primary md:min-h-0"
           >
             Çık
           </Link>
@@ -1614,8 +1635,10 @@ export function Workspace({
       {aiDown && (
         <div className="flex flex-shrink-0 items-center justify-center gap-3 bg-secondary/10 px-4 py-1.5 text-center text-xs font-semibold text-secondary">
           <span>
-            {aiDown} Paydaşlar ve coach şu an sınırlı (kural tabanlı) yanıt veriyor; değerlendirme
-            de kural tabanlı yapılır.
+            {aiDown}{" "}
+            <span className="font-medium">
+              Kişiler ve coach hazır kurallarla cevap veriyor, puan da kurallara göre hesaplanıyor.
+            </span>
           </span>
           <button
             onClick={() => setAiDown(null)}
@@ -1628,7 +1651,8 @@ export function Workspace({
       )}
       {(paused || clock.hidden) && !draftOffer && (
         <div className="flex-shrink-0 bg-amber-50 px-4 py-1.5 text-center text-xs font-semibold text-amber-800">
-          Saat durdu{clock.hidden ? " (sekme arka planda)" : ""}. Devam etmek için ▶&apos;e bas.
+          Saat durdu{clock.hidden ? " (sekme arka planda)" : ""}. Devam etmek için oynat düğmesine
+          bas.
         </div>
       )}
       {overtime && (
@@ -1639,7 +1663,7 @@ export function Workspace({
       )}
 
       {/* MOBİL SEKME */}
-      <div className="flex h-10 flex-shrink-0 border-b border-border-soft md:hidden">
+      <div className="flex h-12 flex-shrink-0 border-b border-border-soft md:hidden">
         {(
           [
             ["gelen", `Gelen${unread ? ` (${unread})` : ""}`],
@@ -1703,7 +1727,7 @@ export function Workspace({
               <button
                 key={id}
                 onClick={() => setCenterTab(id)}
-                className={`border-b-2 py-2.5 text-sm font-semibold ${id === "coach" ? "xl:hidden" : ""} ${
+                className={`border-b-2 py-2.5 text-sm font-semibold ${id === "coach" ? "hidden md:block xl:hidden" : ""} ${
                   centerTab === id
                     ? "border-primary text-primary"
                     : "border-transparent text-on-surface-variant hover:text-primary"
@@ -1777,7 +1801,7 @@ export function Workspace({
             </div>
           </div>
           <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md md:px-7">
-            <span className="text-[11px] text-on-surface-variant">
+            <span className="text-xs text-on-surface-variant">
               {lastSavedAt
                 ? `Taslak otomatik kaydedildi, ${new Date(lastSavedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
                 : "Taslak otomatik kaydedilir"}
@@ -1998,7 +2022,7 @@ export function Workspace({
       </Dialog>
 
       {toast && (
-        <div className="fixed bottom-20 left-1/2 z-[60] max-w-[90vw] -translate-x-1/2 truncate rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg">
+        <div className="fixed left-1/2 top-3 z-[60] max-w-[90vw] -translate-x-1/2 truncate rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg md:bottom-20 md:top-auto">
           {toast}
         </div>
       )}

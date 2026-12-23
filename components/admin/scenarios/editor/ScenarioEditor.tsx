@@ -65,6 +65,8 @@ export function ScenarioEditor({ initialScenario }: Props) {
     }
   }
 
+  const [saveError, setSaveError] = useState(false);
+
   const handleSave = useCallback(async () => {
     if (saving) return;
     setSaving(true);
@@ -76,6 +78,9 @@ export function ScenarioEditor({ initialScenario }: Props) {
       }
       setLastSaved(new Date());
       setDirty(false);
+      setSaveError(false);
+    } catch {
+      setSaveError(true);
     } finally {
       setSaving(false);
     }
@@ -155,36 +160,43 @@ export function ScenarioEditor({ initialScenario }: Props) {
   return (
     <div className="space-y-4">
       {/* Top bar */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="font-newsreader text-xl font-semibold text-[#1A1A1A]">
+          <h1 className="text-xl font-semibold text-[#1C2426]">
             {scenario.title || "Yeni Senaryo"}
           </h1>
-          <p className="mt-0.5 text-xs text-[#A0A0A0]">
-            {saving
-              ? "Kaydediliyor..."
-              : lastSaved
-                ? `Kaydedildi • ${lastSaved.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
-                : dirty
-                  ? "Kaydedilmemiş değişiklikler"
-                  : ""}
+          <p className="mt-0.5 text-xs text-[#5F6C6E]">
+            {saveError && !saving
+              ? "Kaydedilemedi, tekrar dene"
+              : saving
+                ? "Kaydediliyor"
+                : lastSaved
+                  ? `Kaydedildi, ${lastSaved.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
+                  : dirty
+                    ? "Kaydedilmemiş değişiklikler"
+                    : ""}
           </p>
         </div>
         <button
           type="button"
           onClick={handleSave}
           disabled={saving}
-          className="rounded-lg bg-[#32533B] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60"
+          className="hidden min-h-11 flex-shrink-0 rounded bg-[#2C5A66] px-4 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60 lg:block"
         >
           {saving ? "Kaydediliyor..." : "Kaydet"}
         </button>
       </div>
 
       {/* Main layout */}
-      <div className="flex items-start gap-8">
-        <EditorSidebar scenario={scenario} activeSection={activeSection} />
+      <div className="lg:flex lg:items-start lg:gap-8">
+        <EditorSidebar
+          scenario={scenario}
+          activeSection={activeSection}
+          saving={saving}
+          onSave={handleSave}
+        />
 
-        <div className="flex-1 space-y-6">
+        <div className="min-w-0 flex-1 space-y-6 pt-4 lg:pt-0">
           <GeneralInfoSection
             scenarioId={scenario.id || undefined}
             data={scenario}

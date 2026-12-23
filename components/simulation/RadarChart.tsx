@@ -38,13 +38,13 @@ export function RadarChart({
           key={lv}
           points={poly(axes.map(() => lv))}
           fill="none"
-          stroke="#E8E2D4"
+          stroke="#CBD3D3"
           strokeWidth={lv === 10 ? 1.2 : 0.8}
         />
       ))}
       {axes.map((_, i) => {
         const [x, y] = pt(i, 10);
-        return <line key={i} x1={c} y1={c} x2={x} y2={y} stroke="#E8E2D4" strokeWidth={0.8} />;
+        return <line key={i} x1={c} y1={c} x2={x} y2={y} stroke="#CBD3D3" strokeWidth={0.8} />;
       })}
       {compare && (
         <polygon
@@ -73,7 +73,7 @@ export function RadarChart({
           Math.abs(Math.cos(ang)) < 0.2 ? "middle" : Math.cos(ang) > 0 ? "start" : "end";
         return (
           <g key={a.label}>
-            <text x={lx} y={ly} textAnchor={anchor} fontSize={11} fontWeight={600} fill="#4A4A4A">
+            <text x={lx} y={ly} textAnchor={anchor} fontSize={11} fontWeight={600} fill="#4B585A">
               {a.label}
             </text>
             <text
@@ -84,7 +84,7 @@ export function RadarChart({
               fontWeight={700}
               fill="#2C5A66"
             >
-              {a.value.toFixed(1)}
+              {a.value.toFixed(1).replace(".", ",")}
             </text>
           </g>
         );

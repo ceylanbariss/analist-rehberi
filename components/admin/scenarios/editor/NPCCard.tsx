@@ -1,12 +1,12 @@
-﻿"use client";
+"use client";
 
 import type { ScenarioNPC } from "@/types/admin";
 import { ChevronDown, ChevronUp, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 const AVATAR_COLORS = [
-  "#32533B",
-  "#4A6B52",
+  "#2C5A66",
+  "#1C2426",
   "#5C7BC7",
   "#7B5CC7",
   "#C75C7B",
@@ -41,64 +41,65 @@ export function NPCCard({ npc, onChange, onDelete, onAIGenerate }: Props) {
   }
 
   return (
-    <div className="rounded-lg border border-[#E8E2D4] bg-white">
+    <div className="rounded border border-[#CBD3D3] bg-white">
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3">
         <button
           type="button"
-          className="flex items-center gap-2 text-sm font-medium text-[#1A1A1A]"
+          className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left text-sm font-medium text-[#1C2426]"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           <span
-            className="flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold text-white"
+            className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
             style={{ backgroundColor: npc.avatar.color }}
           >
             {npc.avatar.initials || "?"}
           </span>
           <span>
             {npc.name || "(isimsiz)"}{" "}
-            {npc.role && <span className="font-normal text-[#767676]">— {npc.role}</span>}
+            {npc.role && <span className="block font-normal text-[#4B585A]">{npc.role}</span>}
           </span>
         </button>
         <button
           type="button"
           onClick={onDelete}
-          className="rounded p-1 text-[#A0A0A0] hover:bg-red-50 hover:text-red-500"
+          aria-label="Kişiyi sil"
+          className="grid h-10 w-10 flex-shrink-0 place-items-center rounded text-[#5F6C6E] hover:bg-red-50 hover:text-red-500"
         >
           <Trash2 size={14} />
         </button>
       </div>
 
       {open && (
-        <div className="space-y-4 border-t border-[#E8E2D4] p-4">
+        <div className="space-y-4 border-t border-[#CBD3D3] p-4">
           {/* İsim + Rol + Baş harfler */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#767676]">İsim</label>
+              <label className="mb-1 block text-xs font-medium text-[#4B585A]">İsim</label>
               <input
                 type="text"
                 value={npc.name}
                 onChange={(e) => update({ name: e.target.value })}
                 placeholder="Ahmet Yılmaz"
-                className="w-full rounded-lg border border-[#E8E2D4] px-3 py-2 text-sm outline-none focus:border-[#32533B]"
+                className="w-full rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#767676]">Rol</label>
+              <label className="mb-1 block text-xs font-medium text-[#4B585A]">Rol</label>
               <input
                 type="text"
                 value={npc.role}
                 onChange={(e) => update({ role: e.target.value })}
                 placeholder="Proje Yöneticisi"
-                className="w-full rounded-lg border border-[#E8E2D4] px-3 py-2 text-sm outline-none focus:border-[#32533B]"
+                className="w-full rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#767676]">Baş Harfler</label>
+              <label className="mb-1 block text-xs font-medium text-[#4B585A]">Baş Harfler</label>
               <input
                 type="text"
                 value={npc.avatar.initials}
@@ -107,11 +108,11 @@ export function NPCCard({ npc, onChange, onDelete, onAIGenerate }: Props) {
                   update({ avatar: { ...npc.avatar, initials: e.target.value.toUpperCase() } })
                 }
                 placeholder="AY"
-                className="w-full rounded-lg border border-[#E8E2D4] px-3 py-2 text-sm outline-none focus:border-[#32533B]"
+                className="w-full rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#767676]">Avatar Rengi</label>
+              <label className="mb-1 block text-xs font-medium text-[#4B585A]">Avatar Rengi</label>
               <div className="flex items-center gap-1.5 pt-0.5">
                 {AVATAR_COLORS.map((c) => (
                   <button
@@ -120,7 +121,7 @@ export function NPCCard({ npc, onChange, onDelete, onAIGenerate }: Props) {
                     onClick={() => update({ avatar: { ...npc.avatar, color: c } })}
                     style={{ backgroundColor: c }}
                     className={`h-5 w-5 rounded-full transition-transform ${
-                      npc.avatar.color === c ? "scale-125 ring-2 ring-[#32533B] ring-offset-1" : ""
+                      npc.avatar.color === c ? "scale-125 ring-2 ring-[#2C5A66] ring-offset-1" : ""
                     }`}
                   />
                 ))}
@@ -130,40 +131,40 @@ export function NPCCard({ npc, onChange, onDelete, onAIGenerate }: Props) {
 
           {/* Kişilik */}
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#767676]">Kişilik</label>
+            <label className="mb-1 block text-xs font-medium text-[#4B585A]">Kişilik</label>
             <textarea
               value={npc.personality}
               onChange={(e) => update({ personality: e.target.value })}
               rows={2}
               placeholder="Deadline baskısı yüksek, sonuç odaklı"
-              className="w-full resize-none rounded-lg border border-[#E8E2D4] px-3 py-2 text-sm outline-none focus:border-[#32533B]"
+              className="w-full resize-none rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
             />
           </div>
 
           {/* Ton */}
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#767676]">İletişim Tonu</label>
+            <label className="mb-1 block text-xs font-medium text-[#4B585A]">İletişim Tonu</label>
             <textarea
               value={npc.tone}
               onChange={(e) => update({ tone: e.target.value })}
               rows={2}
               placeholder="Direkt, resmi-yarı resmi, aceleci"
-              className="w-full resize-none rounded-lg border border-[#E8E2D4] px-3 py-2 text-sm outline-none focus:border-[#32533B]"
+              className="w-full resize-none rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
             />
           </div>
 
           {/* Tipik Replikler */}
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#767676]">Tipik Replikler</label>
+            <label className="mb-1 block text-xs font-medium text-[#4B585A]">Tipik Replikler</label>
             <div className="mb-2 flex flex-wrap gap-2">
               {npc.typicalPhrases.map((p, i) => (
                 <span
                   key={i}
-                  className="flex items-center gap-1 rounded-full bg-[#F2EEE6] px-2.5 py-1 text-xs text-[#1A1A1A]"
+                  className="flex items-center gap-1 rounded-full bg-[#DCE2E1] px-2.5 py-1 text-xs text-[#1C2426]"
                 >
                   {p}
                   <button type="button" onClick={() => removePhrase(i)}>
-                    <X size={11} className="text-[#A0A0A0]" />
+                    <X size={11} className="text-[#5F6C6E]" />
                   </button>
                 </span>
               ))}
@@ -175,12 +176,12 @@ export function NPCCard({ npc, onChange, onDelete, onAIGenerate }: Props) {
                 onChange={(e) => setPhraseInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addPhrase())}
                 placeholder="Yeni replik ekle ve Enter'a bas"
-                className="flex-1 rounded-lg border border-[#E8E2D4] px-3 py-2 text-sm outline-none focus:border-[#32533B]"
+                className="min-w-0 flex-1 rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
               />
               <button
                 type="button"
                 onClick={addPhrase}
-                className="rounded-lg border border-[#E8E2D4] px-3 py-2 text-xs text-[#32533B] hover:bg-[#F2EEE6]"
+                className="rounded border border-[#CBD3D3] px-3 py-2 text-xs text-[#2C5A66] hover:bg-[#DCE2E1]"
               >
                 Ekle
               </button>
@@ -189,8 +190,8 @@ export function NPCCard({ npc, onChange, onDelete, onAIGenerate }: Props) {
 
           {/* System Prompt */}
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#767676]">
-              AI System Prompt
+            <label className="mb-1 block text-xs font-medium text-[#4B585A]">
+              Yapay zekâ talimatı
             </label>
             <textarea
               value={npc.systemPrompt}
@@ -199,7 +200,7 @@ export function NPCCard({ npc, onChange, onDelete, onAIGenerate }: Props) {
               placeholder={
                 "Sen TechCorp A.Ş.'nin proje yöneticisisin.\nDeadline'lar konusunda baskıcısın..."
               }
-              className="w-full resize-none rounded-lg border border-[#E8E2D4] px-3 py-2 font-mono text-sm outline-none focus:border-[#32533B]"
+              className="w-full resize-none rounded border border-[#CBD3D3] px-3 py-2 text-sm outline-none focus:border-[#2C5A66]"
             />
           </div>
 
@@ -208,9 +209,9 @@ export function NPCCard({ npc, onChange, onDelete, onAIGenerate }: Props) {
             <button
               type="button"
               onClick={() => onAIGenerate(npc.id)}
-              className="flex items-center gap-1.5 rounded-lg border border-[#E8E2D4] px-3 py-2 text-xs text-[#32533B] hover:bg-[#F2EEE6]"
+              className="flex items-center gap-1.5 rounded border border-[#CBD3D3] px-3 py-2 text-xs text-[#2C5A66] hover:bg-[#DCE2E1]"
             >
-              🔄 AI ile Oluştur
+              Yapay zekâ ile oluştur
             </button>
           </div>
         </div>

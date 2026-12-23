@@ -90,7 +90,7 @@ export function TimelineBlockList({ blocks, npcs, onChange }: Props) {
         <button
           type="button"
           onClick={() => setShowSelector((v) => !v)}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#C8C0B0] py-3 text-sm text-[#767676] transition-colors hover:border-[#32533B] hover:text-[#32533B]"
+          className="flex w-full items-center justify-center gap-2 rounded border border-dashed border-[#9CA8A9] py-3 text-sm text-[#4B585A] transition-colors hover:border-[#2C5A66] hover:text-[#2C5A66]"
         >
           <Plus size={14} />
           Blok Ekle (veya &quot;/&quot; yaz)

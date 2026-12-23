@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { NPCCard } from "@/components/admin/scenarios/editor/NPCCard";
 import { createEmptyNPC, type AdminScenario, type ScenarioNPC } from "@/types/admin";
@@ -77,22 +77,25 @@ export function NPCSection({ data, onChange }: Props) {
   }
 
   return (
-    <section id="npc-kadrosu" className="rounded-xl border border-[#E8E2D4] bg-white p-8">
+    <section
+      id="npc-kadrosu"
+      className="scroll-mt-32 rounded-md border border-[#CBD3D3] bg-white p-4 sm:p-8 lg:scroll-mt-6"
+    >
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="font-newsreader text-xl font-semibold text-[#1A1A1A]">NPC Kadrosu</h2>
+        <h2 className="text-xl font-semibold text-[#1C2426]">Kişiler</h2>
         <button
           type="button"
           onClick={addNPC}
-          className="flex items-center gap-1.5 rounded-lg bg-[#32533B] px-3 py-2 text-sm font-medium text-white hover:opacity-90"
+          className="flex items-center gap-1.5 rounded bg-[#2C5A66] px-3 py-2 text-sm font-medium text-white hover:opacity-90"
         >
-          <Plus size={14} /> NPC Ekle
+          <Plus size={14} /> Kişi ekle
         </button>
       </div>
 
       {data.npcs.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[#C8C0B0] py-10 text-center">
-          <p className="text-sm text-[#767676]">
-            Henüz karakter eklenmedi. &quot;+ NPC Ekle&quot; ile başla.
+        <div className="rounded border border-dashed border-[#9CA8A9] py-10 text-center">
+          <p className="text-sm text-[#4B585A]">
+            Henüz karakter eklenmedi. &quot;+ Kişi ekle&quot; ile başla.
           </p>
         </div>
       ) : (
@@ -112,39 +115,39 @@ export function NPCSection({ data, onChange }: Props) {
       {/* AI Modal */}
       {aiModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div className="w-full max-w-md rounded-xl border border-[#E8E2D4] bg-white p-6 shadow-xl">
+          <div className="w-full max-w-md rounded-md border border-[#CBD3D3] bg-white p-6 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-newsreader flex items-center gap-2 text-lg font-semibold text-[#1A1A1A]">
-                <Sparkles size={16} className="text-[#4A6B52]" />
+              <h3 className="flex items-center gap-2 text-lg font-semibold text-[#1C2426]">
+                <Sparkles size={16} className="text-[#1C2426]" />
                 AI ile NPC Oluştur
               </h3>
               <button
                 onClick={() => setAiModalOpen(false)}
-                className="rounded p-1 text-[#A0A0A0] hover:bg-[#F2EEE6]"
+                className="rounded p-1 text-[#5F6C6E] hover:bg-[#DCE2E1]"
               >
                 <X size={16} />
               </button>
             </div>
-            <p className="mb-3 text-sm text-[#767676]">Bu karakter nasıl biri? Kısaca tarif et.</p>
+            <p className="mb-3 text-sm text-[#4B585A]">Bu karakter nasıl biri? Kısaca tarif et.</p>
             <textarea
               rows={4}
               value={aiDescription}
               onChange={(e) => setAiDescription(e.target.value)}
               placeholder="Sabırsız, teknolojiden anlamayan, müşteri tarafı temsil eden biri"
-              className="mb-4 w-full resize-none rounded-lg border border-[#E8E2D4] px-3 py-2.5 text-sm outline-none focus:border-[#32533B]"
+              className="mb-4 w-full resize-none rounded border border-[#CBD3D3] px-3 py-2.5 text-sm outline-none focus:border-[#2C5A66]"
               autoFocus
             />
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setAiModalOpen(false)}
-                className="rounded-lg border border-[#E8E2D4] px-4 py-2 text-sm text-[#767676] hover:bg-[#F2EEE6]"
+                className="rounded border border-[#CBD3D3] px-4 py-2 text-sm text-[#4B585A] hover:bg-[#DCE2E1]"
               >
                 İptal
               </button>
               <button
                 onClick={generateNPC}
                 disabled={!aiDescription.trim() || aiLoading}
-                className="flex items-center gap-2 rounded-lg bg-[#4A6B52] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                className="flex items-center gap-2 rounded bg-[#1C2426] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
               >
                 {aiLoading && <Loader2 size={13} className="animate-spin" />}
                 Oluştur

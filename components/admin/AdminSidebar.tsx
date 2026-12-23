@@ -1,16 +1,17 @@
-﻿"use client";
+"use client";
 
 import { useAdminAuth } from "@/components/admin/AdminGuard";
 import { Logo } from "@/components/ui/Logo";
+import { ROLE_LABELS } from "@/components/admin/users/UserTable";
 import { auth } from "@/lib/firebase";
 import { signOut } from "firebase/auth";
-import { BarChart2, FileText, Home, LogOut, Menu, Users, X } from "lucide-react";
+import { BarChart2, FileText, Home, LogOut, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
 const navItems = [
-  { href: "/admin", label: "Dashboard", icon: BarChart2 },
+  { href: "/admin", label: "Özet", icon: BarChart2 },
   { href: "/admin/senaryolar", label: "Senaryolar", icon: FileText },
 ];
 
@@ -42,13 +43,11 @@ export function AdminSidebar() {
   }
 
   const SidebarContent = () => (
-    <div className="flex h-full w-64 flex-col border-r border-[#E8E2D4] bg-white">
+    <div className="flex h-full w-64 flex-col border-r border-[#CBD3D3] bg-white">
       {/* Logo */}
-      <div className="flex items-center gap-2 border-b border-[#E8E2D4] px-6 py-5">
-        <Logo variant="full" className="h-7 w-auto" />
-        <span className="rounded bg-[#4A6B52] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
-          Admin
-        </span>
+      <div className="flex items-center gap-2 border-b border-[#CBD3D3] px-6 py-5">
+        <Logo variant="icon" className="h-6 w-6" />
+        <span className="font-semibold">Yönetim paneli</span>
       </div>
 
       {/* Nav */}
@@ -59,10 +58,10 @@ export function AdminSidebar() {
               <Link
                 href={href}
                 onClick={() => setMobileOpen(false)}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                className={`flex items-center gap-3 rounded px-3 py-3 text-sm font-medium transition-colors ${
                   isActive(href)
-                    ? "border-l-2 border-[#4A6B52] bg-[#FAF8F3] text-[#32533B]"
-                    : "text-[#4A4A4A] hover:bg-[#FAF8F3] hover:text-[#32533B]"
+                    ? "bg-[#DCE2E1] text-[#2C5A66]"
+                    : "text-[#4B585A] hover:bg-[#E9EDEC] hover:text-[#2C5A66]"
                 }`}
               >
                 <Icon size={16} />
@@ -77,10 +76,10 @@ export function AdminSidebar() {
                 <Link
                   href={href}
                   onClick={() => setMobileOpen(false)}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                  className={`flex items-center gap-3 rounded px-3 py-3 text-sm font-medium transition-colors ${
                     isActive(href)
-                      ? "border-l-2 border-[#4A6B52] bg-[#FAF8F3] text-[#32533B]"
-                      : "text-[#4A4A4A] hover:bg-[#FAF8F3] hover:text-[#32533B]"
+                      ? "bg-[#DCE2E1] text-[#2C5A66]"
+                      : "text-[#4B585A] hover:bg-[#E9EDEC] hover:text-[#2C5A66]"
                   }`}
                 >
                   <Icon size={16} />
@@ -89,36 +88,37 @@ export function AdminSidebar() {
               </li>
             ))}
 
-          <li className="mt-4 border-t border-[#E8E2D4] pt-4">
+          <li className="mt-4 border-t border-[#CBD3D3] pt-4">
             <Link
               href="/"
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#767676] transition-colors hover:bg-[#FAF8F3] hover:text-[#32533B]"
+              className="flex items-center gap-3 rounded px-3 py-3 text-sm font-medium text-[#4B585A] transition-colors hover:bg-[#E9EDEC] hover:text-[#2C5A66]"
             >
               <Home size={16} />
-              Ana Siteye Dön
+              Siteye dön
             </Link>
           </li>
         </ul>
       </nav>
 
       {/* User */}
-      <div className="border-t border-[#E8E2D4] px-4 py-4">
+      <div className="border-t border-[#CBD3D3] px-4 py-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#32533B] text-xs font-semibold text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2C5A66] text-xs font-semibold text-white">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-medium text-[#1A1A1A]">
+            <p className="truncate text-xs font-medium text-[#1C2426]">
               {user?.displayName ?? user?.email}
             </p>
-            <span className="inline-block rounded bg-[#F2EEE6] px-1.5 py-0.5 text-[10px] font-medium capitalize text-[#32533B]">
-              {role}
+            <span className="inline-block rounded bg-[#DCE2E1] px-1.5 py-0.5 text-xs font-medium text-[#2C5A66]">
+              {role ? ROLE_LABELS[role] : ""}
             </span>
           </div>
           <button
             onClick={handleSignOut}
-            title="Çıkış"
-            className="rounded p-1 text-[#767676] transition-colors hover:bg-[#FAF8F3] hover:text-[#4A6B52]"
+            title="Çıkış yap"
+            aria-label="Çıkış yap"
+            className="grid h-11 w-11 place-items-center rounded text-[#4B585A] transition-colors hover:bg-[#E9EDEC] hover:text-[#1C2426]"
           >
             <LogOut size={15} />
           </button>
@@ -129,33 +129,41 @@ export function AdminSidebar() {
 
   return (
     <>
-      {/* Mobile toggle */}
-      <button
-        className="fixed left-4 top-4 z-50 rounded-lg border border-[#E8E2D4] bg-white p-2 shadow-sm lg:hidden"
-        onClick={() => setMobileOpen((v) => !v)}
-      >
-        {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-      </button>
+      {/* Telefon üst çubuğu */}
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#CBD3D3] bg-white px-4 lg:hidden">
+        <Link href="/admin" className="flex items-center gap-2 font-semibold">
+          <Logo variant="icon" className="h-6 w-6" />
+          Yönetim paneli
+        </Link>
+        <button
+          type="button"
+          aria-expanded={mobileOpen}
+          className="min-h-11 px-2 font-semibold"
+          onClick={() => setMobileOpen((v) => !v)}
+        >
+          {mobileOpen ? "Kapat" : "Menü"}
+        </button>
+      </div>
 
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/30 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       {/* Mobile drawer */}
       <div
-        className={`fixed inset-y-0 left-0 z-40 transition-transform duration-300 lg:hidden ${
-          mobileOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed inset-y-0 left-0 z-50 transition-transform duration-300 lg:hidden ${
+          mobileOpen ? "translate-x-0" : "invisible -translate-x-full"
         }`}
       >
         <SidebarContent />
       </div>
 
       {/* Desktop sidebar */}
-      <div className="hidden lg:flex">
+      <div className="sticky top-0 hidden h-screen lg:flex">
         <SidebarContent />
       </div>
     </>

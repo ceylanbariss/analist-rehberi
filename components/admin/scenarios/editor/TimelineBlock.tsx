@@ -11,13 +11,13 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ChevronDown, ChevronUp, GripVertical, Trash2 } from "lucide-react";
 
-const BLOCK_META: Record<BlockType, { emoji: string; label: string }> = {
-  email: { emoji: "📧", label: "E-POSTA" },
-  slack_message: { emoji: "💬", label: "SLACK MESAJI" },
-  meeting_request: { emoji: "📅", label: "TOPLANTI TALEBİ" },
-  document: { emoji: "📄", label: "DOKÜMAN" },
-  system_alert: { emoji: "🚨", label: "SİSTEM UYARISI" },
-  task: { emoji: "📋", label: "GÖREV ATAMA" },
+const BLOCK_META: Record<BlockType, { label: string }> = {
+  email: { label: "E-posta" },
+  slack_message: { label: "Slack mesajı" },
+  meeting_request: { label: "Toplantı talebi" },
+  document: { label: "Doküman" },
+  system_alert: { label: "Sistem uyarısı" },
+  task: { label: "Görev atama" },
 };
 
 function npcLabel(npcs: ScenarioNPC[], npcId?: string) {
@@ -51,44 +51,45 @@ export function TimelineBlockCard({ block, npcs, onChange, onDelete }: Props) {
     <div
       ref={setNodeRef}
       style={style}
-      className={`rounded-lg border bg-white ${isDragging ? "border-[#32533B] shadow-lg" : "border-[#E8E2D4]"}`}
+      className={`rounded border bg-white ${isDragging ? "border-[#2C5A66] shadow-lg" : "border-[#CBD3D3]"}`}
     >
       {/* Header */}
       <div className="flex items-center gap-2 px-3 py-3">
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab touch-none text-[#C8C0B0] hover:text-[#767676] active:cursor-grabbing"
+          className="cursor-grab touch-none text-[#9CA8A9] hover:text-[#4B585A] active:cursor-grabbing"
         >
           <GripVertical size={16} />
         </button>
 
         <button
           type="button"
-          className="flex flex-1 items-center gap-2 text-left"
+          className="flex min-h-11 min-w-0 flex-1 flex-wrap items-center gap-x-2 text-left"
           onClick={() => onChange({ ...block, collapsed: !collapsed })}
         >
-          <span className="text-base">{meta.emoji}</span>
-          <span className="text-xs font-semibold tracking-wider text-[#767676]">{meta.label}</span>
+          <span className="text-sm font-semibold">{meta.label}</span>
           {block.content.npcId && (
-            <span className="text-xs text-[#A0A0A0]">• {npcLabel(npcs, block.content.npcId)}</span>
+            <span className="text-xs text-[#5F6C6E]">{npcLabel(npcs, block.content.npcId)}</span>
           )}
           {block.content.subject && (
-            <span className="truncate text-xs text-[#A0A0A0]">• {block.content.subject}</span>
+            <span className="w-full truncate text-xs text-[#5F6C6E]">{block.content.subject}</span>
           )}
         </button>
 
         <button
           type="button"
           onClick={() => onChange({ ...block, collapsed: !collapsed })}
-          className="rounded p-1 text-[#A0A0A0] hover:bg-[#F2EEE6]"
+          aria-label={collapsed ? "Aç" : "Kapat"}
+          className="grid h-10 w-9 flex-shrink-0 place-items-center rounded text-[#5F6C6E] hover:bg-[#DCE2E1]"
         >
           {collapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
         </button>
         <button
           type="button"
           onClick={onDelete}
-          className="rounded p-1 text-[#A0A0A0] hover:bg-red-50 hover:text-red-500"
+          aria-label="Bloğu sil"
+          className="grid h-10 w-9 flex-shrink-0 place-items-center rounded text-[#5F6C6E] hover:bg-red-50 hover:text-red-500"
         >
           <Trash2 size={14} />
         </button>
@@ -96,7 +97,7 @@ export function TimelineBlockCard({ block, npcs, onChange, onDelete }: Props) {
 
       {/* Body */}
       {!collapsed && (
-        <div className="border-t border-[#E8E2D4] p-4">
+        <div className="border-t border-[#CBD3D3] p-4">
           {block.type === "email" && <EmailBlock block={block} npcs={npcs} onChange={onChange} />}
           {block.type === "slack_message" && (
             <SlackBlock block={block} npcs={npcs} onChange={onChange} />

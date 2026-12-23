@@ -24,7 +24,7 @@ const TYPE_CONFIG: Record<ArtefactType, { label: string; color: string; bg: stri
   jira: { label: "Jira Ticket", color: "#0052CC", bg: "#E8F0FE" },
   incident: { label: "Incident Report", color: "#DE350B", bg: "#FFEBE6" },
   meeting: { label: "Meeting Notes", color: "#00875A", bg: "#E3FCEF" },
-  email: { label: "Email Chain", color: "#505F79", bg: "#F4F5F7" },
+  email: { label: "Email Chain", color: "#4B585A", bg: "#F4F5F7" },
   uat: { label: "UAT Feedback", color: "#6554C0", bg: "#EAE6FF" },
   requirement: { label: "Requirement Doc", color: "#FF8B00", bg: "#FFFAE6" },
   bug: { label: "Bug Report", color: "#BF2600", bg: "#FFEBE6" },
@@ -45,16 +45,16 @@ const TYPE_ICONS: Record<ArtefactType, string> = {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-1 block text-xs font-semibold text-[#505F79]">{label}</label>
+      <label className="mb-1 block text-xs font-semibold text-[#4B585A]">{label}</label>
       {children}
     </div>
   );
 }
 
 const inp =
-  "w-full rounded-md border border-[#E8E2D4] px-2.5 py-1.5 text-sm outline-none focus:border-[#32533B]";
+  "w-full rounded-md border border-[#CBD3D3] px-2.5 py-1.5 text-sm outline-none focus:border-[#2C5A66]";
 const ta =
-  "w-full resize-y rounded-md border border-[#E8E2D4] px-2.5 py-1.5 text-sm outline-none focus:border-[#32533B]";
+  "w-full resize-y rounded-md border border-[#CBD3D3] px-2.5 py-1.5 text-sm outline-none focus:border-[#2C5A66]";
 
 function ArrayField<T>({
   label,
@@ -79,11 +79,11 @@ function ArrayField<T>({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
-        <span className="text-xs font-semibold text-[#505F79]">{label}</span>
+        <span className="text-xs font-semibold text-[#4B585A]">{label}</span>
         <button
           type="button"
           onClick={() => onChange([...items, createItem()])}
-          className="rounded px-2 py-0.5 text-xs font-medium text-[#32533B] hover:bg-[#32533B]/10"
+          className="rounded px-2 py-0.5 text-xs font-medium text-[#2C5A66] hover:bg-[#2C5A66]/10"
         >
           + {addLabel}
         </button>
@@ -98,7 +98,7 @@ function ArrayField<T>({
           )
         )}
         {items.length === 0 && (
-          <p className="rounded-md border border-dashed border-[#E8E2D4] py-2 text-center text-xs text-[#A0A0A0]">
+          <p className="rounded-md border border-dashed border-[#CBD3D3] py-2 text-center text-xs text-[#5F6C6E]">
             Henüz yok
           </p>
         )}
@@ -161,7 +161,7 @@ function JiraForm({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Jira ID">
           <input
             value={m.jiraId}
@@ -271,7 +271,7 @@ function JiraForm({
         createItem={() => ({ author: "", role: "", date: "", text: "" })}
         addLabel="Yorum Ekle"
         renderItem={(item, i, update, remove) => (
-          <div key={i} className="space-y-1.5 rounded-md border border-[#E8E2D4] p-2">
+          <div key={i} className="space-y-1.5 rounded-md border border-[#CBD3D3] p-2">
             <div className="flex gap-2">
               <input
                 value={item.author}
@@ -327,7 +327,7 @@ function IncidentForm({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Incident ID">
           <input
             value={m.incidentId}
@@ -472,7 +472,7 @@ function MeetingForm({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Tarih & Saat">
           <input
             value={m.date}
@@ -624,7 +624,7 @@ function EmailForm({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Gönderen">
           <input
             value={m.from}
@@ -667,7 +667,7 @@ function EmailForm({
         createItem={() => ({ from: "", date: "", body: "" })}
         addLabel="Yanıt Ekle"
         renderItem={(item, i, update, remove) => (
-          <div key={i} className="space-y-1.5 rounded-md border border-[#E8E2D4] p-2">
+          <div key={i} className="space-y-1.5 rounded-md border border-[#CBD3D3] p-2">
             <div className="flex gap-2">
               <input
                 value={item.from}
@@ -711,7 +711,7 @@ function UATForm({ draft, onChange }: { draft: UATArtefact; onChange: (a: UATArt
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Test ID">
           <input
             value={m.testId}
@@ -766,7 +766,7 @@ function UATForm({ draft, onChange }: { draft: UATArtefact; onChange: (a: UATArt
         createItem={() => ({ id: "", description: "", expected: "", actual: "", status: "Pass" })}
         addLabel="Test Case Ekle"
         renderItem={(item, i, update, remove) => (
-          <div key={i} className="space-y-1.5 rounded-md border border-[#E8E2D4] p-2">
+          <div key={i} className="space-y-1.5 rounded-md border border-[#CBD3D3] p-2">
             <div className="flex gap-2">
               <input
                 value={item.id}
@@ -847,7 +847,7 @@ function RequirementForm({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Gereksinim ID">
           <input
             value={m.reqId}
@@ -911,7 +911,7 @@ function BugForm({ draft, onChange }: { draft: BugArtefact; onChange: (a: BugArt
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Field label="Bug ID">
           <input
             value={m.bugId}
@@ -1055,22 +1055,20 @@ export function ArtefactSection({ documents, onChange }: Props) {
   return (
     <div>
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-[#767676]">
-          Dokümanlar (Artefactlar)
-        </h3>
+        <h3 className="text-sm font-semibold text-[#4B585A]">Dokümanlar</h3>
         <button
           type="button"
           onClick={openNew}
-          className="rounded-lg border border-[#32533B] px-3 py-1.5 text-xs font-medium text-[#32533B] hover:bg-[#32533B]/5"
+          className="rounded border border-[#2C5A66] px-3 py-1.5 text-xs font-medium text-[#2C5A66] hover:bg-[#2C5A66]/5"
         >
-          + Artefact Ekle
+          Doküman ekle
         </button>
       </div>
 
       {/* Artefact list */}
       {documents.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-[#E8E2D4] py-6 text-center text-sm text-[#A0A0A0]">
-          Bu seviye için henüz artefact yok.
+        <p className="rounded border border-dashed border-[#CBD3D3] py-6 text-center text-sm text-[#5F6C6E]">
+          Bu seviye için henüz doküman yok.
         </p>
       ) : (
         <div className="space-y-2">
@@ -1079,15 +1077,15 @@ export function ArtefactSection({ documents, onChange }: Props) {
             return (
               <div
                 key={doc.id}
-                className="flex items-center gap-3 rounded-lg border border-[#E8E2D4] bg-white px-4 py-3"
+                className="flex items-center gap-3 rounded border border-[#CBD3D3] bg-white px-4 py-3"
               >
                 <span className="text-lg">{TYPE_ICONS[doc.type]}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-[#1A1A1A]">
+                  <p className="truncate text-sm font-medium text-[#1C2426]">
                     {doc.title || "(Başlıksız)"}
                   </p>
                   <span
-                    className="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                    className="inline-block rounded-full px-2 py-0.5 text-xs font-semibold"
                     style={{ background: cfg.bg, color: cfg.color }}
                   >
                     {cfg.label}
@@ -1096,7 +1094,7 @@ export function ArtefactSection({ documents, onChange }: Props) {
                 <button
                   type="button"
                   onClick={() => openEdit(doc)}
-                  className="rounded px-2.5 py-1 text-xs font-medium text-[#32533B] hover:bg-[#32533B]/5"
+                  className="rounded px-2.5 py-1 text-xs font-medium text-[#2C5A66] hover:bg-[#2C5A66]/5"
                 >
                   Düzenle
                 </button>
@@ -1121,10 +1119,10 @@ export function ArtefactSection({ documents, onChange }: Props) {
             if (e.target === e.currentTarget) setModal({ mode: "closed" });
           }}
         >
-          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-xl bg-white shadow-2xl">
+          <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-md bg-white shadow-2xl">
             {/* Modal header */}
-            <div className="flex items-center justify-between border-b border-[#E8E2D4] px-6 py-4">
-              <h3 className="font-semibold text-[#1A1A1A]">
+            <div className="flex items-center justify-between border-b border-[#CBD3D3] px-6 py-4">
+              <h3 className="font-semibold text-[#1C2426]">
                 {modal.mode === "pick-type"
                   ? "Artefact Tipi Seç"
                   : modal.mode === "edit"
@@ -1134,7 +1132,7 @@ export function ArtefactSection({ documents, onChange }: Props) {
               <button
                 type="button"
                 onClick={() => setModal({ mode: "closed" })}
-                className="text-[#767676] hover:text-[#1A1A1A]"
+                className="text-[#4B585A] hover:text-[#1C2426]"
               >
                 ✕
               </button>
@@ -1143,7 +1141,7 @@ export function ArtefactSection({ documents, onChange }: Props) {
             {/* Modal body */}
             <div className="flex-1 overflow-y-auto p-6">
               {modal.mode === "pick-type" && (
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {(Object.keys(TYPE_CONFIG) as ArtefactType[]).map((type) => {
                     const cfg = TYPE_CONFIG[type];
                     return (
@@ -1151,13 +1149,13 @@ export function ArtefactSection({ documents, onChange }: Props) {
                         key={type}
                         type="button"
                         onClick={() => pickType(type)}
-                        className="flex items-center gap-3 rounded-lg border border-[#E8E2D4] p-4 text-left transition-colors hover:border-[#32533B] hover:bg-[#32533B]/5"
+                        className="flex items-center gap-3 rounded border border-[#CBD3D3] p-4 text-left transition-colors hover:border-[#2C5A66] hover:bg-[#2C5A66]/5"
                       >
                         <span className="text-2xl">{TYPE_ICONS[type]}</span>
                         <div>
-                          <p className="text-sm font-semibold text-[#1A1A1A]">{cfg.label}</p>
+                          <p className="text-sm font-semibold text-[#1C2426]">{cfg.label}</p>
                           <span
-                            className="inline-block rounded-full px-2 py-0.5 text-[10px] font-medium"
+                            className="inline-block rounded-full px-2 py-0.5 text-xs font-medium"
                             style={{ background: cfg.bg, color: cfg.color }}
                           >
                             {type}
@@ -1209,18 +1207,18 @@ export function ArtefactSection({ documents, onChange }: Props) {
 
             {/* Modal footer */}
             {modal.mode === "edit" && (
-              <div className="flex justify-end gap-2 border-t border-[#E8E2D4] px-6 py-4">
+              <div className="flex justify-end gap-2 border-t border-[#CBD3D3] px-6 py-4">
                 <button
                   type="button"
                   onClick={() => setModal({ mode: "closed" })}
-                  className="rounded-lg px-4 py-2 text-sm text-[#767676] hover:bg-[#F4F5F7]"
+                  className="rounded px-4 py-2 text-sm text-[#4B585A] hover:bg-[#F4F5F7]"
                 >
                   İptal
                 </button>
                 <button
                   type="button"
                   onClick={save}
-                  className="rounded-lg bg-[#32533B] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+                  className="rounded bg-[#2C5A66] px-4 py-2 text-sm font-medium text-white hover:opacity-90"
                 >
                   {modal.isNew ? "Ekle" : "Kaydet"}
                 </button>

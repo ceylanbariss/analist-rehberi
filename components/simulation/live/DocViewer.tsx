@@ -70,7 +70,10 @@ function Block({ block }: { block: DocBlock }) {
         </div>
       );
     case "bars": {
-      const max = Math.max(...block.data.map(([, v]) => v), block.limit?.value ?? 0);
+      const max =
+        block.unit === "%"
+          ? 100
+          : Math.max(...block.data.map(([, v]) => v), block.limit?.value ?? 0);
       const fmt = (v: number) =>
         block.unit === "%" ? `%${v}` : `${v.toLocaleString("tr-TR")}${block.unit ?? ""}`;
       return (

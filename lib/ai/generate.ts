@@ -26,14 +26,14 @@ const CHAINS = {
   chat: ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-3.6-flash"],
   quality: [
     "gemini-3.6-flash",
-    "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
     "gemini-3.1-flash-lite",
   ],
 };
 
 /** Bir model takılırsa beklemeden sıradakine geçilir; toplam süre rotaların sınırını aşmaz. */
-const TIMEOUT_MS = { chat: 9_000, quality: 20_000 };
+const TIMEOUT_MS = { chat: 9_000, quality: 14_000 };
 const BUDGET_MS = { chat: 25_000, quality: 52_000 };
 
 /** GEMINI_MODEL tanımlıysa ilk o denenir. */

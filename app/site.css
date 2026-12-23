@@ -1227,3 +1227,43 @@ a:hover > .site-btn {
     margin-bottom: 10px;
   }
 }
+
+/* Yan tutulan telefon */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 520px) {
+  .film-hero,
+  .film-captions {
+    top: 66px;
+    right: auto;
+    width: 43vw;
+  }
+  .film-hero h1 {
+    font-size: 1.75rem;
+  }
+  .film-hero p {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    margin: 0.6rem 0 0.7rem;
+  }
+  .film-hero .site-btn {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+  .film-clock {
+    font-size: 2.6rem;
+    margin-bottom: 0.4rem;
+  }
+  .film-caption h2 {
+    font-size: 1.3rem;
+  }
+  .film-caption p {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .film-frame {
+    left: auto;
+    top: 70px;
+    bottom: 74px;
+    width: 46vw;
+    height: auto;
+  }
+}

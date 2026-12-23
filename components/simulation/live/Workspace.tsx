@@ -543,7 +543,7 @@ export function Workspace({
     if (coachHakki !== Infinity) setCoachHakki((h) => h - 1);
     log("ask_coach", ev?.id ?? "", { question }, "Coach'a danıştın");
     callCoach({ isProactive: false, question, event: ev });
-    if (window.innerWidth < 768) setMobileTab("coach");
+    if (window.innerWidth < 1024) setMobileTab("coach");
     else if (window.innerWidth < 1280) setCenterTab("coach");
   }
 
@@ -1072,7 +1072,7 @@ export function Workspace({
             <button
               key={f.id}
               onClick={() => setFilter(f.id)}
-              className={`min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors md:min-h-0 md:px-2.5 md:py-1 ${
+              className={`min-h-9 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition-colors lg:min-h-0 lg:px-2.5 lg:py-1 ${
                 filter === f.id ? "bg-primary text-white" : "text-on-surface-variant hover:bg-white"
               }`}
             >
@@ -1148,7 +1148,7 @@ export function Workspace({
       <div className="flex-shrink-0 border-b border-border-soft bg-white/50 px-5 py-4">
         <button
           onClick={() => setMobileTab("gelen")}
-          className="mb-2 text-xs font-semibold text-primary md:hidden"
+          className="mb-2 text-xs font-semibold text-primary lg:hidden"
         >
           ← Gelen kutusu
         </button>
@@ -1269,19 +1269,19 @@ export function Workspace({
               <div className="mt-3 flex gap-2">
                 <button
                   onClick={() => respondMeeting(active, "accept")}
-                  className="min-h-11 rounded-lg bg-[#35616E] px-4 text-xs font-semibold text-white md:min-h-0 md:py-1.5"
+                  className="min-h-11 rounded-lg bg-[#35616E] px-4 text-xs font-semibold text-white lg:min-h-0 lg:py-1.5"
                 >
                   Katıl
                 </button>
                 <button
                   onClick={() => respondMeeting(active, "reschedule")}
-                  className="min-h-11 rounded-lg border border-[#35616E]/40 px-4 text-xs font-semibold text-[#35616E] md:min-h-0 md:py-1.5"
+                  className="min-h-11 rounded-lg border border-[#35616E]/40 px-4 text-xs font-semibold text-[#35616E] lg:min-h-0 lg:py-1.5"
                 >
                   Ertele
                 </button>
                 <button
                   onClick={() => respondMeeting(active, "decline")}
-                  className="min-h-11 rounded-lg border border-border-soft px-4 text-xs font-semibold text-on-surface-variant md:min-h-0 md:py-1.5"
+                  className="min-h-11 rounded-lg border border-border-soft px-4 text-xs font-semibold text-on-surface-variant lg:min-h-0 lg:py-1.5"
                 >
                   Reddet
                 </button>
@@ -1337,7 +1337,7 @@ export function Workspace({
                 key={b.label}
                 onClick={b.fn}
                 disabled={b.disabled}
-                className="min-h-9 flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 text-xs font-semibold text-primary hover:bg-primary/5 disabled:opacity-40 md:min-h-0 md:py-1"
+                className="min-h-9 flex-shrink-0 whitespace-nowrap rounded-full border border-primary/30 px-3 text-xs font-semibold text-primary hover:bg-primary/5 disabled:opacity-40 lg:min-h-0 lg:py-1"
               >
                 {b.label}
               </button>
@@ -1543,11 +1543,11 @@ export function Workspace({
       <OnboardingTour levelId={levelId} level={levelKey} />
 
       {/* ÜST BAR */}
-      <header className="z-20 flex flex-shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border-soft bg-background-warm px-3 py-2 md:h-16 md:flex-nowrap md:px-5 md:py-0">
+      <header className="z-20 flex flex-shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-border-soft bg-background-warm px-3 py-2 lg:h-16 lg:flex-nowrap lg:px-5 lg:py-0">
         <Link href="/" className="hidden text-lg font-semibold text-primary lg:block">
           Analist Rehberi
         </Link>
-        <div id="guide-timer" className="flex items-center gap-2 md:gap-3">
+        <div id="guide-timer" className="flex items-center gap-2 lg:gap-3">
           <div className="text-center leading-none">
             <p
               className={`text-2xl font-bold tabular-nums ${overtime ? "text-red-700" : "text-primary"}`}
@@ -1562,7 +1562,7 @@ export function Workspace({
             <button
               onClick={() => setPaused(!paused)}
               title={paused ? "Devam et" : "Duraklat"}
-              className="flex h-10 w-8 items-center justify-center rounded-full text-primary hover:bg-primary/10 md:h-7 md:w-7"
+              className="flex h-10 w-8 items-center justify-center rounded-full text-primary hover:bg-primary/10 lg:h-7 lg:w-7"
             >
               {paused ? (
                 <Play size={14} fill="currentColor" />
@@ -1574,7 +1574,7 @@ export function Workspace({
               <button
                 key={s}
                 onClick={() => setSpeed(s)}
-                className={`h-10 min-w-9 rounded-full px-2 text-xs font-bold md:h-7 md:min-w-0 ${speed === s ? "bg-primary text-white" : "text-on-surface-variant hover:bg-primary/10"}`}
+                className={`${s === 2 ? "max-[385px]:hidden" : ""} h-10 min-w-9 rounded-full px-2 text-xs font-bold lg:h-7 lg:min-w-0 ${speed === s ? "bg-primary text-white" : "text-on-surface-variant hover:bg-primary/10"}`}
               >
                 {s}x
               </button>
@@ -1584,14 +1584,14 @@ export function Workspace({
               disabled={nextEventSec === null}
               title="Sıradaki olaya atla"
               aria-label="Sıradaki olaya atla"
-              className="h-10 min-w-9 rounded-full px-2 text-xs font-bold text-on-surface-variant hover:bg-primary/10 disabled:opacity-30 md:h-7 md:min-w-0"
+              className="h-10 min-w-9 rounded-full px-2 text-xs font-bold text-on-surface-variant hover:bg-primary/10 disabled:opacity-30 lg:h-7 lg:min-w-0"
             >
               <SkipForward size={15} />
             </button>
           </div>
         </div>
 
-        <div className="order-last w-full md:order-none md:max-w-md md:flex-1">
+        <div className="order-last w-full lg:order-none lg:max-w-md lg:flex-1">
           <div className="mb-1 flex justify-between text-xs font-semibold text-on-surface-variant">
             <span>
               Mesai %{dayPct}
@@ -1611,7 +1611,7 @@ export function Workspace({
           </div>
         </div>
 
-        <div className="ml-auto flex items-center gap-1 md:gap-2">
+        <div className="ml-auto flex items-center gap-1 lg:gap-2">
           <span className="hidden rounded-full border border-primary/20 px-2.5 py-1 text-xs font-semibold text-primary sm:inline">
             {levelLabel}
           </span>
@@ -1619,13 +1619,13 @@ export function Workspace({
             onClick={() => document.dispatchEvent(new CustomEvent("guide:restart"))}
             title="Rehberi tekrar başlat"
             aria-label="Rehberi tekrar başlat"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-xs font-bold text-primary hover:bg-primary/10 md:h-7 md:w-7"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-xs font-bold text-primary hover:bg-primary/10 lg:h-7 lg:w-7"
           >
             ?
           </button>
           <Link
             href={`/simulasyon/${rt.scenarioId}/${levelId}`}
-            className="flex min-h-11 items-center px-1 text-sm font-semibold text-on-surface-variant hover:text-primary md:min-h-0"
+            className="flex min-h-11 items-center px-1 text-sm font-semibold text-on-surface-variant hover:text-primary lg:min-h-0"
           >
             Çık
           </Link>
@@ -1663,7 +1663,7 @@ export function Workspace({
       )}
 
       {/* MOBİL SEKME */}
-      <div className="flex h-12 flex-shrink-0 border-b border-border-soft md:hidden">
+      <div className="flex h-12 flex-shrink-0 border-b border-border-soft lg:hidden">
         {(
           [
             ["gelen", `Gelen${unread ? ` (${unread})` : ""}`],
@@ -1685,20 +1685,20 @@ export function Workspace({
       <main className="flex flex-1 overflow-hidden">
         <aside
           id="guide-inbox"
-          className={`${mobileTab === "gelen" ? "flex" : "hidden"} w-full flex-shrink-0 flex-col overflow-hidden border-r border-border-soft bg-background-tint md:flex md:w-72`}
+          className={`${mobileTab === "gelen" ? "flex" : "hidden"} w-full flex-shrink-0 flex-col overflow-hidden border-r border-border-soft bg-background-tint lg:flex lg:w-72`}
         >
           {InboxList}
         </aside>
 
         <section
-          className={`${mobileTab === "mesaj" ? "flex" : "hidden"} w-full flex-shrink-0 flex-col overflow-hidden border-r border-border-soft bg-background-tint/60 md:flex md:w-[340px] lg:w-[380px]`}
+          className={`${mobileTab === "mesaj" ? "flex" : "hidden"} w-full flex-shrink-0 flex-col overflow-hidden border-r border-border-soft bg-background-tint/60 lg:flex lg:w-[340px] xl:w-[360px]`}
         >
           {Reader}
         </section>
 
         <section
           id="guide-task"
-          className={`${mobileTab === "gorev" ? "flex" : "hidden"} flex-1 flex-col overflow-hidden md:flex`}
+          className={`${mobileTab === "gorev" ? "flex" : "hidden"} flex-1 flex-col overflow-hidden lg:flex`}
         >
           <div className="flex-shrink-0 border-b border-border-soft bg-white/40 px-5 py-2.5">
             <p className="truncate text-xs text-on-surface-variant">
@@ -1727,7 +1727,7 @@ export function Workspace({
               <button
                 key={id}
                 onClick={() => setCenterTab(id)}
-                className={`border-b-2 py-2.5 text-sm font-semibold ${id === "coach" ? "hidden md:block xl:hidden" : ""} ${
+                className={`whitespace-nowrap border-b-2 py-2.5 text-sm font-semibold ${id === "coach" ? "hidden lg:block xl:hidden" : ""} ${
                   centerTab === id
                     ? "border-primary text-primary"
                     : "border-transparent text-on-surface-variant hover:text-primary"
@@ -1737,7 +1737,7 @@ export function Workspace({
               </button>
             ))}
           </div>
-          <div className="flex-1 overflow-y-auto p-5 md:p-7">
+          <div className="flex-1 overflow-y-auto p-5 lg:p-7">
             <div className="mx-auto max-w-2xl">
               {centerTab === "gorev" && (
                 <TaskPanel
@@ -1800,7 +1800,7 @@ export function Workspace({
               )}
             </div>
           </div>
-          <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md md:px-7">
+          <div className="flex flex-shrink-0 items-center justify-between gap-3 border-t border-border-soft bg-white/60 px-4 py-3 backdrop-blur-md lg:px-7">
             <span className="text-xs text-on-surface-variant">
               {lastSavedAt
                 ? `Taslak otomatik kaydedildi, ${new Date(lastSavedAt).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" })}`
@@ -1809,14 +1809,14 @@ export function Workspace({
             <div className="flex gap-2">
               <button
                 onClick={() => doSaveDraft(true)}
-                className="whitespace-nowrap rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-primary hover:bg-background-tint md:px-4 md:text-sm"
+                className="whitespace-nowrap rounded-lg border border-primary px-3 py-2 text-xs font-semibold text-primary hover:bg-background-tint lg:px-4 lg:text-sm"
               >
                 Taslağı Kaydet
               </button>
               <button
                 onClick={submit}
                 disabled={submitting}
-                className="whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white shadow-md shadow-primary/20 hover:bg-primary-light disabled:opacity-50 md:px-5 md:text-sm"
+                className="whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white shadow-md shadow-primary/20 hover:bg-primary-light disabled:opacity-50 lg:px-5 lg:text-sm"
               >
                 {submitting ? "Değerlendiriliyor…" : "Teslim et"}
               </button>
@@ -1833,7 +1833,10 @@ export function Workspace({
 
       {/* TASLAK GERİ YÜKLEME */}
       {draftOffer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
+        <div
+          id="taslak-sorusu"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"
+        >
           <div className="w-full max-w-sm rounded-md bg-background-warm p-6 shadow-2xl">
             <h3 className="mb-2 text-lg font-semibold text-primary">Kaydedilmiş taslağın var</h3>
             <p className="mb-5 text-sm text-on-surface-variant">
@@ -2022,7 +2025,7 @@ export function Workspace({
       </Dialog>
 
       {toast && (
-        <div className="fixed left-1/2 top-3 z-[60] max-w-[90vw] -translate-x-1/2 truncate rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg md:bottom-20 md:top-auto">
+        <div className="fixed left-1/2 top-3 z-40 w-max max-w-[calc(100vw-24px)] -translate-x-1/2 rounded-md bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-lg lg:bottom-20 lg:top-auto lg:z-[60]">
           {toast}
         </div>
       )}

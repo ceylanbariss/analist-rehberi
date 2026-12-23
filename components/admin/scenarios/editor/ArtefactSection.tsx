@@ -21,23 +21,13 @@ import type {
 import { createEmptyArtefact } from "@/types/admin";
 
 const TYPE_CONFIG: Record<ArtefactType, { label: string; color: string; bg: string }> = {
-  jira: { label: "Jira Ticket", color: "#0052CC", bg: "#E8F0FE" },
-  incident: { label: "Incident Report", color: "#DE350B", bg: "#FFEBE6" },
-  meeting: { label: "Meeting Notes", color: "#00875A", bg: "#E3FCEF" },
-  email: { label: "Email Chain", color: "#4B585A", bg: "#F4F5F7" },
-  uat: { label: "UAT Feedback", color: "#6554C0", bg: "#EAE6FF" },
-  requirement: { label: "Requirement Doc", color: "#FF8B00", bg: "#FFFAE6" },
-  bug: { label: "Bug Report", color: "#BF2600", bg: "#FFEBE6" },
-};
-
-const TYPE_ICONS: Record<ArtefactType, string> = {
-  jira: "🎯",
-  incident: "🚨",
-  meeting: "📅",
-  email: "📧",
-  uat: "🧪",
-  requirement: "📋",
-  bug: "🐛",
+  jira: { label: "Jira kaydı", color: "#0052CC", bg: "#E8F0FE" },
+  incident: { label: "Olay raporu", color: "#DE350B", bg: "#FFEBE6" },
+  meeting: { label: "Toplantı notu", color: "#00875A", bg: "#E3FCEF" },
+  email: { label: "E-posta zinciri", color: "#4B585A", bg: "#F4F5F7" },
+  uat: { label: "UAT geri bildirimi", color: "#6554C0", bg: "#EAE6FF" },
+  requirement: { label: "Gereksinim dokümanı", color: "#FF8B00", bg: "#FFFAE6" },
+  bug: { label: "Hata kaydı", color: "#BF2600", bg: "#FFEBE6" },
 };
 
 // ── Shared field helpers ──────────────────────────────────────────────────
@@ -1079,7 +1069,6 @@ export function ArtefactSection({ documents, onChange }: Props) {
                 key={doc.id}
                 className="flex items-center gap-3 rounded border border-[#CBD3D3] bg-white px-4 py-3"
               >
-                <span className="text-lg">{TYPE_ICONS[doc.type]}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-[#1C2426]">
                     {doc.title || "(Başlıksız)"}
@@ -1124,7 +1113,7 @@ export function ArtefactSection({ documents, onChange }: Props) {
             <div className="flex items-center justify-between border-b border-[#CBD3D3] px-6 py-4">
               <h3 className="font-semibold text-[#1C2426]">
                 {modal.mode === "pick-type"
-                  ? "Artefact Tipi Seç"
+                  ? "Belge türünü seç"
                   : modal.mode === "edit"
                     ? `${modal.isNew ? "Yeni" : "Düzenle"} — ${TYPE_CONFIG[modal.draft.type].label}`
                     : ""}
@@ -1151,7 +1140,6 @@ export function ArtefactSection({ documents, onChange }: Props) {
                         onClick={() => pickType(type)}
                         className="flex items-center gap-3 rounded border border-[#CBD3D3] p-4 text-left transition-colors hover:border-[#2C5A66] hover:bg-[#2C5A66]/5"
                       >
-                        <span className="text-2xl">{TYPE_ICONS[type]}</span>
                         <div>
                           <p className="text-sm font-semibold text-[#1C2426]">{cfg.label}</p>
                           <span
@@ -1174,7 +1162,7 @@ export function ArtefactSection({ documents, onChange }: Props) {
                     <input
                       value={modal.draft.title}
                       onChange={(e) => updateDraft({ ...modal.draft, title: e.target.value })}
-                      placeholder="Artefact başlığı..."
+                      placeholder="Belge başlığı"
                       className={inp}
                     />
                   </Field>

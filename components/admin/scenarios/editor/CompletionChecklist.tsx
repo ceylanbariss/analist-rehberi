@@ -13,7 +13,7 @@ function getChecklist(s: AdminScenario): CheckItem[] {
 
   return [
     { label: "Genel bilgiler dolduruldu", ok: generalOk },
-    { label: "En az 2 NPC eklendi", ok: npcOk },
+    { label: "En az 2 kişi eklendi", ok: npcOk },
     ...[
       ["stajyer", "Stajyer"] as const,
       ["mid", "Mid"] as const,
@@ -24,7 +24,7 @@ function getChecklist(s: AdminScenario): CheckItem[] {
       return { label: `${label} seviyesi tamamlandı`, ok };
     }),
     {
-      label: "AI değerlendirme prompt'u yazıldı",
+      label: "Yapay zekâ değerlendirme talimatı yazıldı",
       ok: !!s.aiConfig.evaluationPrompt,
     },
     {

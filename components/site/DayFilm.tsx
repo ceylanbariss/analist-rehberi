@@ -377,7 +377,7 @@ export function DayFilm() {
   const section = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const [size, setSize] = useState({ w: 860, h: 538, narrow: false });
+  const [size, setSize] = useState({ w: 860, h: 538, narrow: false, short: false });
   const [playing, setPlaying] = useState(false);
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 140, damping: 32, mass: 0.35 });
@@ -386,7 +386,12 @@ export function DayFilm() {
     const el = frame.current;
     if (!el) return;
     const ro = new ResizeObserver(() =>
-      setSize({ w: el.clientWidth, h: el.clientHeight, narrow: window.innerWidth < 900 })
+      setSize({
+        w: el.clientWidth,
+        h: el.clientHeight,
+        narrow: window.innerWidth < 900,
+        short: window.innerWidth < 500 && window.innerHeight < 640,
+      })
     );
     ro.observe(el);
     return () => ro.disconnect();
@@ -433,6 +438,8 @@ export function DayFilm() {
   const shA = useTransform(p, T, [0.4, 0.34, 0.3, 0.42, 0.5, 0.6]);
   const shadow = useMotionTemplate`0 1px 2px rgba(28, 38, 42, 0.22), ${shX}px ${shY}px 60px -14px rgba(28, 38, 42, ${shA})`;
   const heroOpacity = useTransform(p, (v) => 1 - smooth(v, 0.06, 0.095));
+  // Küçük telefonlarda açılış metnine yer kalsın diye ekran, metin çekilince gelir
+  const frameOpacity = useTransform(heroOpacity, (o) => (size.short ? 1 - o : 1));
   const heroVisibility = useTransform(heroOpacity, (o) => (o < 0.02 ? "hidden" : "visible"));
   const heroY = useTransform(p, [0, 0.1], [0, -60]);
   const clockOpacity = useTransform(p, (v) => smooth(v, 0.095, 0.115));
@@ -529,7 +536,12 @@ export function DayFilm() {
           </div>
         </div>
 
-        <motion.div ref={frame} style={{ boxShadow: shadow }} className="film-frame" aria-hidden>
+        <motion.div
+          ref={frame}
+          style={{ boxShadow: shadow, opacity: frameOpacity }}
+          className="film-frame"
+          aria-hidden
+        >
           <motion.div style={{ transform }} className="film-camera">
             <World p={p} />
           </motion.div>

@@ -95,7 +95,7 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
     const validSteps = steps.filter((s) => !!document.querySelector(s.target));
     if (!validSteps.length) return;
 
-    const phone = window.innerWidth < 768;
+    const phone = window.innerWidth < 1024;
     const openTab = (i: number) => {
       const step = validSteps[i];
       if (phone && step) document.dispatchEvent(new CustomEvent("guide:tab", { detail: step.tab }));
@@ -168,7 +168,8 @@ export default function OnboardingTour({ levelId, level }: { levelId: string; le
 
       // Sayfa yerleşsin
       setTimeout(() => {
-        if (!cancelled) startTour();
+        // Kayıtlı taslağı olan kişi arayüzü zaten biliyor
+        if (!cancelled && !document.querySelector("#taslak-sorusu")) startTour();
       }, 500);
     }
 

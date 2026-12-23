@@ -38,7 +38,7 @@ export function PreviewSection({ scenario, saving, onSave, onPublish, onStatusCh
       id="onizleme-yayinla"
       className="scroll-mt-32 rounded-md border border-[#CBD3D3] bg-white p-4 sm:p-8 lg:scroll-mt-6"
     >
-      <h2 className="mb-6 text-xl font-semibold text-[#1C2426]">Önizleme & Yayınla</h2>
+      <h2 className="mb-6 text-xl font-semibold text-[#1C2426]">Önizle ve yayınla</h2>
 
       <div className="space-y-8">
         {/* Tamamlanma Kontrolü */}

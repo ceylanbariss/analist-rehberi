@@ -29,7 +29,7 @@ function Block({ block }: { block: DocBlock }) {
     case "table":
       return (
         <div className="-mx-1 overflow-x-auto px-1">
-          <table className="w-full min-w-[340px] border-collapse text-sm">
+          <table className="w-full border-collapse text-sm sm:min-w-[340px]">
             {block.caption && (
               <caption className="pb-2 text-left text-sm font-semibold">{block.caption}</caption>
             )}
@@ -39,7 +39,7 @@ function Block({ block }: { block: DocBlock }) {
                   <th
                     key={i}
                     scope="col"
-                    className="py-2 pr-3 align-bottom font-semibold last:pr-0"
+                    className="py-2 pr-2 align-bottom font-semibold last:pr-0 sm:pr-3"
                   >
                     {c}
                   </th>
@@ -61,7 +61,7 @@ function Block({ block }: { block: DocBlock }) {
                     {r.map((c, ci) => (
                       <td
                         key={ci}
-                        className={`py-2 pr-3 align-top last:pr-0 ${ci > 0 && NUMERIC.test(c) ? "whitespace-nowrap" : ""}`}
+                        className={`py-2 pr-2 align-top last:pr-0 sm:pr-3 ${ci > 0 && NUMERIC.test(c) ? "whitespace-nowrap" : ""}`}
                       >
                         {c}
                       </td>

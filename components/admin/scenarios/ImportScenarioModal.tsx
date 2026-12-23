@@ -227,7 +227,7 @@ function ScenarioPreviewCard({ result }: { result: ScenarioValidationResult }) {
           <span>•</span>
           <span className="capitalize">{p.difficulty}</span>
           <span>•</span>
-          <span>{p.npcs.length} NPC</span>
+          <span>{p.npcs.length} kişi</span>
           <span>•</span>
           <span>
             Seviyeler:{" "}

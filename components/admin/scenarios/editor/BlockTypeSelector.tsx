@@ -4,7 +4,7 @@ import type { BlockType } from "@/types/admin";
 import { useEffect, useRef } from "react";
 
 const BLOCK_TYPES: { type: BlockType; label: string; desc: string }[] = [
-  { type: "email", label: "E-posta", desc: "NPC'den gelen e-posta" },
+  { type: "email", label: "E-posta", desc: "Bir kişiden gelen e-posta" },
   { type: "slack_message", label: "Slack Mesajı", desc: "Anlık mesaj bildirimi" },
   { type: "meeting_request", label: "Toplantı Talebi", desc: "Toplantı daveti" },
   { type: "document", label: "Doküman / Ek", desc: "Paylaşılan belge" },

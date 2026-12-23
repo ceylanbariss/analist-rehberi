@@ -1,12 +1,22 @@
 import type { ScenarioExtras } from "./types";
+import library from "./docs/fintech";
 
 // TechCorp — Yatırım danışmanlığı raporlama modülü
 const fintech: ScenarioExtras = {
   jsonId: "fintech-reporting",
   brand: [],
+  library,
+  roles: {
+    "hakan-musteri": {
+      role: "Müşteri, Yatırım Danışmanlığı Müdürü",
+      context:
+        "Bu senaryoda TechCorp yazılımını kullanan bir aracı kurumda yatırım danışmanlarının müdürüsün. 47 danışman sana bağlı.",
+    },
+  },
   documents: [
     {
       id: "fin-doc-jira",
+      title: "Haftalık portföy raporunun otomatik üretilmesi",
       artefact: {
         id: "fin-doc-jira",
         type: "jira",
@@ -44,6 +54,7 @@ const fintech: ScenarioExtras = {
     },
     {
       id: "fin-doc-incident",
+      title: "Müşteriye yanlış getiri oranı içeren rapor gönderildi",
       artefact: {
         id: "fin-doc-incident",
         type: "incident",

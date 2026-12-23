@@ -9,6 +9,8 @@ import fintech from "./content/fintech";
 import ecommerce from "./content/ecommerce";
 import health from "./content/health";
 import type { ScenarioExtras } from "./content/types";
+import { markBest } from "./choices";
+import { placeDocs } from "./documents";
 import type {
   ChoiceOption,
   ChoiceQuestion,
@@ -20,10 +22,10 @@ import type {
 } from "./types";
 
 export const NPC_COLORS: Record<string, string> = {
-  "ahmet-pm": "#32533B",
-  "selin-dev": "#4A6B52",
-  "mert-data": "#8e4d31",
-  "hakan-musteri": "#2D3A2E",
+  "ahmet-pm": "#1F5C8A",
+  "selin-dev": "#6A4BA3",
+  "mert-data": "#B0472F",
+  "hakan-musteri": "#8A6A12",
 };
 
 const JSONS: Record<ScenarioExtras["jsonId"], JsonScenario> = {
@@ -63,14 +65,6 @@ export function mapImpact(o: MultipleChoiceOption): ChoiceOption {
       iletisim: o.score_impact.iletisim,
     },
   };
-}
-
-/** En yüksek toplam etkili seçenek(ler)i "best" olarak işaretle */
-export function markBest(options: ChoiceOption[]): ChoiceOption[] {
-  const sum = (o: ChoiceOption) =>
-    o.impact.analitik + o.impact.paydas + o.impact.oncelik + o.impact.iletisim;
-  const max = Math.max(...options.map(sum));
-  return options.map((o) => ({ ...o, best: o.best ?? sum(o) === max }));
 }
 
 function priorityFor(npcId: string, idx: number): Priority {
@@ -196,9 +190,9 @@ export function buildStaticRuntime(
     return {
       id,
       name: n?.name ?? id,
-      role: n?.role ?? "Ekip Üyesi",
+      role: extras.roles?.[id]?.role ?? n?.role ?? "Ekip Üyesi",
       color: NPC_COLORS[id] ?? "#32533B",
-      systemPrompt: n?.system_prompt,
+      systemPrompt: [n?.system_prompt, extras.roles?.[id]?.context].filter(Boolean).join("\n\n"),
       personality: n?.personality,
       tone: n?.tone,
       phrases: n?.typical_phrases,
@@ -223,7 +217,7 @@ export function buildStaticRuntime(
     task,
     evaluationCriteria: lvl.deliverable.evaluation_criteria.map(b),
     sampleSolution: lx.sampleSolution,
-    documents: extras.documents,
+    documents: [...placeDocs(extras.library, levelKey, events, clock), ...extras.documents],
     source: "static",
   };
 }

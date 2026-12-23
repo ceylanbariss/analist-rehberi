@@ -1,20 +1,9 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import "@fontsource-variable/archivo/wdth.css";
 import "./globals.css";
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-});
+import "./site.css";
 
 const siteUrl = "https://analistrehberi.com";
 
@@ -25,7 +14,7 @@ export const metadata: Metadata = {
     template: "%s | Analist Rehberi",
   },
   description:
-    "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa. AI destekli simülasyon platformu.",
+    "Tarayıcında geçen iş analisti simülasyonu: mesajları yanıtla, raporları oku, paydaşlarla yazış, analizini teslim et.",
   keywords: [
     "iş analisti simülasyonu",
     "iş analistinin bir günü",
@@ -49,7 +38,7 @@ export const metadata: Metadata = {
     siteName: "Analist Rehberi",
     title: "Analist Rehberi | İş Analisti Simülasyon Platformu",
     description:
-      "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa.",
+      "Mesajları yanıtla, raporları oku, paydaşlarla yazış, analizini teslim et ve notunu gör.",
     images: [
       {
         url: "/og-image.png",
@@ -63,7 +52,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Analist Rehberi | İş Analisti Simülasyon Platformu",
     description:
-      "Gerçek paydaşlarla, gerçek baskıyla, gerçek kararlarla iş analistinin bir gününü yaşa.",
+      "Mesajları yanıtla, raporları oku, paydaşlarla yazış, analizini teslim et ve notunu gör.",
     creator: "@analistrehberi",
     images: ["/og-image.png"],
   },
@@ -85,7 +74,7 @@ const jsonLd = {
       "@id": `${siteUrl}/#website`,
       url: siteUrl,
       name: "Analist Rehberi",
-      description: "İş analisti adayları için AI destekli simülasyon platformu.",
+      description: "İş analisti adayları için iş günü simülasyonu.",
       inLanguage: "tr",
     },
     {
@@ -99,8 +88,7 @@ const jsonLd = {
       "@type": "EducationalApplication",
       "@id": `${siteUrl}/#app`,
       name: "Analist Rehberi Simülasyonu",
-      description:
-        "Gerçek paydaşlarla, gerçek baskıyla iş analisti rolünü simüle eden interaktif platform.",
+      description: "İş analistinin bir iş gününü tarayıcıda yaşatan simülasyon.",
       url: `${siteUrl}/simulasyon`,
       applicationCategory: "EducationalApplication",
       operatingSystem: "Web",
@@ -125,7 +113,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${fraunces.variable} ${inter.variable} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         <AuthProvider>{children}</AuthProvider>
         <Analytics />
       </body>

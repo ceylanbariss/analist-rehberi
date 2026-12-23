@@ -17,10 +17,10 @@ const SHORT: Record<keyof Dimensions, string> = {
 const ORDER: (keyof Dimensions)[] = ["analitik", "paydas", "oncelik", "iletisim", "zaman"];
 
 const GRADE_COLOR: Record<string, string> = {
-  A: "#32533B",
-  B: "#4A6B52",
+  A: "#0F6B52",
+  B: "#2C7A8C",
   C: "#9A7B2F",
-  D: "#8e4d31",
+  D: "#A63F2A",
   F: "#9B2C2C",
 };
 
@@ -73,7 +73,7 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
   if (state === "missing" || !result) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background-warm p-6 text-center">
-        <h1 className="font-serif text-2xl italic text-primary">Sonuç bulunamadı</h1>
+        <h1 className="text-2xl text-primary">Sonuç bulunamadı</h1>
         <p className="max-w-sm text-sm text-on-surface-variant">
           Bu sonuç bu tarayıcıda ya da hesabında kayıtlı değil. Geçmişinden diğer sonuçlarına
           bakabilirsin.
@@ -95,10 +95,10 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
   return (
     <div className="min-h-screen bg-background-warm text-on-surface">
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-border-soft bg-background-warm/90 px-5 py-3 backdrop-blur">
-        <Link href="/" className="font-serif text-lg font-semibold italic text-primary">
+        <Link href="/" className="text-lg font-semibold text-primary">
           Analist Rehberi
         </Link>
-        <nav className="flex gap-4 text-xs font-semibold uppercase tracking-widest text-on-surface-variant">
+        <nav className="flex gap-4 text-xs font-semibold text-on-surface-variant">
           <Link href="/gecmis" className="hover:text-primary">
             Geçmişim
           </Link>
@@ -110,29 +110,27 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
 
       <main className="mx-auto max-w-5xl space-y-8 px-5 py-10">
         {/* Özet kartı */}
-        <section className="grid gap-6 rounded-2xl border border-border-soft bg-white p-6 shadow-sm md:grid-cols-[1fr_320px] md:p-8">
+        <section className="grid gap-6 rounded-md border border-border-soft bg-white p-6 shadow-sm md:grid-cols-[1fr_320px] md:p-8">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary">
-              {LEVEL_LABEL[r.levelKey]} ·{" "}
+            <p className="text-xs font-semibold text-on-surface-variant">
+              {LEVEL_LABEL[r.levelKey]},{" "}
               {new Date(r.createdAt).toLocaleDateString("tr-TR", {
                 day: "numeric",
                 month: "long",
                 year: "numeric",
               })}
             </p>
-            <h1 className="mt-1 font-serif text-3xl font-semibold italic text-primary">
-              {r.scenarioTitle}
-            </h1>
+            <h1 className="mt-1 text-3xl font-semibold text-primary">{r.scenarioTitle}</h1>
             <div className="mt-6 flex items-end gap-5">
               <div
-                className="flex h-24 w-24 items-center justify-center rounded-2xl font-serif text-6xl font-bold text-white"
+                className="flex h-24 w-24 items-center justify-center rounded-md text-6xl font-bold text-white"
                 style={{ background: GRADE_COLOR[r.grade] }}
                 aria-label={`Harf notu ${r.grade}`}
               >
                 {r.grade}
               </div>
               <div>
-                <p className="font-mono text-4xl font-bold text-on-surface">
+                <p className="text-4xl font-bold tabular-nums text-on-surface">
                   {r.overall}
                   <span className="text-lg text-on-surface-variant">/100</span>
                 </p>
@@ -167,9 +165,7 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
                 ],
               ].map(([k, v]) => (
                 <div key={k} className="rounded-lg bg-background-tint px-3 py-2">
-                  <dt className="text-[10px] uppercase tracking-wide text-on-surface-variant">
-                    {k}
-                  </dt>
+                  <dt className="text-xs text-on-surface-variant">{k}</dt>
                   <dd className="font-semibold text-on-surface">{v}</dd>
                 </div>
               ))}
@@ -181,12 +177,12 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
               compare={previous ? ORDER.map((k) => previous.dimensions[k]) : undefined}
             />
             {previous && (
-              <p className="mt-1 text-[10px] text-on-surface-variant">
+              <p className="mt-1 text-[11px] text-on-surface-variant">
                 <span className="text-secondary">- - -</span> önceki deneme ({previous.grade},{" "}
                 {previous.overall})
               </p>
             )}
-            <p className="mt-2 text-[10px] text-on-surface-variant">
+            <p className="mt-2 text-[11px] text-on-surface-variant">
               {r.evaluationSource === "ai"
                 ? "Yazılı çıktın yapay zekâ ile değerlendirildi."
                 : r.evaluationSource === "rules"
@@ -198,15 +194,13 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
 
         {/* Boyut notları */}
         <section>
-          <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-            Yetkinlik ayrıntısı
-          </h2>
+          <h2 className="mb-3 text-xl font-bold">Yetkinlik ayrıntısı</h2>
           <div className="grid gap-3 md:grid-cols-2">
             {r.notes.map((n) => (
-              <div key={n.key} className="rounded-xl border border-border-soft bg-white p-4">
+              <div key={n.key} className="rounded-md border border-border-soft bg-white p-4">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-sm font-semibold">{n.label}</span>
-                  <span className="font-mono text-sm font-bold text-primary">
+                  <span className="text-sm font-bold tabular-nums text-primary">
                     {n.score.toFixed(1)}/10
                   </span>
                 </div>
@@ -224,10 +218,8 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
 
         {(r.strengths.length > 0 || r.improvements.length > 0) && (
           <section className="grid gap-3 md:grid-cols-2">
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-5">
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-primary">
-                Güçlü yönler
-              </h2>
+            <div className="rounded-md border border-primary/20 bg-primary/5 p-5">
+              <h2 className="mb-2 text-lg font-bold">Güçlü yönler</h2>
               <ul className="space-y-1.5 text-sm text-on-surface-variant">
                 {r.strengths.length === 0 && (
                   <li className="italic">Bu denemede öne çıkan güçlü yön yok.</li>
@@ -240,14 +232,12 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
                 ))}
               </ul>
             </div>
-            <div className="rounded-xl border border-secondary/20 bg-secondary/5 p-5">
-              <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-secondary">
-                Geliştirilecek yönler
-              </h2>
+            <div className="rounded-md border border-secondary/20 bg-secondary/5 p-5">
+              <h2 className="mb-2 text-xl font-bold">Geliştirilecek yönler</h2>
               <ul className="space-y-1.5 text-sm text-on-surface-variant">
                 {r.improvements.map((s, i) => (
                   <li key={i} className="flex gap-2">
-                    <span className="text-secondary">→</span>
+                    <span className="mt-2 h-1.5 w-1.5 flex-shrink-0 bg-secondary" />
                     {s}
                   </li>
                 ))}
@@ -258,14 +248,12 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
 
         {r.decisions.length > 0 && (
           <section>
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-              Kararların
-            </h2>
+            <h2 className="mb-3 text-xl font-bold">Kararların</h2>
             <div className="space-y-2">
               {r.decisions.map((d, i) => (
                 <div
                   key={i}
-                  className={`rounded-xl border-l-4 bg-white p-4 ${d.best ? "border-primary" : "border-secondary"}`}
+                  className={`rounded-md border-l-4 bg-white p-4 ${d.best ? "border-primary" : "border-secondary"}`}
                 >
                   <p className="text-xs text-on-surface-variant">{d.question}</p>
                   <p className="mt-1 text-sm font-semibold">
@@ -281,14 +269,12 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
 
         <section className="grid gap-6 md:grid-cols-[280px_1fr]">
           <div>
-            <h2 className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-              Günün akışı
-            </h2>
+            <h2 className="mb-3 text-xl font-bold">Günün akışı</h2>
             <ol className="relative space-y-2 border-l border-border-soft pl-4">
               {r.timeline.map((t, i) => (
                 <li key={i} className="text-xs text-on-surface-variant">
                   <span className="absolute -left-[3px] mt-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
-                  <span className="mr-2 font-mono text-primary">{t.virtualTime}</span>
+                  <span className="mr-2 tabular-nums text-primary">{t.virtualTime}</span>
                   {t.label}
                 </li>
               ))}
@@ -296,9 +282,7 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
           </div>
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-secondary">
-                Teslim ettiğin çıktı
-              </h2>
+              <h2 className="text-xl font-bold">Teslim ettiğin çıktı</h2>
               <button
                 onClick={() => setShowText((s) => !s)}
                 className="text-xs font-semibold text-primary"
@@ -308,14 +292,12 @@ export default function SonucPage({ params }: { params: { resultId: string } }) 
             </div>
             {showText && (
               <div className={`grid gap-3 ${r.sampleSolution ? "lg:grid-cols-2" : ""}`}>
-                <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap rounded-xl border border-border-soft bg-white p-4 font-sans text-xs leading-relaxed text-on-surface-variant">
+                <pre className="max-h-[480px] overflow-auto whitespace-pre-wrap rounded-md border border-border-soft bg-white p-4 font-sans text-xs leading-relaxed text-on-surface-variant">
                   {r.deliverableText}
                 </pre>
                 {r.sampleSolution && (
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
-                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-primary">
-                      Örnek güçlü cevap
-                    </p>
+                  <div className="rounded-md border border-primary/20 bg-primary/5 p-4">
+                    <p className="mb-2 text-xs font-semibold text-primary">Örnek güçlü cevap</p>
                     <pre className="max-h-[440px] overflow-auto whitespace-pre-wrap font-sans text-xs leading-relaxed text-on-surface-variant">
                       {r.sampleSolution}
                     </pre>

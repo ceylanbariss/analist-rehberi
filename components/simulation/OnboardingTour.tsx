@@ -1,7 +1,7 @@
-﻿"use client";
+"use client";
 
 import "driver.js/dist/driver.css";
-import { useEffect, useRef, useCallback, useState } from "react";
+import { useEffect, useRef, useCallback } from "react";
 import { auth, db } from "@/lib/firebase";
 import { doc, getDoc, setDoc, serverTimestamp } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
@@ -12,43 +12,55 @@ interface GuideStep {
   description: string;
 }
 
-interface Props {
-  scenarioId: string;
-  levelId: string;
-  brief: string;
-  objective: string;
-  level: "stajyer" | "mid" | "senior";
+type Level = "stajyer" | "mid" | "senior";
+
+const TASK_TEXT: Record<Level, string> = {
+  stajyer:
+    "Karar soruları burada açılır. Her soru, ilgili mesaj geldikten sonra görünür ve seçiminin sonucunu hemen okursun.",
+  mid: "Gün sonunda teslim edeceğin kısa rapor burada. Sayaç, kelime hedefine ne kadar kaldığını gösterir.",
+  senior: "BRD'nin bölümleri burada. Yıldızlı bölümler zorunlu, sırayla yazmak zorunda değilsin.",
+};
+
+function stepsFor(level: Level): GuideStep[] {
+  const steps: GuideStep[] = [
+    {
+      target: "#guide-timer",
+      title: "Gün bu saate göre akar",
+      description:
+        "Teslim saati altında yazar. Hızlandırabilir, duraklatabilir ya da sıradaki mesaja atlayabilirsin.",
+    },
+    {
+      target: "#guide-inbox",
+      title: "Mesajlar gün boyunca gelir",
+      description:
+        "Mail, Slack, toplantı daveti ve uyarılar buraya düşer. Hepsi aynı derecede acil değil.",
+    },
+    { target: "#guide-task", title: "Teslim edeceğin iş", description: TASK_TEXT[level] },
+    {
+      target: "#guide-task-tabs",
+      title: "Belgeler ve araçlar",
+      description:
+        "Raporlar ve veri tabloları Dokümanlar'da. Not defteri, paydaş haritası ve önceliklendirme tablosu Araçlar'da.",
+    },
+    {
+      target: "#guide-coach",
+      title: "Takıldığında coach'a sor",
+      description:
+        level === "stajyer"
+          ? "Sınırsız soru hakkın var."
+          : level === "mid"
+            ? "Beş soru hakkın var."
+            : "İki soru hakkın var, iyi zamanda kullan.",
+    },
+  ];
+  return level === "senior" ? steps.slice(0, 1).concat(steps.slice(3)) : steps;
 }
 
-const FALLBACK_STEPS: GuideStep[] = [
-  {
-    target: "#guide-timer",
-    title: "Süren Başladı",
-    description: "Saat işliyor. Zamanını akıllıca yönet, öncelikli işlere odaklan.",
-  },
-  {
-    target: "#guide-inbox",
-    title: "Gelen Kutusu",
-    description: "Paydaşlardan gelen mailleri burada bulacaksın. Önce okunmamışları incele.",
-  },
-  {
-    target: "#guide-task",
-    title: "Görev Paneli",
-    description: "Bugünkü hedefin ve teslim etmen gereken analiz burada tanımlanmış.",
-  },
-  {
-    target: "#guide-coach",
-    title: "Koçun Burada",
-    description: "Takıldığında veya strateji danışmak istediğinde koçundan destek alabilirsin.",
-  },
-];
-
-export default function OnboardingTour({ scenarioId, levelId, brief, objective, level }: Props) {
-  const [loading, setLoading] = useState(false);
-  const stepsRef = useRef<GuideStep[]>([]);
+export default function OnboardingTour({ levelId, level }: { levelId: string; level: Level }) {
+  const stepsRef = useRef<GuideStep[]>(stepsFor(level));
   const uidRef = useRef<string | null>(null);
   const driverRef = useRef<import("driver.js").Driver | null>(null);
-  const tourKey = `${scenarioId}-${levelId}`;
+  const tourKey = `arayuz-${levelId}`;
 
   const markCompleted = useCallback(async () => {
     if (!uidRef.current) return;
@@ -75,14 +87,15 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
     const d = driver({
       animate: true,
       smoothScroll: true,
-      overlayColor: "rgba(5,10,7,0.85)",
+      overlayColor: "rgba(16,38,31,0.35)",
       stagePadding: 10,
       stageRadius: 8,
       popoverClass: "guide-popover-dark",
-      nextBtnText: "İleri →",
-      prevBtnText: "← Geri",
-      doneBtnText: "Başla ✓",
+      nextBtnText: "İleri",
+      prevBtnText: "Geri",
+      doneBtnText: "Güne başla",
       showProgress: true,
+      progressText: "{{current}} / {{total}}",
       onDestroyed: () => {
         document.dispatchEvent(new CustomEvent("guide:end"));
         markCompleted();
@@ -127,28 +140,10 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
         }
       }
 
-      setLoading(true);
-      try {
-        const res = await fetch("/api/guide/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ scenarioId, levelId, brief, objective, level }),
-        });
-        if (!res.ok) throw new Error(`API ${res.status}`);
-        const data = (await res.json()) as { steps?: GuideStep[] };
-        if (!cancelled) {
-          stepsRef.current =
-            Array.isArray(data.steps) && data.steps.length ? data.steps : FALLBACK_STEPS;
-        }
-      } catch {
-        if (!cancelled) stepsRef.current = FALLBACK_STEPS;
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-          // DOM render için kısa bekleme
-          setTimeout(startTour, 500);
-        }
-      }
+      // Sayfa yerleşsin
+      setTimeout(() => {
+        if (!cancelled) startTour();
+      }, 500);
     }
 
     const unsub = onAuthStateChanged(auth, (user) => {
@@ -170,11 +165,11 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
       {/* driver.js tema override */}
       <style>{`
         .guide-popover-dark {
-          background: #111814 !important;
+          background: #ffffff !important;
           border: 1px solid rgba(242,237,228,.14) !important;
           border-radius: 12px !important;
           box-shadow: 0 20px 60px rgba(0,0,0,.6) !important;
-          color: #F2EDE4 !important;
+          color: #10261F !important;
           font-family: inherit !important;
           max-width: 320px !important;
           padding: 20px !important;
@@ -182,14 +177,14 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
         .guide-popover-dark .driver-popover-title {
           font-size: 15px !important;
           font-weight: 700 !important;
-          color: #F2EDE4 !important;
+          color: #10261F !important;
           margin-bottom: 8px !important;
           letter-spacing: -.01em !important;
         }
         .guide-popover-dark .driver-popover-description {
           font-size: 13px !important;
           line-height: 20px !important;
-          color: rgba(242,237,228,.65) !important;
+          color: #46554F !important;
           margin-bottom: 16px !important;
         }
         .guide-popover-dark .driver-popover-footer {
@@ -203,7 +198,7 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
         }
         .guide-popover-dark .driver-popover-progress-text {
           font-size: 11px !important;
-          color: rgba(242,237,228,.35) !important;
+          color: #46554F !important;
           font-family: monospace !important;
         }
         .guide-popover-dark .driver-popover-btn-disabled {
@@ -212,7 +207,7 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
         .driver-popover-navigation-btns button {
           background: transparent !important;
           border: 1px solid rgba(242,237,228,.14) !important;
-          color: rgba(242,237,228,.7) !important;
+          color: #10261F !important;
           border-radius: 6px !important;
           padding: 6px 14px !important;
           font-size: 12px !important;
@@ -221,84 +216,36 @@ export default function OnboardingTour({ scenarioId, levelId, brief, objective, 
           transition: all .15s !important;
         }
         .driver-popover-navigation-btns button:hover {
-          background: rgba(127,195,172,.12) !important;
-          border-color: rgba(127,195,172,.3) !important;
-          color: #8dab94 !important;
+          background: #E6EEEB !important;
+          border-color: #9FB3AC !important;
+          color: #10261F !important;
         }
         #driver-popover-btn-next,
         #driver-popover-done-btn {
-          background: #4A6B52 !important;
-          border-color: #4A6B52 !important;
+          background: #12332B !important;
+          border-color: #12332B !important;
           color: #fff !important;
         }
         #driver-popover-btn-next:hover,
         #driver-popover-done-btn:hover {
-          background: #3D5B44 !important;
-          border-color: #3D5B44 !important;
+          background: #0F6B52 !important;
+          border-color: #0F6B52 !important;
           color: #fff !important;
         }
         .driver-popover-close-btn {
-          color: rgba(242,237,228,.3) !important;
+          color: #46554F !important;
           font-size: 18px !important;
           line-height: 1 !important;
           top: 14px !important;
           right: 14px !important;
         }
         .driver-popover-close-btn:hover {
-          color: rgba(242,237,228,.7) !important;
+          color: #10261F !important;
         }
         .driver-overlay {
-          background: rgba(5,10,7,0.85) !important;
+          background: rgba(16,38,31,0.35) !important;
         }
-        @keyframes guide-spin { to { transform: rotate(360deg); } }
       `}</style>
-
-      {/* Loading overlay */}
-      {loading && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9998,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "rgba(5,10,7,.7)",
-            backdropFilter: "blur(6px)",
-            pointerEvents: "none",
-          }}
-        >
-          <div
-            style={{
-              background: "#111814",
-              border: "1px solid rgba(242,237,228,.12)",
-              borderRadius: 12,
-              padding: "18px 28px",
-              display: "flex",
-              alignItems: "center",
-              gap: 12,
-              color: "#F2EDE4",
-              fontSize: 14,
-              fontWeight: 500,
-              boxShadow: "0 20px 60px rgba(0,0,0,.5)",
-            }}
-          >
-            <span
-              style={{
-                width: 16,
-                height: 16,
-                border: "2px solid #4A6B52",
-                borderTopColor: "transparent",
-                borderRadius: "50%",
-                animation: "guide-spin .8s linear infinite",
-                display: "block",
-                flexShrink: 0,
-              }}
-            />
-            Rehberin hazırlanıyor...
-          </div>
-        </div>
-      )}
     </>
   );
 }

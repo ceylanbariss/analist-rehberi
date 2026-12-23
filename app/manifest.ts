@@ -4,11 +4,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Analist Rehberi",
     short_name: "Analist Rehberi",
-    description: "İş analisti adayları için AI destekli simülasyon platformu.",
+    description: "İş analistinin bir gününü yaşatan simülasyon.",
     start_url: "/",
     display: "standalone",
     theme_color: "#2E5D4B",
-    background_color: "#F2EFE9",
+    background_color: "#F3F7F6",
     icons: [
       {
         src: "/favicon.ico",

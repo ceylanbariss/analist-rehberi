@@ -75,8 +75,8 @@
         "type": "technical-blocker",
         "trigger_at_percent": 50,
         "from": "selin-dev",
-        "subject": "Sorun: HIS API Dökümantasyonu Yok",
-        "body": "Hakan Bey'in HIS sistemi eski bir versiyon. API dökümantasyonu yok, sadece custom entegrasyon yapılabilir. Bu minimum 4 hafta ekstra iş demek. Ahmet bunu biliyor mu?\n\nSelin",
+        "subject": "Sorun: HIS API Dokümantasyonu Yok",
+        "body": "Hakan Bey'in HIS sistemi eski bir versiyon. API dokümantasyonu yok, sadece custom entegrasyon yapılabilir. Bu minimum 4 hafta ekstra iş demek. Ahmet bunu biliyor mu?\n\nSelin",
         "response_options": [
           {
             "id": "ha-s-p1-a",
@@ -117,7 +117,7 @@
           "id": "ha-m-email-1",
           "from": "ahmet-pm",
           "subject": "Entegrasyon Gereksinimleri — Bu Hafta",
-          "body": "Merhaba,\n\nHastanenin Çarşamba sabahı kickoff toplantısı var. Ondan önce entegrasyon gereksinim taslağını hazırlamanı istiyorum. Selin'in teknik değerlendirmesi de dahil olsun — ona ne sorması gerektiğini söyle.\n\nAhmet",
+          "body": "Merhaba,\n\nHastaneyle Çarşamba sabahı kickoff toplantımız var. Ondan önce entegrasyon gereksinim taslağını hazırlamanı istiyorum. Selin'in teknik değerlendirmesi de dahil olsun — ona ne sorması gerektiğini söyle.\n\nAhmet",
           "timestamp": "08:50",
           "type": "email"
         },
@@ -182,7 +182,7 @@
           "id": "ha-sr-email-1",
           "from": "ahmet-pm",
           "subject": "Yüksek Öncelik: Hastane Entegrasyon BRD",
-          "body": "Merhaba,\n\nBu proje stratejik. CEO referans proje olarak izliyor. 3 ayda canlıya almalıyız. Selden gelen teknik seçenek analizi ve Hakan Bey'in ısrarı arasında dengeyi sen kur.\n\nAyrıca: hukuk ekibi KVKK uyumluluğunu sorguluyor, sağlık verisi aktarımı hassas. Bunu da BRD'ye yansıt.\n\nAhmet",
+          "body": "Merhaba,\n\nBu proje stratejik. CEO referans proje olarak izliyor. 3 ayda canlıya almalıyız. Selin'den gelen teknik seçenek analizi ve Hakan Bey'in ısrarı arasında dengeyi sen kur.\n\nAyrıca: hukuk ekibi KVKK uyumluluğunu sorguluyor, sağlık verisi aktarımı hassas. Bunu da BRD'ye yansıt.\n\nAhmet",
           "timestamp": "08:20",
           "type": "email"
         },
@@ -205,7 +205,7 @@
         {
           "id": "ha-sr-email-4",
           "from": "hakan-musteri",
-          "subject": "3 Ay'da Canlı Olacak Mı?",
+          "subject": "3 Ayda Canlıya Çıkacak mı?",
           "body": "Merhaba,\n\nAhmet Bey 3 ay dedi. Bizim tarafımızda yönetim aynı hedefi CEO'ya vermiş. Eğer 3 ayda olmuyorsa ŞIMDI söyleyin, plan yapalım. Son dakika sürprizine gelemeyiz.\n\nBir sorum: HIS upgrade gerekecek mi? Bütçe ve onay için en az 4 hafta gerekir bizde.\n\nHakan Yıldırım",
           "timestamp": "10:30",
           "type": "email"
@@ -214,7 +214,7 @@
           "id": "ha-sr-email-5",
           "from": "ahmet-pm",
           "subject": "Satış Ekibi Ek Talep: Çoklu Hastane",
-          "body": "Satış ekibi büyük haber: eğer bu entegrasyon başarılı olursa 3 hastane daha imzalayacak. Mimari buna uygun olsun istiyorlar — multi-tenant destekli. Bu BRD'de dikkate alınmalı mı?\n\nAhmet",
+          "body": "Satış ekibinden büyük haber: eğer bu entegrasyon başarılı olursa 3 hastane daha imzalayacak. Mimari buna uygun olsun istiyorlar — multi-tenant destekli. Bu BRD'de dikkate alınmalı mı?\n\nAhmet",
           "timestamp": "11:15",
           "type": "email"
         }

@@ -1,5 +1,5 @@
 <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Analist Rehberi">
-  <rect width="64" height="64" rx="14" fill="#2E5D4B"/>
-  <path d="M32 10 L37.5 30 L58 32 L37.5 34 L32 54 L26.5 34 L6 32 L26.5 30 Z" fill="#F2EFE9"/>
-  <path d="M32 10 L37.5 30 L32 32 Z" fill="#C0633A"/>
+  <rect width="64" height="64" rx="14" fill="#12332B"/>
+  <path d="M32 10 L37.5 30 L58 32 L37.5 34 L32 54 L26.5 34 L6 32 L26.5 30 Z" fill="#FFFFFF"/>
+  <path d="M32 10 L37.5 30 L32 32 Z" fill="#F5C945"/>
 </svg>

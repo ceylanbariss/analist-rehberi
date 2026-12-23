@@ -26,9 +26,9 @@ export function Logo({ variant = "full", className }: LogoProps) {
             <stop offset="1" stopColor="#3d5b44" />
           </linearGradient>
         </defs>
-        <circle cx="36" cy="36" r="30" fill="#2E5D4B" />
-        <path d="M36 12 L41 31 L60 36 L41 41 L36 60 L31 41 L12 36 L31 31 Z" fill="#F2EFE9" />
-        <path d="M36 12 L41 31 L36 36 Z" fill="url(#ar-north-i)" />
+        <circle cx="36" cy="36" r="30" fill="#12332B" />
+        <path d="M36 12 L41 31 L60 36 L41 41 L36 60 L31 41 L12 36 L31 31 Z" fill="#FFFFFF" />
+        <path d="M36 12 L41 31 L36 36 Z" fill="#F5C945" />
       </svg>
     );
   }
@@ -54,8 +54,8 @@ export function Logo({ variant = "full", className }: LogoProps) {
           <stop offset="1" stopColor="#3d5b44" />
         </linearGradient>
       </defs>
-      <circle cx="36" cy="36" r="30" fill="#2E5D4B" />
-      <path d="M36 12 L41 31 L60 36 L41 41 L36 60 L31 41 L12 36 L31 31 Z" fill="#F2EFE9" />
+      <circle cx="36" cy="36" r="30" fill="#12332B" />
+      <path d="M36 12 L41 31 L60 36 L41 41 L36 60 L31 41 L12 36 L31 31 Z" fill="#FFFFFF" />
       <path d="M36 12 L41 31 L36 36 Z" fill="url(#ar-north-f)" />
       <text
         x="78"
@@ -63,7 +63,7 @@ export function Logo({ variant = "full", className }: LogoProps) {
         fontFamily="Georgia, 'Times New Roman', serif"
         fontSize="25"
         fontWeight="bold"
-        fill="#2E5D4B"
+        fill="#12332B"
       >
         Analist
       </text>

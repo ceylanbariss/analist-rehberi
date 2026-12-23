@@ -37,10 +37,10 @@ export function TaskPanel({
             return (
               <div
                 key={q.id}
-                className="rounded-xl border border-dashed border-border-soft bg-white/40 p-4 text-sm text-on-surface-variant"
+                className="rounded-md border border-dashed border-border-soft bg-white/40 p-4 text-sm text-on-surface-variant"
               >
                 <span className="mr-2 font-bold text-primary">Karar {qi + 1}</span>
-                🔒{" "}
+
                 {waitFor
                   ? `"${waitFor.subject}" mesajı geldiğinde açılacak.`
                   : "Gün ilerledikçe açılacak."}
@@ -48,11 +48,9 @@ export function TaskPanel({
             );
           }
           return (
-            <div key={q.id} className="rounded-xl border border-border-soft bg-white p-5 shadow-sm">
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-secondary">
-                Karar {qi + 1}
-              </p>
-              <p className="mb-4 font-serif text-base font-semibold leading-snug text-on-surface">
+            <div key={q.id} className="rounded-md border border-border-soft bg-white p-5 shadow-sm">
+              <p className="mb-1 text-xs font-semibold text-on-surface-variant">Karar {qi + 1}</p>
+              <p className="mb-4 text-base font-semibold leading-snug text-on-surface">
                 {q.question}
               </p>
               <div className="space-y-2">
@@ -77,7 +75,7 @@ export function TaskPanel({
                             : "border-border-soft hover:border-primary/50 hover:bg-primary/5"
                       }`}
                     >
-                      <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-current text-[10px] font-bold">
+                      <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border border-current text-[11px] font-bold">
                         {String.fromCharCode(65 + oi)}
                       </span>
                       <span className="text-on-surface">{o.text}</span>
@@ -117,7 +115,7 @@ export function TaskPanel({
           {task.prompt}
         </div>
         {task.hint && levelKey !== "senior" && (
-          <p className="text-xs italic text-on-surface-variant">💡 {task.hint}</p>
+          <p className="text-xs text-on-surface-variant">{task.hint}</p>
         )}
         <textarea
           id="guide-reply"
@@ -153,7 +151,7 @@ export function TaskPanel({
             <a
               key={s.id}
               href={`#brd-${s.id}`}
-              className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold ${
+              className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${
                 n >= 15
                   ? "border-primary/40 bg-primary/10 text-primary"
                   : "border-border-soft text-on-surface-variant"
@@ -174,14 +172,14 @@ export function TaskPanel({
           <div
             key={s.id}
             id={`brd-${s.id}`}
-            className="rounded-xl border border-border-soft bg-white p-4"
+            className="rounded-md border border-border-soft bg-white p-4"
           >
             <div className="mb-2 flex items-center justify-between">
-              <label className="font-serif text-sm font-semibold text-on-surface">
+              <label className="text-sm font-semibold text-on-surface">
                 {i + 1}. {s.label}
                 {s.required && <span className="ml-1 text-secondary">*</span>}
               </label>
-              <span className="text-[10px] text-on-surface-variant">{n} kelime</span>
+              <span className="text-[11px] text-on-surface-variant">{n} kelime</span>
             </div>
             <textarea
               id={i === 0 ? "guide-reply" : undefined}
@@ -205,10 +203,8 @@ export function TaskPanel({
 function TaskHeader({ title, description }: { title: string; description: string }) {
   return (
     <div>
-      <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-secondary">
-        Teslim edilecek
-      </p>
-      <h2 className="font-serif text-xl font-semibold italic text-primary">{title}</h2>
+      <p className="mb-1 text-xs font-semibold text-on-surface-variant">Teslim edilecek</p>
+      <h2 className="text-xl font-semibold text-primary">{title}</h2>
       <p className="mt-1 text-sm text-on-surface-variant">{description}</p>
     </div>
   );

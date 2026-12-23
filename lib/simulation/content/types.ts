@@ -1,4 +1,5 @@
 import type { Channel, Priority, ScoreImpact, SimDocument } from "../types";
+import type { RichDoc } from "../richdoc";
 
 export interface ExtraEvent {
   id: string;
@@ -36,5 +37,9 @@ export interface ScenarioExtras {
   /** Marka tutarlılığı için metin değiştirmeleri [eski, yeni] */
   brand: [string, string][];
   documents: SimDocument[];
+  /** Rapor, tablo ve süreç haritaları */
+  library: RichDoc[];
+  /** Senaryoya göre değişen unvan ve bağlam (NPC kimliği -> rol) */
+  roles?: Record<string, { role: string; context: string }>;
   levels: { stajyer: LevelExtras; mid: LevelExtras; senior: LevelExtras };
 }

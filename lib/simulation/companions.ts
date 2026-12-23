@@ -1,5 +1,7 @@
 // NPC bilgi bağlamı, yapay zekâ kapalıyken kişiliğe uygun yedek yanıtlar ve durum odaklı coach.
 import type { LevelKey, SimEvent, SimNPC, SimRuntime, TaskAnswers } from "./types";
+import type { Artefact } from "@/types/admin";
+import { richDocText } from "./richdoc";
 import { wordCount } from "./scoring";
 
 export interface GeneratedDoc {
@@ -7,7 +9,7 @@ export interface GeneratedDoc {
   content: string;
 }
 
-function artefactText(a: SimRuntime["documents"][number]["artefact"]): string {
+function artefactText(a: Artefact): string {
   // Belgenin özünü düz metne çevir (NPC bilgisi için)
   const c = a.content as unknown as Record<string, unknown>;
   const parts: string[] = [a.title];
@@ -45,6 +47,13 @@ export function npcKnowledge(
   const npc = rt.npcs.find((n) => n.id === npcId);
   const first = npc?.name.split(" ")[0]?.toLocaleLowerCase("tr-TR") ?? "";
   for (const d of rt.documents) {
+    if (d.rich) {
+      const owner = d.rich.owner.toLocaleLowerCase("tr-TR");
+      const mine = own.some((e) => e.id === d.eventId) || (first !== "" && owner.includes(first));
+      if (mine) lines.push(`- Sendeki belge:\n${richDocText(d.rich)}`);
+      continue;
+    }
+    if (!d.artefact) continue;
     const blob = JSON.stringify(d.artefact.metadata).toLocaleLowerCase("tr-TR");
     if (first && blob.includes(first))
       lines.push(`- Erişimin olan belge:\n${artefactText(d.artefact)}`);
@@ -66,7 +75,8 @@ function traits(npc: SimNPC) {
 const PLACEHOLDER = /(…|\.\.\.|\d\)\s*(…|\.\.\.|$))/m;
 const DOC_NOUN =
   /(rapor(u|un|da)?|doküman(ı)?|döküman(ı)?|belge(yi|nin)?|dosya(yı)?|veri(yi|leri)?|tablo(yu)?|excel)(\s|$|[.,?!])/i;
-const DOC_VERB = /göremiyorum|bulamıyorum|göremedim|paylaş|gönder|ilet|nerede|nerde|atar mısın|eki/i;
+const DOC_VERB =
+  /göremiyorum|bulamıyorum|göremedim|paylaş|gönder|ilet|nerede|nerde|atar mısın|eki/i;
 const isDocAsk = (t: string) => DOC_NOUN.test(t) && DOC_VERB.test(t);
 const stripGreeting = (t: string) =>
   t
@@ -242,7 +252,7 @@ export function ruleCoach(i: CoachInput, question?: string): string {
 
   if (i.pressurePending)
     return say(
-      `Önce baskı anına yanıt ver — gelen kutusunda ⚠ işaretli mesaj seni bekliyor. Kabul ya da ret yazmadan önce etkisini (süre, kapsam, risk) bir cümleyle belirt ve bir sonraki adımı öner.`,
+      `Önce baskı anına yanıt ver, gelen kutusunda işaretli mesaj seni bekliyor. Kabul ya da ret yazmadan önce etkisini (süre, kapsam, risk) bir cümleyle belirt ve bir sonraki adımı öner.`,
       `Baskı anı yanıtsız duruyor; bekledikçe zaman puanın düşüyor.`,
       `Baskı anındaki talebi kabul edersen neyi feda ediyorsun?`
     );
@@ -259,7 +269,7 @@ export function ruleCoach(i: CoachInput, question?: string): string {
   if (waiting)
     return say(
       `${name(waiting)}'in "${waiting.subject}" mesajı yanıt bekliyor. Kısa bir yanıtla ne yapacağını ve ne zaman döneceğini söyle; belirsiz noktaları madde madde sor.`,
-      `${name(waiting)} hâlâ yanıt bekliyor — "${waiting.subject}".`,
+      `${name(waiting)} hâlâ yanıt bekliyor: "${waiting.subject}".`,
       `${name(waiting)}'in mesajındaki asıl risk ne, ve sen bunu nasıl yöneteceksin?`
     );
 

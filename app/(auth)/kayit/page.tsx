@@ -74,16 +74,13 @@ export default function KayitPage() {
   return (
     <div className="w-full max-w-sm">
       <div className="mb-8 text-center">
-        <Link
-          href="/"
-          className="font-serif text-2xl font-black italic tracking-tight text-primary"
-        >
+        <Link href="/" className="text-2xl font-bold tracking-tight text-primary">
           Analist Rehberi
         </Link>
         <p className="mt-1 text-sm text-on-surface-variant">Ücretsiz hesap oluştur</p>
       </div>
 
-      <div className="rounded-2xl border border-border-soft bg-white p-8 shadow-sm">
+      <div className="border border-border-soft bg-white p-8">
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
             <div>

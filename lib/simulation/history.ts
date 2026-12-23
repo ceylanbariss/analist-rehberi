@@ -1,7 +1,8 @@
 "use client";
 // Sonuç geçmişi ve taslaklar: tarayıcıda localStorage, giriş yapılmışsa Firestore (API) ile eşitlenir.
 import { auth } from "@/lib/firebase";
-import type { SimulationResult } from "./types";
+import type { PressureState } from "./scoring";
+import type { ActionEntry, SimEvent, SimulationResult, TaskAnswers } from "./types";
 
 const RESULTS_KEY = "ar:results:v1";
 const draftKey = (scenarioId: string, levelKey: string) => `ar:draft:v1:${scenarioId}:${levelKey}`;
@@ -103,7 +104,21 @@ export async function loadHistory(): Promise<SimulationResult[]> {
 export interface DraftState {
   savedAt: number;
   simSec: number;
-  answers: import("./types").TaskAnswers;
+  answers: TaskAnswers;
+  /** Yazışmalar, okunanlar ve araçlar; eski taslaklarda bulunmaz */
+  session?: {
+    actions: ActionEntry[];
+    histories: Record<string, { role: "user" | "npc"; content: string }[]>;
+    readIds: string[];
+    dynamicEvents: SimEvent[];
+    pendingOutcomes: SimEvent[];
+    meetingState: Record<string, "accept" | "decline" | "reschedule">;
+    activity: { virtualTime: string; label: string }[];
+    pressure: PressureState;
+    tools: import("@/components/simulation/live/ToolsPanel").ToolsState;
+    seenDocs: string[];
+    coachHakki: number | null;
+  };
 }
 
 export function saveDraft(scenarioId: string, levelKey: string, d: DraftState): boolean {
